@@ -1,7 +1,7 @@
 ---
 description: >
   Taskergebnisse im Lauf selbst abnehmen, Fehlschläge einordnen, Korrekturen begrenzen und eine letzte nur
-  nach Freigabe zulassen, die Dokumentationswirkung klären und das Ergebnis integrieren.
+  nach Zustimmung zulassen, die Dokumentationswirkung klären und das Ergebnis integrieren.
 ---
 
 # Abnehmen und integrieren
@@ -84,14 +84,14 @@ Zähler nicht zurück.
 
 Ist das Kriterium nach der zweiten Korrektur weiterhin nicht erfüllt, darfst du als Lead den Supervisor je
 Task einmal um eine dritte und letzte bitten. Nenne darin belegte Ursache, neuen Nachweis und die konkrete
-Korrektur so, dass er ohne Diff und Log entscheiden kann. Der Supervisor gibt sie nur frei, wenn alle drei
+Korrektur so, dass er ohne Diff und Log entscheiden kann. Der Supervisor stimmt ihr nur zu, wenn alle drei
 Bedingungen gelten, gleich ob sie das Produkt oder den Prüfaufbau betrifft:
 
 1. Die Ursache ist mit neuem Nachweis belegt.
 2. Die Korrektur ist konkret benannt.
 3. Sie ändert weder Ziel, Scope noch Abnahme.
 
-Eine vierte Korrektur gibt es nicht. Ohne Freigabe, oder wenn auch die dritte das Kriterium nicht erfüllt:
+Eine vierte Korrektur gibt es nicht. Ohne Zustimmung, oder wenn auch die dritte das Kriterium nicht erfüllt:
 
 1. Beende jede weitere Umsetzung dieses Tasks.
 2. Sichere den aktuellen Diff, die belegte Ursache, die geprüften Korrekturen und die weiterhin verletzte
@@ -106,8 +106,8 @@ nachweislich unabhängige Tasks weiterlaufen.
 ## Dokumentationswirkung
 
 Entscheide als Lead über die Dokumentationswirkung jedes Tasks und nimm nötige Änderungen vor der Übergabe in
-den Task-Branch auf. Prüfe sie als Integrator in der Abnahme. Der Aufruf von `run` gibt dafür das
-Nachziehen von Projektdokumentation frei, unabhängig von `edit`: Bring eine Aussage mit der kleinsten nötigen
+den Task-Branch auf. Prüfe sie als Integrator in der Abnahme. Der Aufruf von `run` erlaubt dafür das
+Nachziehen von Projektdokumentation, unabhängig von `edit`: Bring eine Aussage mit der kleinsten nötigen
 Änderung am bestehenden Ort auf den Stand, den der Task hergestellt hat. Eine Regel, Policy oder Entscheidung
 des Nutzers änderst du damit nicht, dafür gilt der Punkt zum Widerspruch unten. Protokolliere jede Änderung an
 einer Datei mit `edit: locked` mit Datei und neuer Aussage als `annahme`, damit der Nutzer sie im

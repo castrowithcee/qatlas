@@ -30,7 +30,7 @@ sonst am Ende der Aufgabe, in deren Gespräch es anfiel.
 - **Nur Neues:** Lass weg, was das Projektwissen schon so festhält. Widerspricht eine Aussage dem
   Festgehaltenen, nenne im Punkt, was sie ersetzt.
 - **Eintragen:** Trage einen bestätigten Punkt an seinem Platz ein und ersetze Überholtes, statt anzuhängen.
-  Die Bestätigung gibt eine gesperrte Datei für genau diesen Punkt frei. Ohne Bestätigung änderst du nichts
+  Die Bestätigung ist die Zustimmung, die gesperrte Datei für genau diesen Punkt zu ändern. Ohne Bestätigung änderst du nichts
   und fragst in derselben Session nicht erneut.
 
 ## Geänderte Grundlage

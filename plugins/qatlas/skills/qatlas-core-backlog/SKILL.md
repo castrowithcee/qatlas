@@ -61,9 +61,9 @@ Zulässige Wege:
   bestimmt die Reihenfolge des Planungssystems. Ordne sie nicht stillschweigend um. Ausführbare Arbeit, die
   nur nach hinten rückt, bleibt `ready`.
 - Du darfst das Zurückstellen oder Zurückholen eines Tasks vorschlagen. Setze oder entferne `deferred` erst,
-  wenn der Nutzer es im Gespräch ausdrücklich genehmigt hat, nie aus eigener Einschätzung und nie im
+  wenn der Nutzer im Gespräch ausdrücklich zugestimmt hat, nie aus eigener Einschätzung und nie im
   autonomen Teil von `run`, weil dort kein Nutzer erreichbar ist. Nennt der Nutzer einen `deferred`-Task im
-  Aufruf eines Modus ausdrücklich, gilt das als Genehmigung zum Zurückholen.
+  Aufruf eines Modus ausdrücklich, gilt das als Zustimmung zum Zurückholen.
 - Wähle einen `deferred`-Task nie aus, auch nicht im Scope des ganzen Backlogs, außer der Aufruf nennt ihn
   ausdrücklich. Wo du Status zählst oder aufzählst, nenne die Zahl der `deferred`-Tasks einmal getrennt.
 - Technische Schwierigkeit allein macht einen Task weder zu `draft`, `review` noch `waiting`.
@@ -195,7 +195,7 @@ während Taskarbeit.
   Kommentaren und Verlauf ein, statt sie als Pflichtkontext mitzuführen.
 - Schalte `BACKLOG.md` erst um, wenn das Ziel nach Anzahl und Stichprobe verifiziert ist.
 - Danach gilt genau ein System. Die bisherige Quelle bleibt nicht als zweiter aktiver Backlog liegen.
-  Archiviere oder entferne sie nur nach ausdrücklicher Freigabe.
+  Archiviere oder entferne sie nur nach ausdrücklicher Zustimmung.
 
 ## Lokaler Backlog
 

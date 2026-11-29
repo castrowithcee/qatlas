@@ -80,5 +80,5 @@ jede Übergabe der Ausgangs-Queue abgeschlossen oder übersprungen ist, lege das
 nach dem gemeinsamen Vertrag als eine letzte Karte vor: nummerierte Punkte statt Optionen, beantwortbar mit
 den Nummern, einer Korrektur oder einer Ablehnung. Lies danach den vollständigen Diff und lege nach der
 Git-Norm genau einen lokalen Sammelcommit pro betroffenem Repo an. Der ausdrückliche Aufruf ersetzt
-die vorherige Freigabe seiner Nachricht. Zeige danach Nachricht und ID. Bei offenem Rest oder vorzeitigem
+die vorherige Zustimmung zu seiner Nachricht. Zeige danach Nachricht und ID. Bei offenem Rest oder vorzeitigem
 Ende committest du diese Dateien nicht. Pushe nichts.

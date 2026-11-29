@@ -53,7 +53,7 @@ aus dem, was die übrigen reservierten Dateien über Kopplungen und Abhängigkei
 1. Welche Teile des Projekts hängen so zusammen, dass ein Fehler oder eine Änderung an einem auch die anderen
    betrifft, etwa mehrere Oberflächen derselben Funktion?
 2. Was muss ein Task hier immer mittragen, das sich aus seinem Gegenstand allein nicht ergibt?
-3. Welche externen Abhängigkeiten, Freigaben oder Fristen bestimmen Zuschnitt oder Reihenfolge?
+3. Welche externen Abhängigkeiten, Zustimmungen oder Fristen bestimmen Zuschnitt oder Reihenfolge?
 
 ## CONTRIBUTING.md
 
