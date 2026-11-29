@@ -55,7 +55,7 @@ dort fort, statt neu von `<basis>` zu beginnen. Prüfe vorher wie ein Nachfolger
 laufender oder unbekannter Worker Branch und Worktree nutzt und der Branch den genannten Stand trägt, und
 kläre eine Abweichung mit dem Supervisor. Fehlt nur der Worktree, lege ihn für den vorhandenen Branch neu an.
 Nennt der Eintrag einen Vorgänger mit gemerkter Spitze, behandle den Task als vorgebaut. Ein Task ohne
-Dateiänderung braucht weder Worktree noch Integration: Schließe ihn nach deiner Abnahme selbst und
+Dateiänderung braucht weder Worktree noch Integration: Schließe ihn nach deiner Prüfung selbst und
 protokolliere ihn mit `<run> log --type integrated --task <id> --text "ohne Dateiänderung"`. Scheitert eine
 Prüfung an der Umgebung, etwa an Platz oder Speicher, frage den Supervisor, bevor du sie als rot wertest.
 
@@ -79,7 +79,7 @@ Repo als der Steuerwurzel, ergänze `--code-repo <absolute path>`, damit `branch
 werden. Lege temporäre Dateien einschließlich der Berichtsdatei nur unter `<tmp>` an. Nenne im Bericht knapp
 geänderte Dateien, ausgeführte Prüfungen, Wirkung auf die Dokumentation, Abweichungen von der Arbeitskarte,
 ungelöste Risiken, die verwendeten Worker-Profile mit Modell und Effort, Branches und Commits, ob diese
-Übergabe die letzte des Tasks ist und ob danach eine Prüfung des Nutzers offen bleibt. Lass Rohlogs draußen.
+Übergabe die letzte des Tasks ist und ob danach eine Erprobung offen bleibt. Lass Rohlogs draußen.
 
 Beginne jeden Bericht mit YAML-Frontmatter (`---` in der ersten Zeile) mit `checks`: ein Eintrag pro
 vollständiger Prüfung der Übergabe über `slot` oder einen anderen Nachweisweg, den das Projekt nennt, jeweils
@@ -101,9 +101,9 @@ Supervisor, ob der Task auf `review` oder `waiting` geht, und mach mit dem näch
 jedem anderen `rework` im Rahmen des [Korrekturbudgets](playbook-acceptance.md#korrekturbudget) am Grund und
 übergib erneut. Setze den Task nach `integrated` fort, wenn die Übergabe nicht die letzte war.
 
-Hängt der nächste Task von einem ab, dessen Ergebnis du abgenommen und übergeben oder ohne Integrator zur
+Hängt der nächste Task von einem ab, dessen Ergebnis du geprüft und übergeben oder ohne Integrator zur
 Integration gebracht hast, baue ihn darauf vor, auch wenn der Vorgänger noch auf die Integration wartet, an
-einer äußeren Schranke hängt (`rework blocked:`, `waiting`) oder nur noch die Prüfung des Nutzers fehlt. Baue
+einer äußeren Schranke hängt (`rework blocked:`, `waiting`) oder nur noch die Erprobung fehlt. Baue
 nie auf einem Vorgänger vor, dessen Abnahme offen ist oder über den der Nutzer inhaltlich entscheiden muss.
 
 1. **Start:** Lege Worktree und Task-Branch des abhängigen Tasks von der Spitze des übergebenen
@@ -137,7 +137,7 @@ Integriere nicht, übergib diesen und jeden weiteren Task nach „Übergeben“,
 falls er zutrifft, und führe keine Schlussprüfung aus. Lautet sie `self`, integriere den Task selbst nach
 „Integration“ und „Nachweise und Delta-Prüfungen“ der Integrator-Rolle, mit diesen Abweichungen:
 
-- Wiederhole die Abnahme aus Schritt 2 nicht, denn du hast sie schon gemacht.
+- Wiederhole die Prüfung aus Schritt 2 nicht, denn du hast sie schon gemacht.
 - Löse einen Konflikt selbst im Task-Branch, statt ihn zurückzugeben.
 - Protokolliere statt einer Antwort jede Integration mit `<run> log --type integrated --task <id> --text
   "<sha>"`. Das schließt die Anmeldung, ebenso dein `done` und jede deiner Übergaben. Übergib deshalb erst,
@@ -156,7 +156,7 @@ gelten Punkt 1 und 3 der Leseliste.
    Endstand des Kontroll-Branches fest, ohne die Prüfung dafür vollständig zu wiederholen.
 2. **Korrektur:** Behebe nur diese Ursache mit der kleinsten Änderung in einem eigenen Worktree von `<basis>`
    nach „Einen Task ausführen“. Belegt der Nachweis einen Fehler im Produkt, behebe ihn dort, statt die Prüfung
-   anzupassen. Ziel, Scope und Abnahme der integrierten Tasks änderst du nicht, und du nimmst keinen Task
+   anzupassen. Ziel, Scope und Abnahmekriterien der integrierten Tasks änderst du nicht, und du nimmst keinen Task
    zurück.
 3. **Nachweis:** Führe auf dem korrigierten Stand die schnellen gemeinsamen Prüfungen und die gesamte
    Schlussprüfung über `slot` aus. Ist sie wieder rot, entscheidet der neue Nachweis:

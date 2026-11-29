@@ -32,16 +32,16 @@ ist. Ist die Nutzerdatei kein gültiges JSON oder fehlt ihr `"format": 1`, stopp
 |---|---|---|
 | `protection.secrets` | beide | `block` oder `allow` für Secrets vor dem Commit, auch im lokalen Backlog, Standard `block` |
 | `protection.personal-data` | beide | `block`, `ask`, `warn` oder `allow` für personenbezogene Daten, Standard `ask` |
-| `protection.allow` | beide | Freigaben bestätigter Fehlalarme |
+| `protection.allow` | beide | Erlaubnisse bestätigter Fehlalarme |
 | `memory.enable` | beide | `false` schaltet das Repo-Memory unter `.qatlas-brain/memory/` ab, Standard `true` |
 
 `block` verhindert den Schritt, `ask` fragt vorher, `warn` meldet nur, `allow` prüft nicht. Eine bestandene
 Prüfung bleibt stumm. Ob ein Repo öffentlich oder privat ist, leitet Qatlas nicht ab. Die Projektkonfiguration
 drückt diese Absicht aus.
 
-Ein vom Nutzer bestätigter Fehlalarm für `personal-data` kann dauerhaft freigegeben werden, damit spätere
-Commits ihn nicht erneut melden. Die Freigabe gilt nur für `personal-data` mit `ask` oder `warn`. Secrets und
-`block` lassen sich nie freigeben, und geänderter Inhalt wird erneut gemeldet. Ein Eintrag enthält nur
+Ein vom Nutzer bestätigter Fehlalarm für `personal-data` kann dauerhaft erlaubt werden, damit spätere
+Commits ihn nicht erneut melden. Die Erlaubnis gilt nur für `personal-data` mit `ask` oder `warn`. Secrets und
+`block` lassen sich nie erlauben, und geänderter Inhalt wird erneut gemeldet. Ein Eintrag enthält nur
 Kennungen, keinen Klartext. In der Projektdatei ist er im Commit sichtbar, in der Nutzerdatei gilt er sofort
 und nur auf diesem Rechner. Trage ihn im Ablauf
 [Commit und Push](../../qatlas-core-git/references/playbook-commit.md) ein.

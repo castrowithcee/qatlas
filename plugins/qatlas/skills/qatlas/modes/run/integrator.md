@@ -79,7 +79,7 @@ jeden Wiederholungslauf eines CI-Jobs ebenso mit `--type rerun`. Beide zählen i
    anderen Konflikt, auch einen, der erst beim späteren Nachziehen der Basis entsteht, ohne vorherige Abnahme
    als `rework conflict: <Dateien>` zurück. Er zählt nicht als Korrekturversuch. Nur wenn der Lead nicht mehr
    verfügbar ist, sichere den Task stattdessen nach dem Git-Workflow als Übergabe an `review`.
-2. Prüfe ohne Konflikt oder nach deiner Lösung Diff, Nachweis, Abnahme und Dokumentationswirkung selbst, wie
+2. Prüfe ohne Konflikt oder nach deiner Lösung Diff, Nachweis, Abnahmekriterien und Dokumentationswirkung selbst, wie
    „Abnehmen und integrieren“ es beschreibt. Gib inhaltlichen Korrekturbedarf als `rework <Grund>` zurück. Er
    zählt als Korrekturversuch nach „Korrekturbudget“ dort. Weicht bei Pull Requests `merge-method` des
    Berichts von der Form des Laufs ab, gib die Übergabe als `rework cut: merge-method <Form>` zurück. Bei
@@ -105,7 +105,7 @@ jeden Wiederholungslauf eines CI-Jobs ebenso mit `--type rerun`. Beide zählen i
    Landung, nie erzwungen. Sonst lass ihn lokal, bis der Lauf endet. Verlangt das Projekt eine Prüfung für
    das Ende eines Laufs und integrierst du lokal, pushe erst nach der grünen Schlussprüfung, damit der Remote
    nur einen Stand mit diesem Nachweis erhält. Ist es die letzte Übergabe des Tasks,
-   schließe ihn danach im Planungssystem und setze ihn auf `done`. Fehlt nur noch die Prüfung des Nutzers,
+   schließe ihn danach im Planungssystem und setze ihn auf `done`. Fehlt nur noch die Erprobung,
    setze ihn stattdessen nach „An den Nutzer übergeben“ auf `review`. Antworte mit `integrated <sha>`, wobei
    `<sha>` der Integrationscommit auf dem Kontroll-Branch ist.
 

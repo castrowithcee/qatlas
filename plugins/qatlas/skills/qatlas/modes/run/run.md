@@ -38,8 +38,8 @@ sind die Lauf-Werkzeuge `node <plugin-root>/skills/qatlas/modes/run/scripts/qatl
 Starte Leads und Integrator als Subagents im Hintergrund, damit du für den Nutzer ansprechbar bleibst. Nimm in
 Claude Code die Subagent-Typen `qatlas:lead` und `qatlas:integrator`, sonst einen allgemeinen Subagent-Typ des
 Hosts, nie den Worker-Typ, weil beide committen und ein Lead Worker startet, wo der Host es erlaubt. Ergänze
-nichts, was Berechtigungen, Sandbox oder Freigaben lockert. Subagents arbeiten unter den Berechtigungen dieser
-Session, und ihre Freigabe-Abfragen erreichen den Nutzer hier. Kann der Host keine Subagents starten, starte
+nichts, was Berechtigungen, Sandbox oder Zustimmungsabfragen lockert. Subagents arbeiten unter den Berechtigungen dieser
+Session, und ihre Zustimmungsabfragen erreichen den Nutzer hier. Kann der Host keine Subagents starten, starte
 nicht und nenne das Hindernis.
 
 Setze in jedem Auftrag alle Platzhalter als feste Werte ein, Pfade absolut, nenne `<code-repo>`, wo der Code in
@@ -74,7 +74,7 @@ das Laufbudget.
    anderes maßgebliches Projektwissen die Antwort auf eine Frage, antworte danach und nenne die Quelle.
    Schließe eine fehlende Ausführungsreife nur so.
 3. **Annehmen:** Ist die Antwort nicht belegt, die Entscheidung aber reversibel, lokal und ohne Änderung von
-   Ziel, Scope oder Abnahme, gib die begründet beste Option als Antwort weiter und protokolliere sie mit
+   Ziel, Scope oder Abnahmekriterien, gib die begründet beste Option als Antwort weiter und protokolliere sie mit
    `log --type annahme`.
 4. **Übergeben:** Beantworte alles andere, insbesondere Sicherheits-, Berechtigungs- und
    Außenwirkungsgrenzen, irreversible Wirkung oder eine mögliche Nutzerentscheidung, mit der Anweisung, den
@@ -197,7 +197,7 @@ alle) und `werkzeug` (Defekt des Steuerskripts, der Lauf-Werkzeuge oder dieser A
   `--role integrator`) und `--answer "<Antwort>"`: aus dem Projektwissen mit Quelle, sonst nach
   „Ohne Nutzer“. Kann die Lage wiederkehren, etwa ein instabiler Test, protokolliere die Antwort einmal als
   `regel` mit `--text "<Lage>: <Entscheidung>"`. Fragt ein Lead nach einer weiteren Korrektur, antworte nach
-  „Korrekturbudget“ in [Abnehmen und integrieren](playbook-acceptance.md) und protokolliere die Freigabe mit
+  „Korrekturbudget“ in [Abnehmen und integrieren](playbook-acceptance.md) und protokolliere die Zustimmung mit
   `log --type annahme` und `--task <id>`.
 - **`disk`:** Führe den Bereinigungsschritt aus, den das Projekt dafür nennt. Ohne einen handle nach
   „Ohne Nutzer“. Fragt ein Lead danach zu einer Prüfung, die an der Umgebung scheiterte, lass sie ihn einmal

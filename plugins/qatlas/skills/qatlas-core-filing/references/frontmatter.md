@@ -63,13 +63,13 @@ einer reservierten Datei fest. Eine offene Frage bleibt in ihrem Task, bis der N
 ## Bearbeitungsrechte
 
 `edit` legt die zulässige Pflege unabhängig vom `type` fest. `edit: locked` schützt Policies und wirklich
-normative oder anweisende Inhalte. Ändere sie nur mit Freigabe des Nutzers oder eines ausdrücklich gestarteten
+normative oder anweisende Inhalte. Ändere sie nur mit Zustimmung des Nutzers oder eines ausdrücklich gestarteten
 Qatlas-Verfahrens und an Ort und Stelle. `edit: shared` lässt Agent und Nutzer die Datei im autorisierten
 Ablauf pflegen, ändert aber nie die Absicht des Projekts ohne passende Entscheidung des Nutzers. Folge dem
 Standard und weiche nur mit benanntem Grund ab: für eine Datei mit `type` aus der Tabelle oben, für eine
 reservierte Datei und die Dateien ihres Ordners aus dem [Projekt-Wissensraum](structure.md), für
 `BACKLOG.md`, `MEMORY.md` und Memories `shared`, für eine `FRAMEWORK.md` `locked`. Entferne ein bestehendes `locked` nie
-pauschal. Ordne Inhalte nach ihrem Inhalt ein und hole die nötige Freigabe ein. Weder Umbenennen, Verschieben,
+pauschal. Ordne Inhalte nach ihrem Inhalt ein und hole die nötige Zustimmung ein. Weder Umbenennen, Verschieben,
 `type`, Ordner noch bloßes Lesen ändern Bearbeitungsrechte, Geltungsbereich oder Rang einer Aussage.
 
 ## Felder

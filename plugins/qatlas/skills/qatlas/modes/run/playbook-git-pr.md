@@ -58,7 +58,7 @@ bei beiden Plattformschritten, gleich mit welchen Mitteln, diesen Vertrag ein:
   Branch-Schutz einen aktuellen Stand, ziehe die Basis konfliktfrei nach und warte erneut auf CI. Ist im
   Ziel-Repo eine Merge Queue aktiv, integriere über sie, statt selbst die Basis nachzuziehen.
 - **Abschluss:** Das Landen des Pull Requests ersetzt die lokale Integration. Setze einen Task erst auf
-  `done`, wenn alle seine Pull Requests gemergt sind und die Abnahme auf dem neuen `origin/<control-branch>`
+  `done`, wenn alle seine Pull Requests gemergt sind und die Abnahmekriterien auf dem neuen `origin/<control-branch>`
   belegt ist.
 - **Abhängige Arbeit:** Pushe einen vorgebauten Task erst, wenn du ihn nach der
   [Lead-Rolle](lead.md#übergeben) auf das integrierte `origin/<control-branch>` umgesetzt hast. Öffne nie

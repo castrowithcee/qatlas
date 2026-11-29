@@ -7,7 +7,7 @@ description: >
 # Umstrukturieren
 
 1. **Bestandsaufnahme:** Bestimme Ziel, Bearbeitungsrechte, betroffene Verweise und mögliche Namenskollisionen,
-   bevor du etwas änderst. `edit: locked` braucht ausdrückliche Freigabe.
+   bevor du etwas änderst. `edit: locked` braucht ausdrückliche Zustimmung.
 2. **Umbenennen und verschieben:** Das Präfix folgt dem Ordner: Zieht eine Datei in einen anderen Ordner
    des Wissensraums, wechselt es mit. Suche nach Verweisen auf den alten Pfad und ändere nur die
    tatsächlich gebrochenen.

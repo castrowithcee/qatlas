@@ -28,25 +28,25 @@ Prüfe jede Abhängigkeit gegen die Regel der Backlog-Norm und drücke eine blo�
 Plane die Integration zwischen abhängigen Tasks.
 Der Task, der das Ziel erreicht, gehört zum selben Zuschnitt. Lege ihn mit den anderen an, als `draft`,
 wenn eine Frage offen bleibt, außer sein Umfang liegt noch ungeschnitten in einem Epic.
-Wenn du einen bestehenden Task teilst, erhalte das bestätigte Ziel und die Abnahme der
+Wenn du einen bestehenden Task teilst, erhalte das bestätigte Ziel und die Abnahmekriterien der
 ursprünglichen Arbeit vollständig, übernimm die geltenden Entscheidungen und Sicherheitsgrenzen konkret in
 jeden neuen Vertrag und hinterlasse keinen leeren Resttask.
 
 - Verhindert eine offene Frage schon einen sinnvollen Zuschnitt, kläre sie, bevor du den Task anlegst.
-- Steht der Zuschnitt, aber Ergebnis, Scope, Vorgehen oder Abnahme bleiben konkret offen, lege einen `draft`
+- Steht der Zuschnitt, aber Ergebnis, Scope, Vorgehen oder Abnahmekriterien bleiben konkret offen, lege einen `draft`
   an und halte die Frage im inhaltlich passenden Abschnitt fest. Lege keine allgemeine Sammlung offener Fragen an.
 - Arbeite geklärte Antworten an ihrem inhaltlichen Platz ein, entferne überholte Alternativen und setze
   `ready` erst, wenn die Ausführungsreife erreicht ist.
 - Lies jeden Ist-Wert der Ausführungsgrundlage, etwa Standardwerte, Grenzen, Namen oder Pfade, im aktuellen
   Code oder in der aktuellen Konfiguration ab. Übernimm ihn nicht aus Gedächtnis, Gespräch, Plan oder
   älteren Tasks.
-- Übernimm die für den Gegenstand geltenden Vorgaben als konkrete Anweisungen und prüfbare Abnahme.
+- Übernimm die für den Gegenstand geltenden Vorgaben als konkrete Anweisungen und prüfbare Abnahmekriterien.
   Eine vollständige Wiederholung der Projektdokumentation ist ebenso falsch wie ein bloßer Link.
 - Trägt ein Analyseergebnis mehrere Tasks, teile es im selben Zuschnitt nach Gegenstand, mit einem Abschnitt je
   Task, und übernimm in jeden Task seinen Ausschnitt nach „Umfang und Verweise“ der Backlog-Norm.
 - Benenne übergreifende Sicherheits- und Zielgrenzen ausdrücklich, wo sie gelten,
   etwa die Bindung einer Objekt-ID an das gewählte Ziel, den Umgang mit fremdem Inhalt als Daten und nötige Berechtigungen.
-  Verankere vorgeschriebene Referenzvergleiche und Randfallprüfungen in der Abnahme, damit ein grüner
+  Verankere vorgeschriebene Referenzvergleiche und Randfallprüfungen in den Abnahmekriterien, damit ein grüner
   Standardtest sie nicht stillschweigend ersetzt.
 - Beginne einen neuen Task ohne Planungsprotokoll und ohne frühere Übergaben.
 
@@ -69,7 +69,7 @@ können, ohne dieselben Stellen zu ändern. Ein Vorhaben mit einem Bereich über
 
 ## Reife und Rest
 
-Kläre Ziel, Zuschnitt, Abnahme und Ausführungsgrundlage der zugeschnittenen Tasks durch eigene Prüfung und
+Kläre Ziel, Zuschnitt, Abnahmekriterien und Ausführungsgrundlage der zugeschnittenen Tasks durch eigene Prüfung und
 gezielte Nutzerentscheidungen, wo möglich bis `ready`. Beende den Zuschnitt nicht mit vermeidbaren Entwürfen.
 Eine wirklich offene Vertragsfrage, eine fehlende Erlaubnis oder eine noch nicht verfügbare
 Grundlage bleibt unter dem Statusmodell sichtbar. Erfinde keine Gewissheit. Konkretisiere nur ausreichend

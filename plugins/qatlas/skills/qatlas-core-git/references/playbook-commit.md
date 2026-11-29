@@ -11,7 +11,7 @@ description: >
 Ein klar begrenzter Umsetzungsauftrag autorisiert lokale Commits eigener Änderungen in den betroffenen Repos
 und auf den für den Auftrag zulässigen Branches. Auch ein ausdrücklicher Commit-Auftrag kann einen einzelnen
 Commit oder alle sachlich passenden Commits eines klar begrenzten Arbeitslaufs autorisieren. Weder jeder
-Commit noch jede Commit-Nachricht braucht dann eine zusätzliche Einzelfreigabe:
+Commit noch jede Commit-Nachricht braucht dann eine zusätzliche Zustimmung:
 
 1. Lies vor jedem Commit den gesamten Diff genau dieses Repos. Stage bewusst und führe nie ungesehen
    `git add -A` aus. Fremde oder nicht zuordenbare Änderungen bleiben ungestagt. Schneide jeden Commit als
@@ -50,7 +50,7 @@ Commit noch jede Commit-Nachricht braucht dann eine zusätzliche Einzelfreigabe:
 5. Fehlt die Autorisierung oder verlangt der Nutzer eine Vorschau, zeige Betreff und jede weitere Zeile der
    geplanten Nachricht vollständig und warte auf Zustimmung. Arbeite Korrekturen ein und zeige jede
    überarbeitete Fassung erneut vollständig.
-6. Committe innerhalb eines autorisierten Scopes ohne weitere Freigabe. Berichte danach jede vollständige
+6. Committe innerhalb eines autorisierten Scopes ohne weitere Zustimmung. Berichte danach jede vollständige
    Nachricht und Commit-ID.
 
 Ein Betreff genügt meistens:

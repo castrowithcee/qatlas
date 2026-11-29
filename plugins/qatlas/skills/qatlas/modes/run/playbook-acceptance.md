@@ -1,19 +1,19 @@
 ---
 description: >
   Taskergebnisse im Lauf selbst abnehmen, Fehlschläge einordnen, Korrekturen begrenzen und eine letzte nur
-  nach Freigabe zulassen, die Dokumentationswirkung klären und das Ergebnis integrieren.
+  nach Zustimmung zulassen, die Dokumentationswirkung klären und das Ergebnis integrieren.
 ---
 
 # Abnehmen und integrieren
 
-Nimm als Lead die Ergebnisse deiner Worker ab, bevor du einen Task übergibst. Nimm als Integrator jede
-Übergabe unabhängig davon erneut ab und integriere sie.
+Nimm als Lead die Ergebnisse deiner Worker ab, bevor du einen Task übergibst, und prüfe ein selbst
+umgesetztes Ergebnis ebenso. Nimm als Integrator jede Übergabe unabhängig davon erneut ab und integriere sie.
 
 ## Abnahme prüfen
 
 Werte eine Erfolgsmeldung des Umsetzers nicht als Beweis der Fertigstellung. Prüfe Ergebnis, Diff und
 Nachweise selbst und über die Kriterien hinaus auch, ob das Ergebnis das Ziel des Tasks inhaltlich erfüllt.
-Gleiche jede Abnahme und jede übergreifende Sicherheitsgrenze mit dem tatsächlichen Verhalten ab. Grüne
+Gleiche jedes Abnahmekriterium und jede übergreifende Sicherheitsgrenze mit dem tatsächlichen Verhalten ab. Grüne
 Standardtests ersetzen weder ausdrücklich vereinbarte Randfälle noch einen Referenzvergleich. Prüfe
 übergreifende Invarianten spätestens dann erneut, wenn alle Meilensteine integriert sind. Ordne jeden
 Fehlschlag ein:
@@ -84,18 +84,18 @@ Zähler nicht zurück.
 
 Ist das Kriterium nach der zweiten Korrektur weiterhin nicht erfüllt, darfst du als Lead den Supervisor je
 Task einmal um eine dritte und letzte bitten. Nenne darin belegte Ursache, neuen Nachweis und die konkrete
-Korrektur so, dass er ohne Diff und Log entscheiden kann. Der Supervisor gibt sie nur frei, wenn alle drei
+Korrektur so, dass er ohne Diff und Log entscheiden kann. Der Supervisor stimmt ihr nur zu, wenn alle drei
 Bedingungen gelten, gleich ob sie das Produkt oder den Prüfaufbau betrifft:
 
 1. Die Ursache ist mit neuem Nachweis belegt.
 2. Die Korrektur ist konkret benannt.
-3. Sie ändert weder Ziel, Scope noch Abnahme.
+3. Sie ändert weder Ziel, Scope noch Abnahmekriterien.
 
-Eine vierte Korrektur gibt es nicht. Ohne Freigabe, oder wenn auch die dritte das Kriterium nicht erfüllt:
+Eine vierte Korrektur gibt es nicht. Ohne Zustimmung, oder wenn auch die dritte das Kriterium nicht erfüllt:
 
 1. Beende jede weitere Umsetzung dieses Tasks.
-2. Sichere den aktuellen Diff, die belegte Ursache, die geprüften Korrekturen und die weiterhin verletzte
-   Abnahme kompakt im Task.
+2. Sichere den aktuellen Diff, die belegte Ursache, die geprüften Korrekturen und die weiterhin verletzten
+   Abnahmekriterien kompakt im Task.
 3. Setze den Task auf `review` und formuliere die konkrete Nutzerentscheidung zu Voraussetzung,
    Vorgehenswechsel, Scope oder Verschiebung.
 4. Starte keinen Prüfer und keinen Ersatz-Subagent als verdeckte weitere Korrekturrunde.
@@ -106,8 +106,8 @@ nachweislich unabhängige Tasks weiterlaufen.
 ## Dokumentationswirkung
 
 Entscheide als Lead über die Dokumentationswirkung jedes Tasks und nimm nötige Änderungen vor der Übergabe in
-den Task-Branch auf. Prüfe sie als Integrator in der Abnahme. Der Aufruf von `run` gibt dafür das
-Nachziehen von Projektdokumentation frei, unabhängig von `edit`: Bring eine Aussage mit der kleinsten nötigen
+den Task-Branch auf. Prüfe sie als Integrator in der Abnahme. Der Aufruf von `run` erlaubt dafür das
+Nachziehen von Projektdokumentation, unabhängig von `edit`: Bring eine Aussage mit der kleinsten nötigen
 Änderung am bestehenden Ort auf den Stand, den der Task hergestellt hat. Eine Regel, Policy oder Entscheidung
 des Nutzers änderst du damit nicht, dafür gilt der Punkt zum Widerspruch unten. Protokolliere jede Änderung an
 einer Datei mit `edit: locked` mit Datei und neuer Aussage als `annahme`, damit der Nutzer sie im
@@ -143,14 +143,14 @@ der Ausführungsgrundlage ab.
 
 Übergib einen Task erst an den Nutzer, wenn integriert ist, was geprüft und in sich stimmig ist:
 
-- **Nur die Prüfung des Nutzers fehlt:** Sind alle Kriterien belegt, die sich ohne ihn belegen lassen, übergib
-  den Task als Lead wie jeden anderen an den Integrator und nenne die offene Prüfung im Bericht. Setze ihn als
-  Integrator nach der Integration auf `review` statt auf `done`. Verlangt der Taskvertrag die Prüfung vor der
+- **Nur die Erprobung fehlt:** Sind alle Kriterien belegt, die sich ohne ihn belegen lassen, übergib
+  den Task als Lead wie jeden anderen an den Integrator und nenne die offene Erprobung im Bericht. Setze ihn als
+  Integrator nach der Integration auf `review` statt auf `done`. Verlangt der Taskvertrag eine Prüfung durch den Nutzer vor der
   Integration, bleibt der Stand integrationsreif auf dem Task-Branch.
 - **Ein Teil ist fertig:** Übergib als Lead jeden geprüften Meilenstein an den Integrator, als Übergabe, die
   nicht die letzte ist, bevor der Task an den Nutzer geht. Nur ein unfertiger Rest bleibt als Checkpoint auf
   dem Task-Branch.
 
 Wähle den Status und schreibe die Übergabe nach „Übergabe an den Nutzer“ der Backlog-Norm. Frage als Lead vor
-`review` zuerst den Supervisor, außer der Taskvertrag selbst weist die Prüfung dem Nutzer zu. Schreibe den
+`review` zuerst den Supervisor, außer der Taskvertrag selbst weist die Erprobung dem Nutzer zu. Schreibe den
 Status nur so, wie „Planungssystem“ im Git-Workflow es regelt.

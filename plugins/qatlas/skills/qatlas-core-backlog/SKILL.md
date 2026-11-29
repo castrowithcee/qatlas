@@ -27,13 +27,13 @@ Nutzer- oder Projektvorgaben haben Vorrang.
 Jeder Task trägt in jedem Planungssystem genau einen dieser Status. Woran das System ihn zeigt, sagt die
 Bindung.
 
-- `draft`: Der Task selbst hat eine offene Frage zu Ergebnis, Scope-in, Scope-out, Ansatz, Abnahme
+- `draft`: Der Task selbst hat eine offene Frage zu Ergebnis, Scope-in, Scope-out, Ansatz, Abnahmekriterien
   oder einen ungeprüften Ist-Stand, der diese Punkte wesentlich ändern könnte.
 - `ready`: Ausführungsreif nach „Ausführungsreife“.
 - `in-progress`: Eine Ausführung hat den Task beansprucht. Das Signal bleibt auch nach einem Abbruch
   stehen. Kläre ohne sichtbaren Bearbeiter zuerst Zuständigkeit und Arbeitsstand und versetze den Task dann
   nach seinem tatsächlichen nächsten Schritt in einen anderen Status.
-- `review`: Der nächste Schritt ist eine konkrete Entscheidung, Prüfung oder Handlung des Nutzers.
+- `review`: Der nächste Schritt ist eine konkrete Entscheidung, Erprobung oder Handlung des Nutzers.
 - `waiting`: Eine externe Voraussetzung, Ressource oder ein externes Ereignis verhindert das Weiterarbeiten.
   Grund und Wiederaufnahmesignal sind konkret benannt. Eine unfertige interne Task-Abhängigkeit allein genügt
   nicht.
@@ -61,9 +61,9 @@ Zulässige Wege:
   bestimmt die Reihenfolge des Planungssystems. Ordne sie nicht stillschweigend um. Ausführbare Arbeit, die
   nur nach hinten rückt, bleibt `ready`.
 - Du darfst das Zurückstellen oder Zurückholen eines Tasks vorschlagen. Setze oder entferne `deferred` erst,
-  wenn der Nutzer es im Gespräch ausdrücklich genehmigt hat, nie aus eigener Einschätzung und nie im
+  wenn der Nutzer im Gespräch ausdrücklich zugestimmt hat, nie aus eigener Einschätzung und nie im
   autonomen Teil von `run`, weil dort kein Nutzer erreichbar ist. Nennt der Nutzer einen `deferred`-Task im
-  Aufruf eines Modus ausdrücklich, gilt das als Genehmigung zum Zurückholen.
+  Aufruf eines Modus ausdrücklich, gilt das als Zustimmung zum Zurückholen.
 - Wähle einen `deferred`-Task nie aus, auch nicht im Scope des ganzen Backlogs, außer der Aufruf nennt ihn
   ausdrücklich. Wo du Status zählst oder aufzählst, nenne die Zahl der `deferred`-Tasks einmal getrennt.
 - Technische Schwierigkeit allein macht einen Task weder zu `draft`, `review` noch `waiting`.
@@ -85,7 +85,7 @@ Ein Epic trägt den Umfang eines Bereichs, der noch nicht in Tasks geschnitten i
 Schneiden noch fehlt. Woran das System ein Epic zeigt und wie es schließt, sagt die Bindung.
 
 - Lege ein Epic nur an, wenn nach einem Zuschnitt bestätigter Umfang ungeschnitten bleibt, eines je Bereich.
-- Ein Epic ist kein Task: Es trägt keinen Status, hat keine Abnahme und kein Epic unter sich. Wähle es nie zur
+- Ein Epic ist kein Task: Es trägt keinen Status, hat keine Abnahmekriterien und kein Epic unter sich. Wähle es nie zur
   Ausführung aus und behandle es nicht als `draft`.
 - Entferne beim Schneiden den geschnittenen Teil aus dem Epic. Schließe es, sobald kein ungeschnittener Umfang
   mehr darin steht. Seine Zugehörigkeit zeigt ein geschnittener Task über seinen Bereich, eine Verknüpfung
@@ -103,7 +103,7 @@ Schneiden noch fehlt. Woran das System ein Epic zeigt und wie es schließt, sagt
 ## Ausführungsreife
 
 `ready` bezeichnet belegte Ausführungsreife. Der Task beschreibt Ziel, Scope-in, Scope-out, Vorgehen und
-Abnahme ohne bekannte Vertragsfrage. Bei Arbeit an einem vorhandenen System beruht er zusätzlich auf einer
+Abnahmekriterien ohne bekannte Vertragsfrage. Bei Arbeit an einem vorhandenen System beruht er zusätzlich auf einer
 Ausführungsgrundlage, die so weit geklärt ist, dass die Ausführung den Scope nicht erst entdecken muss:
 belegter Ausgangszustand, bestehende Einstiegspunkte, erwartete Änderungsflächen, konkrete Prüfpfade und die
 Dokumentationswirkung. Benötigte Laufzeiten, Werkzeuge, Zugänge und besondere Bearbeitungsrechte sind ohne
@@ -141,14 +141,14 @@ und nicht länger.
 
 ## Übergabe an den Nutzer
 
-Bei `review` ist der Task vollständig beschrieben, und nur eine Entscheidung, Prüfung oder Handlung des
-Nutzers steht aus. Ist offen, was entstehen soll (Ergebnis, Scope, Vorgehen oder Abnahme), ist der Task
+Bei `review` ist der Task vollständig beschrieben, und nur eine Entscheidung, Erprobung oder Handlung des
+Nutzers steht aus. Ist offen, was entstehen soll (Ergebnis, Scope, Vorgehen oder Abnahmekriterien), ist der Task
 `draft`. Der Task bleibt dabei eine Einheit. Lege für einen offenen Rest keinen neuen Task an.
 
 Schreibe im selben Schritt, in dem du einen Task auf `review` setzt, die Übergabe in seinen aktuellen
 Eintrag, so vollständig, dass der Nutzer ohne Task, Diff und Verlauf antworten kann:
 
-- **Offener Punkt:** die eine Entscheidung, Prüfung oder Handlung. Bei einer Prüfung gehören Ort, Aktion
+- **Offener Punkt:** die eine Entscheidung, Erprobung oder Handlung. Bei einer Erprobung gehören Ort, Aktion
   und erwartetes Ergebnis je Schritt dazu, bei einer Handlung Ort oder Befehl und der erwartete Nachweis.
 - **Belegter Stand:** was erledigt und geprüft ist und ob es integriert ist, sonst Branch, Worktree und Stand
   der nicht integrierten Arbeit.
@@ -195,7 +195,7 @@ während Taskarbeit.
   Kommentaren und Verlauf ein, statt sie als Pflichtkontext mitzuführen.
 - Schalte `BACKLOG.md` erst um, wenn das Ziel nach Anzahl und Stichprobe verifiziert ist.
 - Danach gilt genau ein System. Die bisherige Quelle bleibt nicht als zweiter aktiver Backlog liegen.
-  Archiviere oder entferne sie nur nach ausdrücklicher Freigabe.
+  Archiviere oder entferne sie nur nach ausdrücklicher Zustimmung.
 
 ## Lokaler Backlog
 

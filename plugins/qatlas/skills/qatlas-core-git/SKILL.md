@@ -26,6 +26,9 @@ bestimmt der jeweilige Ablauf den Scope für lokale Commits und Integrationen. D
 
 ## Immer gültig
 
+Grundlage ist Trunk-Based Development. Wo Vorgaben des Nutzers oder des Projekts oder die Regeln dieser Norm
+etwas anderes sagen, gelten sie.
+
 - Ermittle für jeden betroffenen Pfad das genaue Repo-Root. Ein eingebettetes Repo mit eigener
   `.git`-Struktur ist ein eigenes Repo und wird separat geprüft, gestagt und committet.
 - Nicht ausdrücklich betroffene Repos, Branches, Worktrees und Remotes bleiben unverändert. Der Branch
