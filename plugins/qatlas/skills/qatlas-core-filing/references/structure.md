@@ -42,7 +42,7 @@ nicht ohnehin durchsetzen.
 | `ARCHITECTURE.md` | wie das System gebaut ist: Module, Datenflüsse, Abhängigkeiten, Grenzen und die Bereiche, in denen parallel gearbeitet werden kann, mit dem Grund jeder bindenden Entscheidung | vor dem Ändern von Struktur, Modulen oder Schnittstellen | `shared` |
 | `TESTING.md` | wie das Projekt geprüft wird: die Teststrategie des Projekts mit Befehlen, Stufen, Nachweis, Ressourcen, Abdeckungserwartungen und was vor einem Commit oder einer Übergabe grün sein muss | vor dem Ausführen von Prüfungen oder dem Ändern von Tests oder CI | `locked` |
 | `CONTRIBUTING.md` | wie Änderungen landen: Branch-Muster, Kontroll-Branch und sein Schutz, Pull-Request-Integration und Plattform, Merge-Form, Definition of Done | vor dem Branchen, Committen oder Öffnen eines Pull Requests | `locked` |
-| `OPERATIONS.md` | wie das System läuft und ausgeliefert wird: Umgebungen, Deployment, Release, Rückweg, Zugänge und der Ort von Secrets | vor dem Ausliefern, Veröffentlichen oder einem Eingriff in eine laufende Umgebung | `locked` |
+| `OPERATIONS.md` | wie das System läuft und ausgeliefert wird: Umgebungen, Deployment, Versionierung, Release, Rückweg, Zugänge und der Ort von Secrets | vor dem Ausliefern, Veröffentlichen, dem Setzen eines Versions-Tags oder einem Eingriff in eine laufende Umgebung | `locked` |
 
 Eine reservierte Datei mischt, was ihre Aufgabe braucht: Regeln, Wissen und Abläufe. Sie und die Dateien
 ihres Ordners tragen deshalb keinen `type`.
