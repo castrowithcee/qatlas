@@ -37,7 +37,7 @@ nicht ohnehin durchsetzen.
 | Datei | Aufgabe | Standard-Lesebedingung | Standard-`edit` |
 |---|---|---|---|
 | `PROJECT.md` | was das Projekt sein soll: Zweck, Zielgruppe, Zielbild, Nicht-Ziele und bindende Produktentscheidungen mit ihrem Grund | vor dem Klären, Planen oder Zuschneiden von Arbeit | `locked` |
-| `PLANNING.md` | was beim Planen und Zuschneiden mitzudenken ist: Kopplungen zwischen Teilen des Projekts, mitzuziehende Flächen, wiederkehrende und externe Abhängigkeiten und Pflichtteile einer Abnahme | vor dem Klären, Planen oder Zuschneiden von Arbeit | `locked` |
+| `PLANNING.md` | was beim Planen und Zuschneiden mitzudenken ist: Kopplungen zwischen Teilen des Projekts, mitzuziehende Flächen, wiederkehrende und externe Abhängigkeiten und Pflichtteile der Abnahmekriterien | vor dem Klären, Planen oder Zuschneiden von Arbeit | `locked` |
 | `CONVENTIONS.md` | wie gearbeitet wird: Codestil, Benennung, Muster, Ablage, verbotene Praktiken | vor dem Schreiben von Code oder Dateien | `locked` |
 | `ARCHITECTURE.md` | wie das System gebaut ist: Module, Datenflüsse, Abhängigkeiten, Grenzen und die Bereiche, in denen parallel gearbeitet werden kann, mit dem Grund jeder bindenden Entscheidung | vor dem Ändern von Struktur, Modulen oder Schnittstellen | `shared` |
 | `TESTING.md` | wie das Projekt geprüft wird: die Teststrategie des Projekts mit Befehlen, Stufen, Nachweis, Ressourcen, Abdeckungserwartungen und was vor einem Commit oder einer Übergabe grün sein muss | vor dem Ausführen von Prüfungen oder dem Ändern von Tests oder CI | `locked` |

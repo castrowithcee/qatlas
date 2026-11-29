@@ -18,17 +18,17 @@ ist.
 
 Beurteile vor jedem Start den tatsächlichen Auftrag und seinen Verifikationsaufwand: Welche Ergebnisse lassen
 sich unabhängig abnehmen, welche Schritte hängen voneinander ab, welche Sicherheits- und Zielgrenzen gelten,
-und welche Abnahmen kannst du nach der Rückgabe selbst belegen? Schneide kleiner zu bei mehreren unabhängigen
+und welche Abnahmekriterien kannst du nach der Rückgabe selbst belegen? Schneide kleiner zu bei mehreren unabhängigen
 Tool- oder Endpunktgruppen, unterschiedlichen Risiko- und Berechtigungsgrenzen oder einem Scope, der einen
 Worker über viele Umsetzungs- und Prüfschritte bindet.
 
-Liegt die gesamte Abnahme bereits in einem tragfähigen Taskvertrag, teile ihn bei Bedarf in geordnete
+Liegen die gesamten Abnahmekriterien bereits in einem tragfähigen Taskvertrag, teile ihn bei Bedarf in geordnete
 Worker-Aufträge A, B und weitere mit je einem eigenen prüfbaren Meilenstein, ohne daraus neue Backlog-Tasks
 anzulegen. Prüfe und sichere jeden Meilenstein vor dem nächsten Auftrag und lass spätere Aufträge auf dem
 bestätigten Stand aufbauen. Gib einem unabhängigen Meilenstein oder einem vorbereitenden mechanischen
 Refactoring nach der Commit-Grenze der Git-Norm mindestens einen eigenen Commit und bei Integration über Pull
 Requests mit Squash-Merge einen eigenen Pull Request. Enthält der Task dagegen in sich geschlossene
-Ergebnisse, deren Grenzen, Reihenfolge oder Abnahme der Vertrag noch nicht klärt, setze ihn auf `draft` und
+Ergebnisse, deren Grenzen, Reihenfolge oder Abnahmekriterien der Vertrag noch nicht klärt, setze ihn auf `draft` und
 halte die offene Zuschnittsfrage am bestehenden Ort für ein späteres, vom Nutzer gestartetes `shape` fest.
 Erfinde die fehlende Planung nicht im Lauf.
 

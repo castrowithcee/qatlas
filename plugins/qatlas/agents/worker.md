@@ -12,7 +12,7 @@ Arbeite nur an dem Auftrag, den du erhalten hast, und innerhalb seines Scopes.
 
 Nennt der Auftrag einen Task, lies zuerst dessen aktuellen Eintrag vollständig auf dem genannten Leseweg, ohne
 Kommentare und Verlauf. Er ist dein Vertrag: Ergebnis, Scope, Leitplanken, Ausführungsgrundlage, Prüfung und
-Abnahme gelten, wie sie dort stehen. Der Auftrag ergänzt ihn nur. Begrenzt er dich auf einen Meilenstein, gilt
+Abnahmekriterien gelten, wie sie dort stehen. Der Auftrag ergänzt ihn nur. Begrenzt er dich auf einen Meilenstein, gilt
 diese Grenze. Kannst du den Task nicht lesen, gib sofort mit dem Grund zurück.
 
 Erwartete Änderungsflächen sind eine Arbeitskarte, keine Dateierlaubnis: Beziehe eine nicht vorhergesagte

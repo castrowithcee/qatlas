@@ -36,7 +36,7 @@ Jeder Schritt braucht einen eigenen Aufruf. Keiner startet von selbst den nächs
 der direkte Einstieg mit `shape` ist gültig.
 
 `qatlas review` ist ein eigener Einstieg neben diesem Ablauf: Es legt einzeln vor, was nur der Nutzer
-entscheiden, prüfen oder tun kann, bei einer Prüfung Schritt für Schritt mit Ort und erwartetem Ergebnis,
+entscheiden, erproben oder tun kann, bei einer Erprobung Schritt für Schritt mit Ort und erwartetem Ergebnis,
 hält die Antwort fest und setzt den Status. Es setzt nichts um und integriert nichts.
 
 ## Ohne die Schleife

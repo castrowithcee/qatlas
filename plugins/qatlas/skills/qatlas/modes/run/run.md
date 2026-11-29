@@ -74,7 +74,7 @@ das Laufbudget.
    anderes maßgebliches Projektwissen die Antwort auf eine Frage, antworte danach und nenne die Quelle.
    Schließe eine fehlende Ausführungsreife nur so.
 3. **Annehmen:** Ist die Antwort nicht belegt, die Entscheidung aber reversibel, lokal und ohne Änderung von
-   Ziel, Scope oder Abnahme, gib die begründet beste Option als Antwort weiter und protokolliere sie mit
+   Ziel, Scope oder Abnahmekriterien, gib die begründet beste Option als Antwort weiter und protokolliere sie mit
    `log --type annahme`.
 4. **Übergeben:** Beantworte alles andere, insbesondere Sicherheits-, Berechtigungs- und
    Außenwirkungsgrenzen, irreversible Wirkung oder eine mögliche Nutzerentscheidung, mit der Anweisung, den

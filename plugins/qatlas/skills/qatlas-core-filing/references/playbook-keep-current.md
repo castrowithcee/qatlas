@@ -51,6 +51,6 @@ jede andere reservierte Datei, an der du eine solche Änderung bemerkst.
    Widerspruch und dein Vorschlag, verdichtet wie oben. Frage nur nach, wo die Absicht der Änderung offen
    bleibt und dein Vorschlag davon abhängt. Findest du nichts, sage das in einer Zeile.
 5. **Nachziehen:** Ändere erst nach der Bestätigung und nur das Bestätigte. Einen Task änderst du nach den
-   Regeln des Planungssystems, ohne Ziel oder Abnahme stillschweigend zu ändern.
+   Regeln des Planungssystems, ohne Ziel oder Abnahmekriterien stillschweigend zu ändern.
 
 Ändere `PROJECT.md` selbst dabei nicht. Hältst du die Änderung für ein Versehen, frage.

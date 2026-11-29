@@ -27,7 +27,7 @@ vollständig, mit denen du arbeitest. Öffne Kommentare oder Historie nur bei ei
 für die Entscheidung relevanter Begründung oder bei einem ausdrücklichen Verweis im aktuellen Eintrag.
 
 Ein Task übernimmt die Vorgaben und Anforderungen, die für seinen Gegenstand gelten, als konkrete
-Anweisungen und prüfbare Abnahme. Quellenlinks dienen der Prüfung und ersetzen diese Aussagen nicht. Ändert
+Anweisungen und prüfbare Abnahmekriterien. Quellenlinks dienen der Prüfung und ersetzen diese Aussagen nicht. Ändert
 ein autorisierter Arbeitsmodus eine maßgebliche Grundlage, prüfe die betroffenen offenen Tasks auf veraltete
 Anweisungen. Ändere weder Ziel noch Abnahmekriterien stillschweigend.
 

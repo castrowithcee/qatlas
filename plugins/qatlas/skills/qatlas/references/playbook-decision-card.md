@@ -63,9 +63,9 @@ der Nutzer erst beschreibt, gehört zu `goal`, nicht auf eine Karte.
 
 ## Antwort festhalten
 
-- Arbeite die Entscheidung oder das Prüfergebnis an ihrem inhaltlichen Platz in den aktuellen Vertrag des
-  Tasks ein, nicht als separates Protokoll. Eine Abweichung wird zu einer konkreten Korrektur mit eigener
-  Abnahme.
+- Arbeite die Entscheidung oder das Erprobungsergebnis an ihrem inhaltlichen Platz in den aktuellen Vertrag des
+  Tasks ein, nicht als separates Protokoll. Eine Abweichung wird zu einer konkreten Korrektur mit eigenen
+  Abnahmekriterien.
 - Setze den nächsten Status nach dem maßgeblichen Vertrag: `ready`, wenn ein Entwurf Ausführungsreife
   erreicht oder ein neuer ausdrücklicher Lauf den Task fortsetzen oder integrieren muss, `review`,
   solange eine Nutzeraktion offen bleibt, `waiting` bei einer externen Voraussetzung, `deferred` nach der
