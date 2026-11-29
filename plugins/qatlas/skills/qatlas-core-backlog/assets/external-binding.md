@@ -17,6 +17,7 @@ edit: shared
 - **Entwürfe:** <wo unausgereifte arbeit und ideen leben>
 - **Epics:** <merkmal am issue, an dem ein epic erkennbar ist, etwa typ, label oder titelpräfix, und wie es
   schließt>
+- **Art:** <merkmal am issue, an dem ein bug erkennbar ist, etwa typ oder label, sonst "keine">
 - **Status:** `draft` = <merkmal>, `ready` = <merkmal>, `in-progress` = <merkmal>, `review` = <merkmal>,
   `waiting` = <merkmal>, `deferred` = <merkmal>. <wie ein wechsel das bisherige merkmal ersetzt>
 - **Abschluss:** `done` = <merkmal und schreibschritt>, verworfen = <merkmal>, Duplikat = <merkmal>

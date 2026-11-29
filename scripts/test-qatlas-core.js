@@ -1102,6 +1102,11 @@ function testWorktreePath() {
   fs.renameSync(f.project, moved);
   assert.strictEqual(where(moved), first);
 
+  // A fix/ branch lies under its own intermediate folder, apart from the task/ path.
+  const fix = where(moved, 'fix/0001-test');
+  assert.ok(fix.includes(`${path.sep}worktrees${path.sep}fix${path.sep}`), fix);
+  assert.notStrictEqual(fix, first);
+
   const plain = path.join(f.root, 'plain');
   fs.mkdirSync(plain);
   assert.strictEqual(runNode(script, ['task/x', '--target', plain], { cwd: f.root, home: f.home }).status, 1);

@@ -15,10 +15,12 @@ alle Agents desselben Nutzers.
 1. Stelle Git-Root, primären Arbeitsbaum, Branches, Worktrees und den vollständigen Status fest. Committe und
    stashe nichts. Lokale Änderungen bleiben in ihrem Arbeitsbaum und gelangen nicht in den neuen.
 2. Folgt das Repo nachweislich einer eigenen Branch-Konvention aus Projektvorgaben oder durchgängig benannten
-   Branches, gilt diese. Sonst heißt ein Task-Branch `task/<id>-<slug>`. `<id>` ist die Task-ID aus dem
-   Planungssystem als ASCII-Slug, `<slug>` stammt aus dem Dateinamen oder Titel des Tasks. Arbeit ohne Task
+   Branches, gilt diese. Sonst heißt der Branch eines Bugs `fix/<id>-<slug>` und der jedes anderen Tasks
+   `task/<id>-<slug>`. Lies am Merkmal der Zeile „Art“ in der Bindung des Planungssystems ab, ob ein Task ein
+   Bug ist. Nennt die Bindung keines oder trägt der Task keine Art, gilt `task/`. `<id>` ist die Task-ID aus
+   dem Planungssystem als ASCII-Slug, `<slug>` stammt aus dem Dateinamen oder Titel des Tasks. Arbeit ohne Task
    bekommt einen eindeutigen `work/<purpose>`-Branch. Ein Sub-Branch hängt `--<role>` an den Namen seines
-   Task-Branches an, zum Beispiel `task/0042-export--tests`. Existiert bereits ein Branch `task` oder `work`,
+   Branches an, zum Beispiel `task/0042-export--tests`. Existiert bereits ein Branch `task`, `fix` oder `work`,
    ersetzt `-` den Schrägstrich nach diesem Präfix. Was der Agent selbst benennt, nennt nie Qatlas, einen
    Agent, Host oder ein Modell, weil Branch-Namen in der Historie des Repos landen können.
 3. Bestimme den Pfad mit `node <plugin-root>/scripts/qatlas-worktree-path.js <branch> --target <repo-root>`.
