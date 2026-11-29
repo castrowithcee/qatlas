@@ -100,8 +100,13 @@ aus dem, was die übrigen reservierten Dateien über Kopplungen und Abhängigkei
 1. In welchen Umgebungen läuft das System, und wo? Belegt meist durch Konfiguration, Skripte und CI.
 2. Wie wird ausgeliefert oder veröffentlicht, mit welchem Befehl oder welcher Pipeline, und was muss davor
    erfüllt sein?
-3. Wie wird eine Auslieferung zurückgenommen?
-4. Wo liegen Zugänge und Secrets, und wie kommt ein Agent an das, was er braucht, ohne sie ins Repo zu
+3. Zählt das Projekt Versionen, und wenn ja, nach welchem Schema? Durchläuft eine Version Stufen, bevor sie
+   fertig ist? Belegt meist durch Manifeste, vorhandene Tags und die Historie.
+4. Setzt das Projekt Versions-Tags, und mit welchem Befehl oder Workflow? Stellt dieser selbst fest, dass die
+   Prüfungen für genau diesen Commit grün sind, und verweigert er den Tag sonst? Belegt meist durch Skripte und
+   CI-Konfiguration.
+5. Wie wird eine Auslieferung zurückgenommen?
+6. Wo liegen Zugänge und Secrets, und wie kommt ein Agent an das, was er braucht, ohne sie ins Repo zu
    schreiben?
-5. Was darf ein Agent ohne Rückfrage: ausliefern, veröffentlichen, in eine laufende Umgebung eingreifen? Immer
-   eine Frage an den Nutzer.
+7. Wer darf einen Versions-Tag setzen, und was darf ein Agent ohne Rückfrage: ausliefern, veröffentlichen,
+   einen Versions-Tag setzen, in eine laufende Umgebung eingreifen? Immer eine Frage an den Nutzer.
