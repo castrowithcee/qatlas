@@ -1,7 +1,7 @@
 ---
 description: >
   Arbeitsablauf mit Qatlas von Init über Goal, Shape und Run bis zur Pflege, mit Review als eigenem
-  Einstieg.
+  Einstieg, und die zweite Schleife für Arbeit ohne Code-Plattform.
 ---
 
 # Arbeitsablauf
@@ -44,9 +44,25 @@ der direkte Einstieg mit `shape` ist gültig.
 entscheiden, erproben oder tun kann, bei einer Erprobung Schritt für Schritt mit Ort und erwartetem Ergebnis,
 hält die Antwort fest und setzt den Status. Es setzt nichts um und integriert nichts.
 
+## Arbeit ohne Code-Plattform
+
+`qatlas-work` ist die zweite Schleife, mit denselben vier Schritten und eigenem Ablauf. Du wählst mit dem
+Aufruf, welche zu deiner Arbeit passt, etwa für Texte, Konzepte, Vorlagen oder Büroarbeit. Qatlas prüft keine
+Projektart.
+
+- `qatlas-work goal` fragt nach Ergebnis, Empfänger, Material, Vorgaben und Frist.
+- `qatlas-work shape` schneidet in Aufgaben, so gegliedert, wie dein Planungssystem es vorsieht. Viele kleine
+  Aufgaben sind normal.
+- `qatlas-work run` arbeitet ohne Pull Request und ohne Prüfung am Commit. Aufgaben, die aufeinander aufbauen,
+  führt ein Worker der Reihe nach aus, Unabhängiges läuft parallel. In einem Git-Repo sichert der Lauf jede
+  Aufgabe als eigenen Commit und pusht nichts. Ohne Git arbeitet er ohne Rücknahme.
+- `qatlas-work review` legt einzeln vor, was nur du entscheiden, ansehen oder tun kannst.
+
+Der lokale Backlog trägt `qatlas-work`. Der Lauf von `qatlas` braucht ein anderes Planungssystem.
+
 ## Ohne die Schleife
 
-Auch ohne diese Schleife arbeitet der Agent mit Qatlas: Er findet Wissen über die Navigation, legt Dokumente
+Auch ohne eine der Schleifen arbeitet der Agent mit Qatlas: Er findet Wissen über die Navigation, legt Dokumente
 nach den Regeln ab, arbeitet im maßgeblichen Planungssystem und prüft Git vor Eingriffen.
 
 ## Pflege

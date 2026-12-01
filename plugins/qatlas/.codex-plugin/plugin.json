@@ -1,7 +1,7 @@
 {
   "name": "qatlas",
   "version": "4.11.1",
-  "description": "Qatlas verbindet passiven Sessionkontext und Projektzustand mit einem ausdrücklich gestarteten Arbeitsloop für Zielklärung, Zuschnitt, Ausführung und Review sowie Kernverwaltung.",
+  "description": "Qatlas verbindet passiven Sessionkontext und Projektzustand mit zwei ausdrücklich gestarteten Arbeitsschleifen für Zielklärung, Zuschnitt, Ausführung und Review, eine für Softwareentwicklung und eine für andere Arbeit, sowie Kernverwaltung.",
   "author": { "name": "Qatlas" },
   "homepage": "https://github.com/castrowithcee/qatlas",
   "repository": "https://github.com/castrowithcee/qatlas",
@@ -12,7 +12,7 @@
   "interface": {
     "displayName": "Qatlas",
     "shortDescription": "Kontext halten und Arbeit sicher ausführen",
-    "longDescription": "Qatlas verbindet passive Infrastruktur mit ausdrücklich gestarteten Einstiegspunkten: qatlas goal zum Klären eines Ziels aus einer Idee, einem Task oder einer Datei, shape zum Zuschneiden des geklärten Gesprächs, einer Datei, eines Tasks oder des Backlogs, run für die Ausführung und review für die Übergaben. Dazu kommt qatlas-core für Einrichtung und seltene Kernverwaltung. Sessionkontext, Regeln, Scaffold, Backlog-Bindung, Memory, Ablage, Import und Git bleiben im Plugin zusammen. Ein Supervisor verteilt unabhängige Pakete an Leads, die Worker-Aufträge zuschneiden, deren Ergebnisse abnehmen und jeden Task über seinen Pull Request landen. Der Aufruf von run allein erlaubt keine externe oder unumkehrbare Wirkung. Eine konkrete externe Werkzeugoperation braucht eine eigene, eindeutige Befugnis aus dem Auftrag, dem Taskvertrag oder einer geltenden Agentendatei.",
+    "longDescription": "Qatlas verbindet passive Infrastruktur mit ausdrücklich gestarteten Einstiegspunkten: qatlas goal zum Klären eines Ziels aus einer Idee, einem Task oder einer Datei, shape zum Zuschneiden des geklärten Gesprächs, einer Datei, eines Tasks oder des Backlogs, run für die Ausführung und review für die Übergaben. Dazu kommen qatlas-work mit denselben vier Modi für Arbeit ohne Code-Plattform und qatlas-core für Einrichtung und seltene Kernverwaltung. Sessionkontext, Regeln, Scaffold, Backlog-Bindung, Memory, Ablage, Import und Git bleiben im Plugin zusammen. In qatlas verteilt ein Supervisor unabhängige Pakete an Leads, die Worker-Aufträge zuschneiden, deren Ergebnisse abnehmen und jeden Task über seinen Pull Request landen. Der Aufruf von run allein erlaubt keine externe oder unumkehrbare Wirkung. Eine konkrete externe Werkzeugoperation braucht eine eigene, eindeutige Befugnis aus dem Auftrag, dem Taskvertrag oder einer geltenden Agentendatei.",
     "developerName": "Qatlas",
     "category": "Productivity",
     "capabilities": ["Instructions", "Lifecycle hooks", "Multi-agent orchestration"],
@@ -23,7 +23,8 @@
       "Schneide den geklärten Plan mit $qatlas shape zu.",
       "Plane die nächste Arbeitsqueue mit $qatlas shape backlog.",
       "Arbeite die ausführbaren Tasks dieses Projekts parallel mit $qatlas run ab.",
-      "Kläre die offenen Übergaben an den Menschen mit $qatlas review."
+      "Kläre die offenen Übergaben an den Menschen mit $qatlas review.",
+      "Arbeite die ausführbaren Aufgaben ohne Code-Plattform mit $qatlas-work run ab."
     ]
   }
 }

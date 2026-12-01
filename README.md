@@ -81,6 +81,14 @@ Prüfung deines Projekts am Commit meldet. Er startet nur mit Code-Plattform, ei
 Request und Merge aus deinen Anweisungen oder denen des Projekts und einem Planungssystem außer dem lokalen
 Backlog. Er veröffentlicht nichts, liefert nichts aus und tut nichts Unumkehrbares.
 
+### Arbeit ohne Code-Plattform
+
+`qatlas-work` ist eine zweite Schleife mit denselben vier Schritten: `qatlas-work goal`, `shape`, `run` und
+`review`. Sie ist für Arbeit gedacht, die keinen Pull Request braucht, etwa Texte, Konzepte, Vorlagen oder
+Büroarbeit. Der Lauf führt Aufgaben, die aufeinander aufbauen, der Reihe nach aus und Unabhängiges parallel,
+sichert in einem Git-Repo jede Aufgabe als eigenen Commit und pusht nichts. Der lokale Backlog genügt. Du
+wählst mit dem Aufruf, welche Schleife zu deiner Arbeit passt.
+
 ## Was von selbst geschieht
 
 Nach der Installation verändert Qatlas nichts in deinem Projekt. Es gibt dem Agenten beim Start einer Sitzung
