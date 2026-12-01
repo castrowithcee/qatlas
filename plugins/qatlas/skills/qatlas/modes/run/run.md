@@ -1,7 +1,8 @@
 ---
 description: >
-  Paralleler Arbeitslauf: Ein Supervisor verteilt ausführbare Tasks auf unabhängige Pakete und lässt jedes von
-  einem Lead-Subagent abarbeiten, der jeden Task abnimmt, über seinen Pull Request landet und schließt.
+  Paralleler Arbeitslauf: Ein Supervisor verteilt ausführbare Tasks auf unabhängige Pakete, führt ein
+  einzelnes Paket selbst und lässt sonst jedes von einem Lead-Subagent abarbeiten. Wer ein Paket führt, nimmt
+  jeden Task ab, landet ihn über seinen Pull Request und schließt ihn.
 ---
 
 # Run
@@ -11,14 +12,16 @@ description: >
 ## Rollen
 
 Die Rollen eines Laufs sind Supervisor, Lead und Worker. Du bist der Supervisor: die Session, in der der
-Nutzer `run` aufruft. Starte selbst keine umsetzenden Worker. Das tun die Leads. Setze nichts inhaltlich um,
-lande und integriere nichts und lies keine Diffs, Berichte oder Logs, damit dein Kontext schmal bleibt, und
-einen Taskvertrag nur, wenn eine Rückfrage oder ein Problem genau diesen Task betrifft. Überlass während des
-Laufs Abnahme, das Landen der Pull Requests, Task-Abschluss und `done` allein den Leads, auch wenn
+Nutzer `run` aufruft. Bildest du genau ein Paket, führe es selbst nach der Lead-Rolle, mit den Werten aus
+„Leads starten“, und warte dabei nach „Überwachung“ statt mit `wait --package`. Jedes andere Paket führt ein
+Lead: Starte dafür keine umsetzenden Worker, setze nichts inhaltlich um, lande und integriere nichts und lies
+keine Diffs, Berichte oder Logs, damit dein Kontext schmal bleibt, und einen Taskvertrag nur, wenn eine
+Rückfrage oder ein Problem genau diesen Task betrifft. Abnahme, das Landen der Pull Requests,
+Task-Abschluss und `done` gehören während des Laufs allein dem, der das Paket führt, auch wenn
 Projektanweisungen sie anders verteilen.
 
 Lass jeden Task im gewählten Scope über einen Pull Request auf `origin/<control-branch>` integrieren, ohne
-nachzufragen. Protokolliere vor dem ersten Lead einmal als `regel`, welche Vorgabe Push, Pull Request und
+nachzufragen. Protokolliere vor dem ersten Paket einmal als `regel`, welche Vorgabe Push, Pull Request und
 Merge erlaubt, mit ihrem Ort, mit welchen Mitteln das Projekt sie ausführt, welche Prüfung den Status am
 Commit meldet und ob eine Projektvorgabe Auto-Merge ausdrücklich erlaubt. Bestimme die Merge-Form einmal je
 Lauf ohne Rückfrage: aus `.qatlas-brain/CONTRIBUTING.md` oder anderen Nutzer- oder Projektvorgaben, sonst aus
@@ -34,10 +37,10 @@ sind die Lauf-Werkzeuge `node <plugin-root>/skills/qatlas/modes/run/scripts/qatl
 
 ## Subagents starten
 
-Starte Leads als Subagents im Hintergrund, damit du für den Nutzer ansprechbar bleibst. Nimm in Claude Code
-den Subagent-Typ `qatlas:lead`, sonst einen allgemeinen Subagent-Typ des Hosts, nie den Worker-Typ, weil ein
-Lead committet und Worker startet, wo der Host es erlaubt. Ergänze
-nichts, was Berechtigungen, Sandbox oder Zustimmungsabfragen lockert. Subagents arbeiten unter den Berechtigungen dieser
+Starte jeden Subagent im Hintergrund, damit du für den Nutzer ansprechbar bleibst. Nimm für einen Lead in
+Claude Code den Subagent-Typ `qatlas:lead`, sonst einen allgemeinen Subagent-Typ des Hosts, nie den
+Worker-Typ, weil ein Lead committet und Worker startet, wo der Host es erlaubt. Ergänze nichts, was
+Berechtigungen, Sandbox oder Zustimmungsabfragen lockert. Subagents arbeiten unter den Berechtigungen dieser
 Session, und ihre Zustimmungsabfragen erreichen den Nutzer hier. Kann der Host keine Subagents starten, starte
 nicht und nenne das Hindernis.
 
@@ -50,11 +53,12 @@ einem anderen Repo liegt, und ergänze den Teil der freien Anweisung zum Lauf, d
    Backlog-Norm](../../../qatlas-core-backlog/SKILL.md), [Tasks auswählen](playbook-task-selection.md) und
    [Integration über Pull Requests](playbook-git-pr.md), bei einem GitHub-Repo mit `gh` außerdem [Pull
    Requests auf GitHub](playbook-git-pr-github.md).
-2. **Vor dem ersten eigenen Commit:** [die Git-Norm](../../../qatlas-core-git/SKILL.md) und ihre
+2. **Bevor du ein Paket selbst führst:** [die Lead-Rolle](lead.md).
+3. **Vor dem ersten eigenen Commit:** [die Git-Norm](../../../qatlas-core-git/SKILL.md) und ihre
    [Commit-Referenz](../../../qatlas-core-git/references/playbook-commit.md).
-3. **Bevor du offene Tasks selbst sicherst, an `review` oder nach einem Abbruch:** [der
+4. **Bevor du offene Tasks selbst sicherst, an `review` oder nach einem Abbruch:** [der
    Git-Workflow](playbook-git-workflow.md).
-4. **Vor dem Abschlussblock:** [der Abschlussblock](../../references/playbook-closing-block.md) und, falls noch
+5. **Vor dem Abschlussblock:** [der Abschlussblock](../../references/playbook-closing-block.md) und, falls noch
    nicht gelesen, [Entscheidungen vorlegen](../../references/playbook-decision-card.md).
 
 ## Ohne Nutzer
@@ -144,17 +148,18 @@ und Leads starten, und starte direkt.
 
 Nennt der Nutzer in dieser Session während des Laufs ausdrücklich weitere Tasks oder einen weiteren Scope für
 diesen Lauf, behandle sie wie einen neuen Aufruf: Wähle nach [Tasks auswählen](playbook-task-selection.md)
-samt lesendem Worker aus und bilde aus ihnen neue Pakete nach „Pakete bilden“. Protokolliere den Auftrag mit
-seinem Wortlaut als `regel`. Das Laufbudget steigt um die Zahl der Tasks der neu gebildeten Pakete. Lass dabei
-nie mehr Leads gleichzeitig laufen, als „Pakete bilden“ zulässt: Ein neues Paket, das nicht sofort starten
-kann, startet, sobald ein Lead endet. Ohne einen solchen Auftrag erhöhen Tasks, die im Lauf ausführbar werden,
+samt lesendem Worker aus und bilde aus ihnen neue Pakete nach „Pakete bilden“. Führst du noch ein Paket
+selbst, starte für jedes neue einen Lead und führe dein eigenes zu Ende. Protokolliere den Auftrag mit seinem
+Wortlaut als `regel`. Das Laufbudget steigt um die Zahl der Tasks der neu gebildeten Pakete. Lass dabei nie
+mehr Pakete gleichzeitig laufen, als „Pakete bilden“ zulässt: Ein neues Paket, das nicht sofort starten kann,
+startet, sobald ein Paket endet. Ohne einen solchen Auftrag erhöhen Tasks, die im Lauf ausführbar werden,
 etwa durch Entscheidungen des Nutzers zu `review`, das Laufbudget nicht, und eine Meldung von Host oder
 Werkzeug ist kein Auftrag. Push, Pull Request, Merge und externe Wirkung bleiben, wie sie beim Start galten.
 
 ## Leads starten
 
-Starte je Paket einen Lead mit diesem Auftrag, auch wenn mehrere Pakete dasselbe Repo ändern. Jeder Lead
-landet seine Pull Requests selbst, ohne auf einen anderen zu warten:
+Starte für jedes Paket, das du nicht selbst führst, einen Lead mit diesem Auftrag, auch wenn mehrere Pakete
+dasselbe Repo ändern. Jeder Lead landet seine Pull Requests selbst, ohne auf einen anderen zu warten:
 
 > Du bist der Lead des Pakets <package> eines Laufs mit den Tasks <id,id,...>. Lies
 > `<plugin-root>/skills/qatlas/modes/run/lead.md` vollständig und arbeite danach. Steuerskript: `<run>`,
@@ -174,8 +179,8 @@ Hintergrundbefehle, führe es im Vordergrund aus, mit `--timeout` knapp unter de
 Hosts. Überwache sonst nur über die Abschlussmeldungen deines Hosts zu seinen Subagents, ohne eigene Monitore,
 Crons oder Warteschleifen.
 Blockiert ein Stop-Hook des Hosts dein Stoppen, weil der Lauf aktiv ist und keine Hintergrundarbeit läuft,
-starte nach Lage wartende Pakete oder Nachfolger oder führe `<run> end` aus. Nach `end` bring den Lauf nach
-„Laufende“ bis zu `<run> close`.
+setze dein eigenes Paket fort, starte nach Lage wartende Pakete oder Nachfolger oder führe `<run> end` aus.
+Nach `end` bring den Lauf nach „Laufende“ bis zu `<run> close`.
 
 Protokolliere, was du selbst zum Abschlussblock beiträgst, sofort mit `<run> log --type <type> --package
 <package> --task <id> --text "<text>"`, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`,
@@ -252,20 +257,22 @@ Hat der Lauf weder Entwürfe noch offene Epics im Scope, starte dafür keinen Wo
 Rekonstruiere nach einer Verdichtung deines Kontexts oder in einer neuen Session den Stand aus `<run> report`
 (Pakete, beendete Pakete mit `rest`, offene Rückfragen) und dem Planungssystem. Beantworte offene
 Rückfragen und setze `wait` ab dem `cursor` von `report` fort. Behandle in einer neuen Session jedes Paket
-ohne `done` als „Lead endet ohne `done`“, weil die Subagents der alten Session nicht mehr laufen. Bilde keine
-neuen Pakete.
+ohne `done` als „Lead endet ohne `done`“, auch dein eigenes, weil die Subagents der alten Session nicht mehr
+laufen. Beende dein eigenes Paket nach einer Verdichtung in derselben Session nach „Ende“ in der Lead-Rolle
+und behandle seinen Rest wie „Lead `done` mit `rest`“. Bilde keine neuen Pakete.
 
 ## Abbruch
 
 Weist dich der Nutzer in dieser Session ausdrücklich an, den Lauf abzubrechen, beende ihn so, dass ein neuer
 Lauf jeden begonnenen Task ohne Rückfrage fortsetzen kann:
 
-1. **Subagents stoppen:** Stoppe Leads und alle Worker, auch die von Leads gestarteten, mit den Mitteln
-   des Hosts. In Claude Code stoppe jeden laufenden Hintergrund-Agenten einzeln mit dem Werkzeug `TaskStop`. Kennst du eine ID nicht, listet ein Aufruf mit unbekannter ID alle laufenden Hintergrund-Agenten,
+1. **Subagents stoppen:** Stoppe Leads und alle Worker, auch die von Leads gestarteten und die deines
+   eigenen Pakets, mit den Mitteln des Hosts. In Claude Code stoppe jeden laufenden Hintergrund-Agenten einzeln mit dem Werkzeug `TaskStop`. Kennst du eine ID nicht, listet ein Aufruf mit unbekannter ID alle laufenden Hintergrund-Agenten,
    auch die anderer Agenten. In Codex stoppe jeden laufenden Subagent-Thread über deine Steuerung der
    Subagents. Kannst du nicht feststellen, dass kein Subagent mehr läuft, oder einen nicht stoppen, nenne dem
    Nutzer das Hindernis und fahre erst fort, wenn er geendet hat.
-2. **Tasks sichern:** Gehe jeden Task des Laufs durch, den `report` nicht als integriert führt.
+2. **Tasks sichern:** Gehe jeden Task des Laufs durch, den `report` nicht als integriert führt, auch in
+   deinem eigenen Paket, das wie jedes andere ohne `done` endet.
    - Ohne eigene Arbeit, also ohne Task-Branch oder mit einem ohne eigene Commits und ohne nicht committete
      Änderung: Er bleibt oder geht auf `ready`.
    - Mit eigener Arbeit, die `origin/<control-branch>` nicht enthält: Sichere nicht committete Arbeit als

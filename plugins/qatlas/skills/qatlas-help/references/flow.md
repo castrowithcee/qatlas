@@ -17,12 +17,13 @@ description: >
    noch nicht geschnittenen Umfang je Bereich als Epic im Planungssystem fest. `qatlas shape <Task>` schärft
    einen bestehenden Task, `qatlas shape backlog` lässt Entwürfe reifen und schneidet offene Epics weiter.
 4. **Run:** `qatlas run` verteilt die ausführbaren Tasks unverändert auf bis zu vier unabhängige Pakete, mit
-   `--limit <n>` bis zu `n`, und lässt jedes parallel von einem eigenen Lead als Subagent abarbeiten. Ein
-   Lead mit mehreren Tasks verteilt Aufträge an Worker und nimmt deren Ergebnisse ab, ein Lead mit einem
+   `--limit <n>` bis zu `n`. Ein einzelnes Paket führt die Session, in der du `run` aufrufst, selbst.
+   Mehrere lässt sie parallel von je einem eigenen Lead als Subagent abarbeiten und setzt selbst nichts um.
+   Wer ein Paket führt, verteilt Aufträge an Worker und nimmt deren Ergebnisse ab. Nur ein Lead mit einem
    einzelnen Task setzt selbst um und lässt einen frischen Worker abnehmen. Jeder Task landet über einen Pull
    Request auf dem Hauptbranch im Remote, nachgewiesen allein durch den Status, den eine Prüfung des Projekts
-   am Commit meldet. Jeder Lead landet seine Pull Requests selbst und schließt seine Tasks, auch wenn
-   mehrere Pakete dasselbe Repo ändern. Nach dem letzten Merge liest der Lauf einmal den Status des
+   am Commit meldet. Wer ein Paket führt, landet seine Pull Requests selbst und schließt seine Tasks, auch
+   wenn mehrere Pakete dasselbe Repo ändern. Nach dem letzten Merge liest der Lauf einmal den Status des
    Hauptbranches und nimmt eine Änderung, die ihn rot macht, per Revert zurück. Der Lauf arbeitet die Tasks
    ab, die zu Beginn in seine Pakete passen: Fällt einer aus, rückt keiner nach, und der Rest bleibt für den
    nächsten Lauf. Nennst du während des Laufs
