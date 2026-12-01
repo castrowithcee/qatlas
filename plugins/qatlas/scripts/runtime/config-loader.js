@@ -105,7 +105,7 @@ function readFile(file) {
 }
 
 const RUN_PROFILES = ['light', 'standard', 'demanding'];
-const RUN_ROLES = ['integrator', 'lead'];
+const RUN_ROLES = ['lead'];
 const RUN_HOSTS = ['claude-code', 'codex'];
 
 function runProblems(value) {
