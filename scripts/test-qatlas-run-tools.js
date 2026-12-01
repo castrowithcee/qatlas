@@ -907,6 +907,10 @@ try {
     // Ages the sign of life of the run past the grace of begin, as if its session had gone.
     const abandon = () => { const old = new Date(Date.now() - 3600e3); fs.utimesSync(path.join(stateOf(repo), 'run', 'alive'), old, old); };
 
+    // heartbeat only waits: before begin it creates no project state.
+    assert.deepStrictEqual(ok('heartbeat', '--timeout', '0.1'), { heartbeat: true });
+    assert.ok(!fs.existsSync(path.join(repo, '.qatlas')), 'heartbeat creates no project state');
+    refused(/--timeout must be positive/, 'heartbeat', '--timeout', '0');
     refused(/start one with begin/, 'plan', '--package', 'a', '--tasks', '1,2');
     assert.strictEqual(ok('begin').cursor, 1);
     ok('plan', '--package', 'a', '--tasks', '1,2');
@@ -1009,6 +1013,16 @@ try {
     refused(/start one with begin/, 'plan', '--package', 'z', '--tasks', '1');
     const last = ok('report');
     assert.strictEqual(last.ended, true);
+    // After end, heartbeat neither logs an event, moves the cursor nor refreshes the sign of life.
+    const runDir = path.join(stateOf(repo), 'run');
+    const snapshot = () => fs.readdirSync(runDir).sort().map(name => {
+      const file = path.join(runDir, name);
+      return [name, fs.statSync(file).mtimeMs, fs.statSync(file).isFile() ? fs.readFileSync(file, 'utf8') : null];
+    });
+    const before = snapshot();
+    assert.deepStrictEqual(ok('heartbeat', '--timeout', '0.1'), { heartbeat: true });
+    assert.deepStrictEqual(snapshot(), before, 'heartbeat leaves the run files untouched');
+    assert.strictEqual(ok('report').cursor, last.cursor);
     ok('begin');
     assert.ok(!fs.existsSync(path.dirname(path.dirname(tmpFile))), 'new run clears run/tmp');
     refused(/past the end of the log/, 'wait', '--since', String(last.cursor), '--timeout', '0.1');
