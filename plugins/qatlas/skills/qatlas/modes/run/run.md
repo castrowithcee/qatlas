@@ -178,6 +178,11 @@ aus, dessen Abschluss der Host meldet, ohne eigenes `--timeout`. Kennt dein Host
 Hintergrundbefehle, führe es im Vordergrund aus, mit `--timeout` knapp unter dem höchsten Befehls-Timeout des
 Hosts. Überwache sonst nur über die Abschlussmeldungen deines Hosts zu seinen Subagents, ohne eigene Monitore,
 Crons oder Warteschleifen.
+Wartest du ohne `wait`, etwa auf den lesenden Worker der Auswahl, den Worker für neue Entwürfe, den Status
+nach `end`, den Lead nach „Rote Schlussprüfung“ oder einen anderen Agenten, auf den du direkt wartest, starte
+parallel `<run> heartbeat` als Hintergrundbefehl ohne eigenes `--timeout`, damit dein Prompt-Cache nicht
+abläuft. Starte ihn nach jedem Ende erneut, solange du wartest, und beende ihn, sobald das Warten endet. Ohne
+Hintergrundbefehle des Hosts entfällt er.
 Blockiert ein Stop-Hook des Hosts dein Stoppen, weil der Lauf aktiv ist und keine Hintergrundarbeit läuft,
 setze dein eigenes Paket fort, starte nach Lage wartende Pakete oder Nachfolger oder führe `<run> end` aus.
 Nach `end` bring den Lauf nach „Laufende“ bis zu `<run> close`.

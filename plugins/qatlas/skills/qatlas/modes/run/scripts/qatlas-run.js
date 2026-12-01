@@ -27,6 +27,9 @@
 //     "summed" adds up over all agents working in parallel, so its times can exceed "duration". It counts, in
 //     seconds since begin, the commands run through slot in the repo of the code ("checks", of them "red",
 //     "checking", and "queued" for a free slot).
+//   qatlas-run.js heartbeat --repo <root> [--timeout <s>]
+//     Only waits (default 3000 s, like wait) and ends with {"heartbeat":true}; reads and writes no run file, so
+//     it also works before begin and after end. Wakes a waiting supervisor before its prompt cache expires.
 //   qatlas-run.js end --repo <root>
 //   qatlas-run.js close --repo <root> [--text <text>]
 //     Supervisor: last call of an ended run. If ~/.qatlas/plugins/hooks/run-end.js exists, runs it once with node and
@@ -62,7 +65,7 @@ const flag = name => { const i = opts.indexOf(name); return i >= 0 ? opts[i + 1]
 const out = value => process.stdout.write(JSON.stringify(value) + '\n');
 const fail = (message, code = 1) => { process.stderr.write(message + '\n'); process.exit(code); };
 const need = (...names) => names.map(name => flag(name) || fail('Missing: ' + name, 2));
-// Default timeout of every wait form: just under the one-hour cache lifetime of the lead, so an
+// Default timeout of every wait form and heartbeat: just under the one-hour cache lifetime of a waiting role, so an
 // idle wait wakes rarely, never lets the cache expire, and still returns at once on any event.
 const WAIT_TIMEOUT = 3000;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -462,6 +465,11 @@ function spawnHook() {
 const commands = {
   begin, 'stop-hook': stopHook, 'spawn-hook': spawnHook, plan, answer, done, log: logEvent, report, end, close, wait,
   ask: () => ask(need('--question')[0]),
+  heartbeat: async () => {
+    repoKey();
+    await sleep(positive('--timeout', WAIT_TIMEOUT) * 1000);
+    out({ heartbeat: true });
+  },
   cut: () => cut(codeRepo(repoKey())),
 };
 
