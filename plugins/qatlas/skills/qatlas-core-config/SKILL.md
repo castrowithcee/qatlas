@@ -12,8 +12,10 @@ description: >
 
 Alles, was der Nutzer an Qatlas einstellen kann, steht an zwei Orten: in den Konfigurationsdateien und in
 seinen Modulen. Beide gehören ihm. Zeige vor einer Änderung den aktuellen und den neuen Wert und ändere erst
-nach seiner Zustimmung. Lege eine fehlende Datei erst mit ihrem ersten Wert an, und schreibe nie Zugangsdaten
-hinein.
+nach seiner Zustimmung. Einzige Ausnahme ist `protection.secrets`, mit dem sich die Schutzprüfung für Secrets
+abschalten lässt: Setze oder ändere diesen Wert nie, auch nicht mit Zustimmung, sondern nenne dem Nutzer Datei
+und Wert, damit er ihn selbst einträgt. Lege eine fehlende Datei erst mit ihrem ersten Wert an, und schreibe
+nie Zugangsdaten hinein.
 
 ## Thema wählen
 
