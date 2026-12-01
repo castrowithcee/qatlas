@@ -76,9 +76,10 @@ Vier Schritte, jeder mit eigenem Aufruf. Keiner startet von selbst den nächsten
 
 `goal` ist freiwillig. Wer schon weiß, was er will, beginnt mit `shape`.
 
-Der Lauf committet und führt lokal zusammen. Er pusht, öffnet Pull Requests und mergt nur, wenn deine
-Anweisungen oder die des Projekts es verlangen und erlauben. Er veröffentlicht nichts, liefert nichts aus und
-tut nichts Unumkehrbares.
+Der Lauf bringt jede Aufgabe über einen Pull Request auf den Hauptbranch, belegt durch den Status, den eine
+Prüfung deines Projekts am Commit meldet. Er startet nur mit Code-Plattform, einer Erlaubnis für Push, Pull
+Request und Merge aus deinen Anweisungen oder denen des Projekts und einem Planungssystem außer dem lokalen
+Backlog. Er veröffentlicht nichts, liefert nichts aus und tut nichts Unumkehrbares.
 
 ## Was von selbst geschieht
 

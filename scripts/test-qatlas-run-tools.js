@@ -748,23 +748,16 @@ try {
   assert.strictEqual(r.status, 2);
   assert.match(r.stderr, /Handover rejected: branch task has 2 non-merge commits over main/);
 
-  // No CI: land reports it at once (debounce: 3 polls) and merges only with --no-ci.
-  const quick = (fn, c) => { const t = Date.now(); const res = fn(c); assert.ok(Date.now() - t < 10000, 'no CI must not wait out the timeout'); return res; };
+  // No check at all counts as a pending one: land waits, ends with timeout and never merges.
   c = setup('no-ci', { checks: null });
-  r = quick(landWith, c);
-  assert.strictEqual(r.status, 8, r.stderr);
-  assert.strictEqual(json(r).result, 'no-ci');
+  r = spawnSync(process.execPath, [tools, 'land', '--pr', '16', '--report', c.report, '--interval', '0.1', '--timeout', '1',
+    '--repo', c.repo], { encoding: 'utf8', env: env(c.stubDir) });
+  assert.strictEqual(r.status, 4, r.stderr);
+  o = json(r);
+  assert.strictEqual(o.result, 'timeout');
+  assert.match(o.reason, /no check was reported/);
   assert.deepStrictEqual(mergeCalls(c), []);
   assert.ok(hasBranch(c));
-  r = quick(c => landWith(c, '--no-ci'), c);
-  assert.strictEqual(r.status, 0, r.stderr);
-  assert.strictEqual(json(r).result, 'merged');
-  assert.ok(!hasBranch(c));
-  // --no-ci does not skip checks that exist.
-  c = setup('no-ci-red', { checks: red });
-  r = landWith(c, '--no-ci');
-  assert.strictEqual(r.status, 1);
-  assert.strictEqual(json(r).result, 'ci-fail');
 
   // Remote head after a branch update: merge of the base into the PR branch is accepted, a new own commit is not.
   c = setup('remote-update', { moved: true });
@@ -884,44 +877,24 @@ try {
   assert.strictEqual(r.status, 2);
   assert.match(r.stderr, /is not an ancestor of "head"/);
 
-  // checks evidence: tree bound to the handed-over state.
+  // The report needs no checks; a present one is ignored.
   c = setup('checks');
-  const tree = git(c.repo, 'rev-parse', 'task^{tree}');
-  const wrongTree = '1'.repeat(40);
-  const entry = (t, exit = 0) => `  - command: node test\n    exit: ${exit}\n    tree: "${t}"\n`;
   const handChecks = fm => { write(c.report, `---\n${fm}---\nbody\n`); return spawnSync(process.execPath, [runner, 'handover', '--repo', c.repo,
     '--package', 'p', '--task', 't', '--report', c.report, '--timeout', '0.1'], { encoding: 'utf8', env: env(c.stubDir) }); };
-  r = handChecks(`branch: task\nchecks:\n${entry(tree, 1)}`);
+  r = handChecks('branch: task\n');
   assert.notStrictEqual(r.status, 2, r.stderr);
-  r = handChecks(`branch: task\nchecks:\n${entry(wrongTree)}`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, new RegExp(`checks\\[0\\].*${wrongTree}.*${tree}`));
-  r = handChecks(`checks:\n${entry(tree)}`);
+  r = handChecks('branch: task\nchecks: []\n');
+  assert.notStrictEqual(r.status, 2, r.stderr);
+  r = handChecks('checks: []\n');
   assert.strictEqual(r.status, 2);
   assert.match(r.stderr, /"branch" must be a non-empty string/);
-  for (const bad of ['checks: []\n', `checks:\n  - command: x\n    tree: "${tree}"\n`, 'checks:\n  - command: x\n    exit: 0\n    tree: zz\n']) {
-    r = handChecks(`branch: task\n${bad}`);
-    assert.strictEqual(r.status, 2, bad);
-    assert.match(r.stderr, /Handover rejected/);
-  }
-  r = handChecks('branch: task\n');
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /"checks" is required/);
   write(c.report, 'no frontmatter\n');
   r = spawnSync(process.execPath, [runner, 'handover', '--repo', c.repo, '--package', 'p', '--task', 't',
     '--report', c.report, '--timeout', '0.1'], { encoding: 'utf8', env: env(c.stubDir) });
   assert.strictEqual(r.status, 2);
   assert.match(r.stderr, /must begin with YAML frontmatter/);
-  // PR mode: checks bind to head^{tree}.
-  const prFm = t => `pr-title: t\npr-body: b\nbranch: task\nbase: main\nlast: true\npr: 16\nhead: ${c.sha}\npushed: ${c.sha}\nchecks:\n${entry(t)}`;
-  r = handChecks(prFm(tree));
+  r = handChecks(`pr-title: t\npr-body: b\nbranch: task\nbase: main\nlast: true\npr: 16\nhead: ${c.sha}\npushed: ${c.sha}\n`);
   assert.notStrictEqual(r.status, 2, r.stderr);
-  r = handChecks(prFm(wrongTree));
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /has tree 1{40}/);
-  r = handChecks(prFm(tree).replace(/checks:[\s\S]*/, ''));
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /"checks" is required/);
 
   // Two milestones at the first push: cut rejects before the push, a handover with pushed = second milestone too.
   c = setup('cut', { extra: ['d.txt'] });

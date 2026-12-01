@@ -546,11 +546,11 @@ function cut(repo) {
   out({ result: 'ok', branch, base });
 }
 
-// Frontmatter is required. Checks mode (no pull request field) needs branch and checks. PR mode needs pr-title,
-// pr-body, branch, base, last and checks; optional "merge-method" (merge|squash|rebase, default squash) limits the cut
+// Frontmatter is required. Plain mode (no pull request field) needs branch. PR mode needs pr-title,
+// pr-body, branch, base and last; a "checks" field is ignored; optional "merge-method" (merge|squash|rebase, default squash) limits the cut
 // check to squash (cut-exception is then ignored); with "pr" the report hands over an open pull request: "pushed" (state
 // at the first push) carries the cut check, "head" is the handed-over tip and may lie behind later CI-fix
-// commits. Every checks tree must be the handed-over tree.
+// commits.
 function validateHandover(text, repo) {
   const bad = message => fail('Handover rejected: ' + message, 2);
   let parsed;
@@ -562,29 +562,10 @@ function validateHandover(text, repo) {
   const { data } = parsed;
   const str = key => (typeof data[key] === 'string' && data[key].trim() ? data[key].trim() : bad(`"${key}" must be a non-empty string.`));
   const prMode = ['pr-title', 'pr-body', 'last', 'base', 'pr', 'head', 'pushed', 'cut-exception', 'merge-method'].some(key => data[key] !== undefined);
-  const checkTrees = (ref, label) => {
-    if (data.checks === undefined) bad('"checks" is required.');
-    if (!Array.isArray(data.checks) || !data.checks.length) bad('"checks" must be a non-empty list.');
-    data.checks.forEach((entry, i) => {
-      const name = `checks[${i}]`;
-      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) bad(`${name} must be a mapping.`);
-      if (typeof entry.command !== 'string' || !entry.command.trim()) bad(`${name}: "command" must be a non-empty string.`);
-      if (!Number.isInteger(entry.exit)) bad(`${name}: "exit" must be an integer.`);
-      if (typeof entry.tree !== 'string' || !/^([0-9a-f]{40}|[0-9a-f]{64})$/.test(entry.tree)) bad(`${name}: "tree" must be 40 or 64 hex characters.`);
-    });
-    let actual;
-    try {
-      actual = execFileSync('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', `${ref}^{tree}`],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    } catch { return bad(`cannot resolve the tree of ${label}.`); }
-    data.checks.forEach((entry, i) => {
-      if (entry.tree !== actual) bad(`checks[${i}] (${JSON.stringify(entry.command)}) has tree ${entry.tree}, but ${label} has tree ${actual}.`);
-    });
-  };
   if (!prMode) {
     const branch = str('branch');
     resolveCommit(repo, branch, 'branch', bad);
-    return checkTrees(branch, `branch ${branch}`);
+    return;
   }
   const title = str('pr-title');
   if (/[\r\n]/.test(title)) bad('"pr-title" must be a single line.');
@@ -601,7 +582,7 @@ function validateHandover(text, repo) {
   if (data.pr === undefined) {
     resolveCommit(repo, branch, 'branch', bad);
     checkCut(repo, base, branch, `branch ${branch}`, exception, bad, squash);
-    return checkTrees(branch, `branch ${branch}`);
+    return;
   }
   if (!Number.isInteger(data.pr) || data.pr <= 0) bad('"pr" must be a positive integer.');
   const head = resolveCommit(repo, str('head'), 'head', bad);
@@ -612,7 +593,6 @@ function validateHandover(text, repo) {
     execFileSync('git', ['-C', repo, 'merge-base', '--is-ancestor', pushed, head], { stdio: 'ignore' });
   } catch { bad(`"pushed" ${pushed} is not an ancestor of "head" ${head}.`); }
   checkCut(repo, base, pushed, `branch ${branch} at first push (${pushed.slice(0, 12)})`, exception, bad, squash);
-  checkTrees(head, `head ${head}`);
 }
 
 // Whether the session of a hook input has an active run. A subagent may sit in a task worktree, so the folder
