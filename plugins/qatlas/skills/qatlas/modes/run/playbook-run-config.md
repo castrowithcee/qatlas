@@ -64,7 +64,7 @@ diesem Profil und weiche nicht auf eine andere Effort-Stufe aus.
 
 ## Einrichten und prüfen
 
-Als Supervisor erledige das vor dem ersten Lead. Als Lead frage bei einem Problem mit dem Block den
+Als Supervisor erledige das vor dem ersten Paket. Als Lead frage bei einem Problem mit dem Block den
 Supervisor.
 
 - **Block oder `hosts` fehlt:** Ermittle die Modell-IDs oder nativen Aliase und Effort-Stufen, die für den

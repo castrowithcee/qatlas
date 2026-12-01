@@ -1,6 +1,6 @@
 ---
 description: >
-  Lead-Rolle eines Laufs: arbeitet als Subagent ein Paket ab, setzt mit Workern oder selbst um, nimmt jeden
+  Lead-Rolle eines Laufs: arbeitet ein Paket ab, setzt mit Workern oder selbst um, nimmt jeden
   Task ab, landet seinen Pull Request, schließt ihn, räumt auf und fragt den Supervisor statt des Nutzers.
 ---
 
@@ -31,9 +31,9 @@ Lies jeden Block zum genannten Zeitpunkt vollständig:
 
 ## Umsetzen
 
-Arbeite deine Tasks nacheinander ab. Nennt dein Auftrag mehrere Tasks und darfst du Subagents starten, gib
-die Umsetzung nach „Einen Task ausführen“ an Worker. Sonst setze selbst um und befolge dort alles außer der
-Pflicht zu Workern. Nimm die Ergebnisse deiner Worker nach „Abnehmen und integrieren“ ab, bevor du landest.
+Arbeite deine Tasks nacheinander ab. Nennt dein Auftrag mehrere Tasks oder führst du als Supervisor das Paket
+selbst, und darfst du Subagents starten, gib die Umsetzung nach „Einen Task ausführen“ an Worker. Sonst setze
+selbst um und befolge dort alles außer der Pflicht zu Workern. Nimm die Ergebnisse deiner Worker nach „Abnehmen und integrieren“ ab, bevor du landest.
 Hast du selbst umgesetzt, lass einen Worker mit frischem Kontext abnehmen, der nur Taskvertrag und Diff
 erhält, mit einem Profil nach „Einen Task ausführen“. Darfst du keine Subagents starten, prüfe selbst. Keine
 weitere Rolle nimmt ab.
@@ -150,6 +150,10 @@ oder an ihn übergeben würdest, ausschließlich den Supervisor mit `<run> ask -
 Optionen und Empfehlung>"`. Die Ausgabe ist die Antwort. Kommt keine, warte nach der Regel aus „Umsetzen“ und
 rufe denselben Befehl erneut auf.
 
+Führst du als Supervisor das Paket selbst, frag dich nicht selbst: Entscheide jede Frage, die die Anweisungen
+des Laufs an den Supervisor richten, direkt nach „Überwachung“ und „Ohne Nutzer“ in [run.md](run.md) und
+protokolliere wie dort.
+
 ## Ende
 
 Schätze deinen Kontext nicht: Ohne Messwert des Hosts lässt sich seine Füllung nicht beurteilen. Beginne nur
@@ -170,7 +174,8 @@ Verdichtung keinen neuen Task beginnst. Protokolliere dein Ende mit `<run> done`
 `--text "Kontext verdichtet"`, mit `--rest <id,id,...>` für die Tasks, die du weder abgeschlossen noch auf
 `review` oder `waiting` gesetzt hast. Halte deine Schlussmeldung bei wenigen Zeilen: je Task abgeschlossen,
 an `review` übergeben, auf `waiting` gesetzt, vorgebaut gesichert oder Rest, für jeden vorgebauten und jeden
-Rest-Task Branch und Worktree. Alles andere steht im Protokoll.
+Rest-Task Branch und Worktree. Alles andere steht im Protokoll. Führst du als Supervisor das Paket selbst,
+entfällt die Schlussmeldung, weil dein Abschlussblock sie enthält.
 
 **Nachfolger:** Übernimmst du ein Paket, übernimm Branches und Worktrees eines Tasks erst, wenn kein laufender
 oder unbekannter Worker sie nutzt und die Branches den in Task oder Protokoll genannten Stand tragen. Das Ende
