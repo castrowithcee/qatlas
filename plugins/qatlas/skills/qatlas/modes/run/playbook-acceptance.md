@@ -1,13 +1,14 @@
 ---
 description: >
   Taskergebnisse im Lauf selbst abnehmen, Fehlschläge einordnen, Korrekturen begrenzen und eine letzte nur
-  nach Zustimmung zulassen, die Dokumentationswirkung klären und das Ergebnis integrieren.
+  nach Zustimmung zulassen, die Dokumentationswirkung klären und das Ergebnis über seinen Pull Request
+  integrieren.
 ---
 
 # Abnehmen und integrieren
 
-Nimm als Lead die Ergebnisse deiner Worker ab, bevor du einen Task übergibst, und prüfe ein selbst
-umgesetztes Ergebnis ebenso. Nimm als Integrator jede Übergabe unabhängig davon erneut ab und integriere sie.
+Nimm als Lead die Ergebnisse deiner Worker ab, bevor du einen Task landest, und lass ein selbst umgesetztes
+Ergebnis nach „Umsetzen“ in der [Lead-Rolle](lead.md#umsetzen) abnehmen.
 
 ## Abnahme prüfen
 
@@ -32,54 +33,42 @@ Fehlschlag ein:
   festen Wert im Repo, sichere den Stand als Checkpoint ohne die betroffene Datei und übergib den Task an
   `review`. Stammt der Wert nicht aus dem Task oder könnte er ein echtes Geheimnis sein, stoppt der Befund
   den Task.
-- **Bekannter Flake:** Ein CI-Fehlschlag gilt nur dann als bekannter Flake und nicht als Lösungsfehler, wenn
-  der fehlschlagende Test außerhalb des Diffs liegt und im Planungssystem als bekannter Flake mit Task-ID
-  erfasst ist. Starte den fehlgeschlagenen Job dann höchstens einmal pro Pull Request neu und zähle den
-  Wiederholungslauf im Abschluss. Ordne ein neues Auftreten dem bestehenden Task zu, statt es neu zu erfassen.
-- **Neuer Flake:** Ein noch nicht erfasster CI-Fehlschlag gilt nur dann als neuer Flake, wenn (a) der
-  fehlschlagende Test außerhalb des Diffs liegt, (b) er nur in einigen Jobs oder auf einigen Plattformen
-  fehlschlägt, (c) die übrigen grün sind und (d) ein gezielter lokaler Lauf über `slot` grün ist. Erfasse
-  ihn dann als Entwurf im Planungssystem, starte den fehlgeschlagenen Job höchstens einmal pro Pull Request
-  neu, protokolliere den Wiederholungslauf mit der neuen Task-ID und den Entwurf als `erfasst`. Schlägt der
+- **Bekannter Flake:** Ein Fehlschlag am Pull Request gilt nur dann als bekannter Flake und nicht als
+  Lösungsfehler, wenn der fehlschlagende Test außerhalb des Diffs liegt und im Planungssystem als bekannter
+  Flake mit Task-ID erfasst ist. Starte den fehlgeschlagenen Job dann höchstens einmal pro Pull Request neu
+  und zähle den Wiederholungslauf im Abschluss. Ordne ein neues Auftreten dem bestehenden Task zu, statt es
+  neu zu erfassen.
+- **Neuer Flake:** Ein noch nicht erfasster Fehlschlag am Pull Request gilt nur dann als neuer Flake, wenn (a)
+  der fehlschlagende Test außerhalb des Diffs liegt, (b) er nur in einigen Jobs oder auf einigen Plattformen
+  fehlschlägt, (c) die übrigen grün sind und (d) ein gezielter lokaler Lauf über `slot` grün ist. Erfasse ihn
+  dann als Entwurf im Planungssystem, starte den fehlgeschlagenen Job höchstens einmal pro Pull Request neu,
+  protokolliere den Wiederholungslauf mit der neuen Task-ID und den Entwurf als `erfasst`. Schlägt der
   Wiederholungslauf erneut fehl, behandle das als Lösungsfehler.
 
-Behandle jeden anderen CI-Fehlschlag als Lösungsfehler. Nennt die Projektstrategie eine eigene Flake-Regel,
-wende sie statt beider Flake-Regeln oben an. Zähle auch dann Rot nie als Grün.
+Behandle jeden anderen Fehlschlag am Pull Request als Lösungsfehler. Nennt die Projektstrategie eine eigene
+Flake-Regel, wende sie statt beider Flake-Regeln oben an. Zähle auch dann Rot nie als Grün.
 
 ## Teststrategie des Projekts
 
 Wie das Projekt testet, steht in `.qatlas-brain/TESTING.md`. Fehlt sie, suche die Teststrategie in den
 übrigen Projektanweisungen und den Dateien, auf die sie verweisen, bevor du annimmst, dass es keine gibt.
-Qatlas legt nur den Nachweisvertrag fest. Findest du keine Teststrategie, folge den Voreinstellungen dieser
-Anweisungen. Halte in jedem Projekt diesen Vertrag ein:
-
-- Integriere nur einen nachweislich geprüften Stand.
-- Werte einen Nachweis nur für genau den Git-Tree, auf dem er entstand. Grünes CI auf dem übergebenen Head
-  zählt, weil der Commit den Tree festlegt.
-- Melde Rot nie als Grün und wiederhole keinen gültigen grünen Nachweis.
-- Belege eine geteilte Ressource nie gleichzeitig mit anderen.
-- Nutze `slot` als Standardweg für lokalen Nachweis, außer für schnelle Prüfungen nach [Einen Task
-  ausführen](playbook-task-execution.md).
+Findest du keine, gelten als schnelle Prüfungen die aus [Einen Task ausführen](playbook-task-execution.md).
+Melde in jedem Projekt Rot nie als Grün, und belege eine geteilte Ressource nie gleichzeitig mit anderen.
 
 Die Strategie beantwortet die Kernfragen zu `TESTING.md` aus [Reservierte Datei
 füllen](../../../qatlas-core-filing/references/playbook-reserved-files.md) und für einen Lauf zusätzlich
 diese:
 
-1. Welche Pfadbereiche und welchen Zeitpunkt hat jede teure Prüfung?
-2. Was zählt neben `slot` und CI als Nachweis, und wie prüft der Integrator ihn gegen den Tree? Ohne diese
-   Prüfung wird nur `slot`-Nachweis übernommen.
-3. Welche unversionierten Eingaben gehören in den Cache-Schlüssel (`slot --input <path>`), und wie lange
-   bleibt ein Nachweis gültig (`slot --max-age <hours>`)?
-4. Wie heißt die exklusive Ressource einer Prüfung, die etwas Unteilbares braucht (`slot --resource <name>`),
-   und wie viele Test-Slots darf das Projekt nutzen (`slot --slots <count>`, höchstens die Zahl des Nutzers
-   für den Host)? Slots gelten für den ganzen Host, exklusive Ressourcen je Repo.
+1. Welche schnellen Prüfungen führt der Lead vor dem Push aus?
+2. Welche Prüfung meldet den Status am Commit, am Pull Request und am Kontroll-Branch?
 
 ## Korrekturbudget
 
 Der erste Umsetzungsversuch zählt nicht als Korrektur, ebenso wenig seine geplante Fortsetzung nach einem
 geprüften und gesicherten Meilenstein. Lass danach insgesamt höchstens zwei gezielte Korrekturversuche pro
-Task zu, auch wenn mehrere Abnahmekriterien betroffen sind. Jede Korrektur braucht neuen Nachweis und eine
-daraus abgeleitete Änderung. Bloßes Umformulieren, ein anderer Subagent oder eine neue Session setzt den
+Task zu, auch wenn mehrere Abnahmekriterien betroffen sind. Ein roter Status am Pull Request zählt als
+Korrekturversuch, außer er ist ein Flake. Ein Konflikt mit der Basis und eine Schranke außerhalb der eigenen
+Arbeit zählen nicht. Jede Korrektur braucht neuen Nachweis und eine daraus abgeleitete Änderung. Bloßes Umformulieren, ein anderer Subagent oder eine neue Session setzt den
 Zähler nicht zurück.
 
 Ist das Kriterium nach der zweiten Korrektur weiterhin nicht erfüllt, darfst du als Lead den Supervisor je
@@ -105,8 +94,8 @@ nachweislich unabhängige Tasks weiterlaufen.
 
 ## Dokumentationswirkung
 
-Entscheide als Lead über die Dokumentationswirkung jedes Tasks und nimm nötige Änderungen vor der Übergabe in
-den Task-Branch auf. Prüfe sie als Integrator in der Abnahme. Der Aufruf von `run` erlaubt dafür das
+Entscheide als Lead über die Dokumentationswirkung jedes Tasks, prüfe sie in der Abnahme und nimm nötige
+Änderungen vor dem Push in den Task-Branch auf. Der Aufruf von `run` erlaubt dafür das
 Nachziehen von Projektdokumentation, unabhängig von `edit`: Bring eine Aussage mit der kleinsten nötigen
 Änderung am bestehenden Ort auf den Stand, den der Task hergestellt hat. Eine Regel, Policy oder Entscheidung
 des Nutzers änderst du damit nicht, dafür gilt der Punkt zum Widerspruch unten. Protokolliere jede Änderung an
@@ -131,26 +120,23 @@ Abschlussblock unter `Angenommen` gezielt prüfen kann. Dabei gilt:
 - Behandle eine erklärte Dokumentationswirkung `Ändern` oder `Prüfen` als Abnahmekriterium. Lass `Keine` nur
   gelten, wenn der tatsächliche Diff keine verwandte Aussage entwertet.
 
-## Integrieren und abschließen
+## Landen und abschließen
 
-Integriere als Integrator die Übergabe nach dem Git-Workflow, führe ihre gemeinsamen Prüfungen aus und halte
-den Abschlussbericht aus dem Bericht des Leads nach dem maßgeblichen Vertrag am Task fest. Ein gültiger
-tree-gebundener Nachweis desselben Trees zählt als diese Prüfung. Setze `done` nur, wenn alle Kriterien auf
-dem Kontroll-Branch belegt sind, und gleiche dabei den tatsächlichen Diff und das entstandene Verhalten mit
-der Ausführungsgrundlage ab.
+Halte nach der Landung den Abschlussbericht nach dem maßgeblichen Vertrag am Task fest. Das Ergebnis der
+Abnahme steht dort, der Pull Request trägt höchstens eine Zeile dazu. Setze `done` nur, wenn alle Pull
+Requests des Tasks gelandet und alle Kriterien auf `origin/<control-branch>` belegt sind, und gleiche dabei
+den tatsächlichen Diff und das entstandene Verhalten mit der Ausführungsgrundlage ab.
 
 ## An den Nutzer übergeben
 
 Übergib einen Task erst an den Nutzer, wenn integriert ist, was geprüft und in sich stimmig ist:
 
-- **Nur die Erprobung fehlt:** Sind alle Kriterien belegt, die sich ohne ihn belegen lassen, übergib
-  den Task als Lead wie jeden anderen an den Integrator und nenne die offene Erprobung im Bericht. Setze ihn als
-  Integrator nach der Integration auf `review` statt auf `done`. Verlangt der Taskvertrag eine Prüfung durch den Nutzer vor der
-  Integration, bleibt der Stand integrationsreif auf dem Task-Branch.
-- **Ein Teil ist fertig:** Übergib als Lead jeden geprüften Meilenstein an den Integrator, als Übergabe, die
-  nicht die letzte ist, bevor der Task an den Nutzer geht. Nur ein unfertiger Rest bleibt als Checkpoint auf
-  dem Task-Branch.
+- **Nur die Erprobung fehlt:** Sind alle Kriterien belegt, die sich ohne ihn belegen lassen, lande den Task
+  wie jeden anderen und setze ihn danach auf `review` statt auf `done`. Verlangt der Taskvertrag eine Prüfung
+  durch den Nutzer vor der Integration, bleibt der Stand integrationsreif auf dem Task-Branch.
+- **Ein Teil ist fertig:** Lande jeden abgenommenen Meilenstein, bevor der Task an den Nutzer geht. Nur ein
+  unfertiger Rest bleibt als Checkpoint auf dem Task-Branch.
 
-Wähle den Status und schreibe die Übergabe nach „Übergabe an den Nutzer“ der Backlog-Norm. Frage als Lead vor
+Wähle den Status und schreibe die Übergabe nach „Übergabe an den Nutzer“ der Backlog-Norm. Frage vor
 `review` zuerst den Supervisor, außer der Taskvertrag selbst weist die Erprobung dem Nutzer zu. Schreibe den
 Status nur so, wie „Planungssystem“ im Git-Workflow es regelt.

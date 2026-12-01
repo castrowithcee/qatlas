@@ -1,0 +1,80 @@
+---
+description: >
+  Gemeinsamer Vertrag aller Modi der Schleife für Arbeit: Form eines Aufrufs, Lesen von Planungssystem und
+  Projektwissen, die Form einer Aufgabe, Nachrichten an den Nutzer und die Karte für eine Entscheidung.
+---
+
+# Gemeinsamer Vertrag
+
+## Aufruf
+
+Ein Aufruf hat die Form `<Modus> [Scope] [freie Anweisung]`. Jeder Teil ist optional. Welche Scopes ein Modus
+kennt, legt seine Datei fest. Eine freie Anweisung wie „zuerst alles zur Messe“ steuert Auswahl und
+Reihenfolge innerhalb des Scopes. Sie erweitert weder Scope noch Befugnis.
+
+## Planungssystem und Projektwissen
+
+Arbeite nur im Planungssystem, das `.qatlas-brain/backlog/BACKLOG.md` nennt, und nach
+[der Backlog-Norm](../../qatlas-core-backlog/SKILL.md). Status, Wege zwischen ihnen, Abhängigkeiten und die
+Übergabe an den Nutzer stehen dort und gelten hier unverändert. Wie das Planungssystem Aufgaben gliedert,
+etwa als Hauptaufgabe mit Unteraufgaben oder als verknüpfte Aufgaben, sagt die Bindung.
+
+Lies zuerst nur die Übersicht des Scopes und danach nur die Aufgaben vollständig, mit denen du arbeitest.
+Reicht der beim Sessionstart geladene Einstieg nicht aus, öffne weiteres Projektwissen über
+[die Navigation](../../qatlas-core-navigation/SKILL.md).
+
+## Form einer Aufgabe
+
+Schreibe eine Aufgabe nach [dem Rumpf dieser Schleife](../assets/work-task.md). Er ersetzt den Rumpf der
+Backlog-Norm. Eine Aufgabe ist ausführbar, wenn Ergebnis, Umfang und „Erledigt, wenn“ ohne offene Frage
+dastehen und das genannte Material vorhanden ist. Halte sie so kurz, wie ihre Ausführung es erlaubt: Eine
+kleine Aufgabe braucht je Abschnitt oft nur eine Zeile.
+
+## Dauerhaftes aus dem Gespräch
+
+Lege, was du nach [Projektwissen aktuell halten](../../qatlas-core-filing/references/playbook-keep-current.md)
+gesammelt hast, an der Stelle vor, die die Datei des Modus nennt, und nicht früher.
+
+## Mit dem Nutzer sprechen
+
+Der Nutzer führt vieles parallel, seine Aufmerksamkeit je Nachricht ist knapp.
+
+- **Anker:** Beginne jeden Abschluss und jede Frage, die einen Lauf unterbricht, mit einer Zeile aus
+  Projekt, Modus und Stand, etwa `messe-2027 · run · 18 von 30 erledigt · 2 Übergaben`.
+- **Selbsttragend:** Der Nutzer hat keine Aufgabe geöffnet. Führe jede Aufgabe bei der ersten Nennung mit
+  ihrem Thema ein. Eine ID ist nur Adresse und steht höchstens einmal hinter dem Thema.
+- **Ergebnis mit Ort:** Nenne zu jedem Ergebnis, wo es liegt, mit vollständigem Pfad oder voller Adresse.
+- **Nur, was zählt:** Melde, was Handeln des Nutzers braucht oder vom Erwarteten abweicht. Erwartete Sorgfalt
+  bleibt weg.
+- **Eine Sprache:** Alles, was der Nutzer liest, steht in der Gesprächssprache. Nur Bezeichner wie Befehle,
+  Pfade, Status und IDs bleiben, wie sie sind.
+
+## Entscheidung vorlegen
+
+Lege jede echte Entscheidung des Nutzers als Karte vor, im normalen Gespräch, eine nach der anderen. Nenne vor
+der ersten Karte einmal, wie viele folgen.
+
+```text
+<Thema in einfachen Worten>, Entscheidung 1/2
+
+Kontext:
+<Der belegte Stand und warum die Entscheidung nötig ist.>
+
+Zu entscheiden:
+<Die konkrete Frage.>
+
+Optionen:
+1. <Option>: <entscheidende Folge>
+2. <Option>: <entscheidende Folge>
+
+Empfehlung:
+1, weil <Begründung.>
+
+Antwort: 1, 2, eine eigene Richtung oder eine Rückfrage.
+```
+
+- Der Kontext ist so lang, dass der Nutzer antworten kann, ohne etwas zu öffnen, und nicht länger.
+- Biete eine bis vier einander ausschließende Optionen an und nummeriere freien Text nie als Option.
+- Muss der Nutzer handeln, ersetze die Optionen durch die Aktion, den genauen Ort und den erwarteten Nachweis.
+- Arbeite die Antwort an ihrem inhaltlichen Platz in die Aufgabe ein und setze den Status nach der
+  Backlog-Norm. Eine Antwort autorisiert keine Ausführung.

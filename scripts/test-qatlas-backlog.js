@@ -98,6 +98,8 @@ function testFieldsAndIssues() {
   assert.deepStrictEqual(d.ok('list').issues.map(issue => issue.id), ['0003'], 'Done issues leave the list.');
   assert.strictEqual(d.ok('list', '--all').issues.length, 3);
   assert.ok(d.refused('set', '1', '--status', 'draft').includes('--force'));
+  assert.strictEqual(d.ok('set', '1', '--status', 'ready').means, 'ready', 'A reverted task reopens as ready.');
+  d.ok('set', '1', '--status', 'done');
   assert.strictEqual(d.ok('set', '1', '--status', 'draft', '--force').status, 'draft');
 
   assert.strictEqual(d.ok('set', '2', '--type', 'task').status, 'draft', 'An idea turned into work becomes a draft.');

@@ -1,52 +1,44 @@
 #!/usr/bin/env node
 'use strict';
 
-// File mailbox of a Qatlas run whose supervisor, leads and, for parallel packages, integrator run as subagents
-// of one host session.
+// File mailbox of a Qatlas run whose supervisor and leads run as subagents of one host session.
 // They talk only through the JSON-lines log run/events.jsonl in the project state folder under
-// ~/.qatlas/projects; `seq` is the line index, derived on read. A sender is a lead (--package) or the
-// integrator (--role integrator) and has at most one open signal (question or handover) until it picks up the
-// answer by repeating the same call or logs done after the answer arrived.
-// wait wakes the supervisor on question, done and disk, the integrator on open handovers and end, and a lead
-// on the answer to its open signal. The integrator's wait also lists every open unanswered handover as "queue",
-// so a handover it skipped or forgot is offered again, unless a lead's own integration is still open.
+// ~/.qatlas/projects; `seq` is the line index, derived on read. A sender is a lead (--package) and has at most
+// one open question until it picks up the answer by repeating the same call or logs done after the answer arrived.
+// wait wakes the supervisor on question, done and disk, and a lead on the answer to its open question.
 // Usage:
 //   qatlas-run.js begin --repo <root> [--discard | --takeover]
 //     Resumes an unfinished run; --discard archives it and starts anew. Refuses to resume a run that another
 //     session still controls: one that showed activity within the last 600 s; --takeover resumes it anyway.
 //   qatlas-run.js plan --repo <root> --package <package> --tasks <id,id,...>
-//   qatlas-run.js ask --repo <root> (--package <package> | --role integrator) --question <text> [--timeout <s>]
-//   qatlas-run.js handover --repo <root> [--code-repo <path>] --package <package> --task <id> --report <file|text> [--timeout <s>]
-//     ask and handover wait 100 s for the answer unless --timeout says otherwise.
-//   qatlas-run.js answer --repo <root> (--package <package> | --role integrator) --answer <text>
-//   qatlas-run.js wait --repo <root> [--role supervisor|integrator] [--since <seq>] [--timeout <s>] [--min-free <GB>]
+//   qatlas-run.js ask --repo <root> --package <package> --question <text> [--timeout <s>]
+//     Waits 100 s for the answer unless --timeout says otherwise.
+//   qatlas-run.js answer --repo <root> --package <package> --answer <text>
+//   qatlas-run.js wait --repo <root> [--role supervisor] [--since <seq>] [--timeout <s>] [--min-free <GB>]
 //     Both wait forms default to 3000 s; wait returns at once on an event, so only idle wakeups depend on it.
-//     Output: {"events","cursor","timeout"}, for the integrator also "queue" (oldest first).
+//     Output: {"events","cursor","timeout"}.
 //   qatlas-run.js wait --repo <root> --package <package> [--timeout <s>]
-//     Blocks a lead until its open question or handover is answered or the timeout passes.
-//     Output: {"answered","timeout"}; the answer itself is collected by repeating ask or handover.
-//   qatlas-run.js done --repo <root> (--package <package> [--rest <id,id,...>] | --role integrator) [--text <text>]
+//     Blocks a lead until its open question is answered or the timeout passes.
+//     Output: {"answered","timeout"}; the answer itself is collected by repeating ask.
+//   qatlas-run.js done --repo <root> --package <package> [--rest <id,id,...>] [--text <text>]
 //   qatlas-run.js log --repo <root> --type <type> [--package <package>] [--task <id>] [--text <text>]
-//     Type integrated: a lead without integrator records a task it finished itself; report counts it as integrated.
-//   qatlas-run.js attach --repo <root>
-//     Supervisor: attaches the integrator to a running run, idempotent, never detached. Output: {"attached":true}.
-//   qatlas-run.js integrate --repo <root> --package <package> --task <id>
-//     Lead without integrator, before each own integration. Output {"integrate":"handover"} once the integrator
-//     is attached (hand over with handover), else {"integrate":"self"} and the registration stays open until
-//     log --type integrated for the same package and task, or a handover or done of the package. While one
-//     is open, the integrator's wait lists no handover (not as event, not in queue); it is delivered after
-//     the last closes.
+//     Type integrated: a lead records a task it landed and closed; report counts it as integrated.
 //   qatlas-run.js report --repo <root> [--code-repo <path>] [--notes <type>]
 //     "summed" adds up over all agents working in parallel, so its times can exceed "duration". It counts, in
 //     seconds since begin, the commands run through slot in the repo of the code ("checks", of them "red",
-//     "checking", and "queued" for a free slot) and the waits from a handover to its answer ("integrating"). Each task carries the text of its last answer ("answer"), also one never picked up.
+//     "checking", and "queued" for a free slot).
+//   qatlas-run.js heartbeat --repo <root> [--timeout <s>]
+//     Only waits (default 3000 s, like wait) and ends with {"heartbeat":true}; reads and writes no run file, so
+//     it also works before begin and after end. Wakes a waiting supervisor before its prompt cache expires.
 //   qatlas-run.js end --repo <root>
 //   qatlas-run.js close --repo <root> [--text <text>]
 //     Supervisor: last call of an ended run. If ~/.qatlas/plugins/hooks/run-end.js exists, runs it once with node and
 //     one JSON line on stdin: {"event":"run-end","project","repo","text","duration","tasks","integrated",
 //     "decisions","risks","drafts"}. The file is the switch; a failing or slow hook never fails close.
 //     Output: {"closed":true,"hook":"none"|"ok"|"failed"|"skipped"[,"detail"]}; "skipped" on a repeated close.
-//   qatlas-run.js cut --repo <root> [--code-repo <path>] --branch <branch> --base <ref>
+//   qatlas-run.js cut --repo <root> [--code-repo <path>] --branch <branch> --base <ref> [--exception <reason>]
+//     Squash cut check before the first push: exactly one non-merge commit over the base; --exception accepts
+//     more for a justified reason and echoes it.
 //   qatlas-run.js stop-hook
 //     Stop hook of the host, input on stdin (no --repo). Blocks a stop once while the run of this session is
 //     not closed and no background work runs; allows it silently (exit 0) in every other case and on any error.
@@ -60,16 +52,11 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
-const { parseFrontmatter } = require('./handover-frontmatter.js');
 const { readState, ensureState, excludeLocal } = require('../../../../../scripts/runtime/project-store.js');
 
-const INTEGRATOR = 'integrator';
-const SIGNAL = new Set(['question', 'handover', 'answer', 'picked']);
+const SIGNAL = new Set(['question', 'answer', 'picked']);
 const SUPERVISOR_WAKES = new Set(['question', 'done', 'disk']);
-// Rework for a conflict, a cut or a blocked landing is no correction attempt and stays out of the per-task
-// rework count.
-const CORRECTION = /^rework (?!(?:conflict|cut|blocked):)/;
-const RESERVED = new Set([...SIGNAL, 'begin', 'resume', 'plan', 'attach', 'integrate', 'done', 'disk', 'end', 'close']);
+const RESERVED = new Set([...SIGNAL, 'begin', 'resume', 'plan', 'done', 'disk', 'end', 'close']);
 const TASK_ID = /^[A-Za-z0-9#_][A-Za-z0-9#_-]*$/;
 
 const opts = process.argv.slice(3);
@@ -78,7 +65,7 @@ const flag = name => { const i = opts.indexOf(name); return i >= 0 ? opts[i + 1]
 const out = value => process.stdout.write(JSON.stringify(value) + '\n');
 const fail = (message, code = 1) => { process.stderr.write(message + '\n'); process.exit(code); };
 const need = (...names) => names.map(name => flag(name) || fail('Missing: ' + name, 2));
-// Default timeout of every wait form: just under the one-hour cache lifetime of lead and integrator, so an
+// Default timeout of every wait form and heartbeat: just under the one-hour cache lifetime of a waiting role, so an
 // idle wait wakes rarely, never lets the cache expire, and still returns at once on any event.
 const WAIT_TIMEOUT = 3000;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -131,14 +118,14 @@ function events(repo) {
   });
 }
 
-// Last signal per sender: its latest question or handover, with the answer once one arrived, whether it was
-// picked up and whether its sender logged done since. A signal stays open until it is picked, or until it is
-// answered and its sender has ended: nobody would pick it up, and an ended run must not wait for it.
+// Last question per sender, with the answer once one arrived, whether it was picked up and whether its sender
+// logged done since. A question stays open until it is picked, or until it is answered and its sender has
+// ended: nobody would pick it up, and an ended run must not wait for it.
 function lastSignals(all) {
   const last = new Map();
   for (const e of all) {
     if (!e.sender || !(SIGNAL.has(e.type) || e.type === 'done')) continue;
-    if (e.type === 'question' || e.type === 'handover') last.set(e.sender, { ...e, answer: null, picked: false, done: false });
+    if (e.type === 'question') last.set(e.sender, { ...e, answer: null, picked: false, done: false });
     else if (e.type === 'answer' && last.has(e.sender)) last.get(e.sender).answer = e.text;
     else if (e.type === 'picked' && last.has(e.sender)) last.get(e.sender).picked = true;
     else if (e.type === 'done' && last.has(e.sender)) last.get(e.sender).done = true;
@@ -149,13 +136,8 @@ function lastSignals(all) {
 const openSignals = all => new Map([...lastSignals(all)].filter(([, signal]) => !signal.picked && !(signal.done && signal.answer !== null)));
 
 function sender() {
-  const role = flag('--role');
-  if (role !== null) {
-    if (role !== INTEGRATOR || flag('--package') !== null) fail('Address a sender with --package <package> or --role integrator, not both', 2);
-    return INTEGRATOR;
-  }
-  const [name] = need('--package');
-  return name === INTEGRATOR ? fail('Reserved package name: integrator', 2) : name;
+  if (flag('--role') !== null) fail('--role is not supported: only a lead (--package) asks, answers and logs done', 2);
+  return need('--package')[0];
 }
 
 function idList(name) {
@@ -166,26 +148,8 @@ function idList(name) {
 
 const ended = all => all.some(e => e.type === 'end');
 const closed = all => all.some(e => e.type === 'close');
-const attached = all => all.some(e => e.type === 'attach');
 // The begin or resume that last took control of the run.
 const controller = all => all.filter(e => e.type === 'begin' || e.type === 'resume').pop();
-
-// Own integrations a lead announced and has not closed yet. A lead that hands over or ends is not integrating
-// itself, so both close what it left open. closedAt is the seq of the latest closing event: a handover held
-// back meanwhile counts as new from there, so a wait whose cursor already passed it still wakes.
-function registrations(all) {
-  const open = new Map();
-  let closedAt = -1;
-  for (const e of all) {
-    const key = e.package + '\0' + e.task;
-    if (e.type === 'integrate') open.set(key, e);
-    else if (e.type === 'integrated' && open.delete(key)) closedAt = e.seq;
-    else if (e.type === 'done' || e.type === 'handover') {
-      for (const [k, r] of open) if (r.package === e.sender) { open.delete(k); closedAt = e.seq; }
-    }
-  }
-  return { open, closedAt };
-}
 
 function begin() {
   const repo = repoKey();
@@ -215,7 +179,6 @@ function begin() {
 function plan() {
   const repo = repoKey();
   const [name] = need('--package');
-  if (name === INTEGRATOR) fail('Reserved package name: integrator', 2);
   const tasks = idList('--tasks');
   const all = events(repo);
   if (!all.some(e => e.type === 'begin') || ended(all)) fail('No running run: start one with begin', 2);
@@ -224,88 +187,26 @@ function plan() {
   out({ planned: name, tasks });
 }
 
-function attach() {
-  const repo = repoKey();
-  const all = events(repo);
-  if (!all.some(e => e.type === 'begin') || ended(all)) fail('No running run: start one with begin', 2);
-  if (!attached(all)) record(repo, 'attach');
-  out({ attached: true });
-}
-
-function integrate() {
-  const repo = repoKey();
-  const [name, task] = need('--package', '--task');
-  if (name === INTEGRATOR) fail('Reserved package name: integrator', 2);
-  if (!TASK_ID.test(task)) fail('--task must match [A-Za-z0-9#_-]', 2);
-  const all = events(repo);
-  if (!all.some(e => e.type === 'begin') || ended(all)) fail('No running run: start one with begin', 2);
-  if (attached(all)) return out({ integrate: 'handover' });
-  if (!registrations(all).open.has(name + '\0' + task)) record(repo, 'integrate', { package: name, task });
-  out({ integrate: 'self' });
-}
-
-function reportText() {
-  const [value] = need('--report');
-  try {
-    if (fs.statSync(value, { throwIfNoEntry: false })?.isFile()) return fs.readFileSync(value, 'utf8').trim();
-  } catch { /* not a readable path: treat as text */ }
-  return value;
-}
-
 const readFile = file => { try { return fs.readFileSync(file, 'utf8'); } catch { return null; } };
 
-// Never overwrites an existing report.
-function storeReport(repo, name, task, text) {
-  const dir = path.join(runDir(repo, true), 'reports');
-  const base = [name, task].map(v => String(v).replace(/[^A-Za-z0-9._-]/g, '_')).join('-');
-  fs.mkdirSync(dir, { recursive: true });
-  for (let n = 1; ; n++) {
-    const file = path.join(dir, n === 1 ? `${base}.md` : `${base}-${n}.md`);
-    try { fs.writeFileSync(file, text + '\n', { flag: 'wx' }); return file; } catch (error) { if (error.code !== 'EEXIST') throw error; }
-  }
-}
-
-// Answer "integrated ..." this sender already got for the same report of the task, else null.
-function integratedBefore(all, who, task, text) {
-  let report = null;
-  let found = null;
-  for (const e of all) {
-    if (e.sender !== who || e.task !== task) continue;
-    if (e.type === 'handover') report = e.report;
-    else if (e.type === 'answer' && /^integrated\b/.test(e.text || '') && readFile(report) === text + '\n') found = e.text;
-  }
-  return found;
-}
-
-// A repeated call with the same signal only waits, so an answer survives removal of branch and worktree. A
-// handover report changed before any answer replaces the open one and is validated again. An integrated
-// report never opens a second handover, and calls waiting in parallel all get the one answer.
-async function raise(kind, text, task) {
+// A repeated call with the same question only waits, so an answer survives removal of branch and worktree, and
+// calls waiting in parallel all get the one answer.
+async function ask(text) {
   const repo = repoKey();
   const who = sender();
-  if (kind === 'handover' && who === INTEGRATOR) fail('Only a lead hands over; the integrator integrates.', 2);
   const timeout = positive('--timeout', 100);
-  const all = events(repo);
-  const open = openSignals(all).get(who);
-  const same = open && open.type === kind && (kind === 'handover' ? open.task === task : open.text === text);
-  if (open && !same) fail(`${who} has an open ${open.type}${open.task ? ' of task ' + open.task : ''}; repeat that call to collect its answer.`, 2);
-  if (!open && kind === 'handover') {
-    const integrated = integratedBefore(all, who, task, text);
-    if (integrated) return out({ answer: integrated });
-  }
-  if (!open || (kind === 'handover' && open.answer === null && readFile(open.report) !== text + '\n')) {
-    if (kind === 'handover') validateHandover(text, codeRepo(repo));
-    record(repo, kind, { sender: who, task, ...(kind === 'handover' ? { report: storeReport(repo, who, task, text) } : { text }) });
-  }
+  const open = openSignals(events(repo)).get(who);
+  if (open && open.text !== text) fail(`${who} has an open question; repeat that call to collect its answer.`, 2);
+  if (!open) record(repo, 'question', { sender: who, text });
   const end = Date.now() + timeout * 1000;
   for (;;) {
     beat(repo);
     const current = lastSignals(events(repo)).get(who);
     if (current && current.answer !== null) {
-      if (!current.picked) record(repo, 'picked', { sender: who, task: current.task });
+      if (!current.picked) record(repo, 'picked', { sender: who });
       return out({ answer: current.answer });
     }
-    if (Date.now() >= end) return out({ answer: null, hint: `No answer yet. Repeat the same ${kind}.` });
+    if (Date.now() >= end) return out({ answer: null, hint: 'No answer yet. Repeat the same question.' });
     await sleep(1000);
   }
 }
@@ -315,10 +216,9 @@ function answer() {
   const who = sender();
   const [text] = need('--answer');
   const open = openSignals(events(repo)).get(who);
-  if (!open) fail(`No open question or handover of ${who}`, 2);
-  if (open.answer !== null) fail(`The ${open.type} of ${who} is already answered and not yet picked up.`, 2);
-  if (open.type === 'handover' && !/^(integrated \S+|rework \S[\s\S]*)$/.test(text)) fail('A handover accepts only "integrated <sha>" or "rework <reason>".', 2);
-  record(repo, 'answer', { sender: who, task: open.task, text });
+  if (!open) fail(`No open question of ${who}`, 2);
+  if (open.answer !== null) fail(`The question of ${who} is already answered and not yet picked up.`, 2);
+  record(repo, 'answer', { sender: who, text });
   out({ sender: who, answered: true });
 }
 
@@ -339,7 +239,6 @@ function checkDisk(repo, minFree) {
 }
 
 async function waitLead(repo, name) {
-  if (name === INTEGRATOR) fail('Reserved package name: integrator', 2);
   const end = Date.now() + positive('--timeout', WAIT_TIMEOUT) * 1000;
   for (;;) {
     beat(repo);
@@ -356,27 +255,19 @@ async function wait() {
     if (flag('--role') !== null) fail('wait takes --package <package> or --role, not both', 2);
     return waitLead(repo, flag('--package'));
   }
-  const role = flag('--role') ?? 'supervisor';
-  if (role !== 'supervisor' && role !== INTEGRATOR) fail('--role must be supervisor or integrator', 2);
+  if ((flag('--role') ?? 'supervisor') !== 'supervisor') fail('--role must be supervisor', 2);
   const since = Number(flag('--since') ?? 0);
   if (!Number.isInteger(since) || since < 0) fail('--since must be an integer from 0', 2);
   const end = Date.now() + positive('--timeout', WAIT_TIMEOUT) * 1000;
   const minFree = positive('--min-free', 5);
   for (;;) {
     beat(repo);
-    if (role === 'supervisor') checkDisk(repo, minFree);
+    checkDisk(repo, minFree);
     const all = events(repo);
     // A new run starts a new log, so an old cursor would match nothing and wait would hang silently.
     if (since > all.length) fail(`--since ${since} is past the end of the log (${all.length} events); a new run started, pass --since 0`, 2);
-    const open = role === INTEGRATOR ? openSignals(all) : null;
-    const held = role === INTEGRATOR ? registrations(all) : null;
-    const queued = e => e.type === 'handover' && !held.open.size && open.get(e.sender)?.seq === e.seq && open.get(e.sender).answer === null;
-    const wakes = e => (open ? (e.type === 'end' && e.seq >= since) || (queued(e) && Math.max(e.seq, held.closedAt) >= since) : e.seq >= since && SUPERVISOR_WAKES.has(e.type));
-    const hits = all.filter(wakes);
-    if (hits.length || Date.now() >= end) {
-      const queue = open ? { queue: all.filter(queued).map(({ seq, at, sender, task, report }) => ({ seq, at, sender, task, report })) } : {};
-      return out({ events: hits, ...queue, cursor: all.length, timeout: !hits.length });
-    }
+    const hits = all.filter(e => e.seq >= since && SUPERVISOR_WAKES.has(e.type));
+    if (hits.length || Date.now() >= end) return out({ events: hits, cursor: all.length, timeout: !hits.length });
     await sleep(2000);
   }
 }
@@ -385,7 +276,6 @@ function done() {
   const repo = repoKey();
   const who = sender();
   const rest = opts.includes('--rest') ? idList('--rest') : null;
-  if (rest && who === INTEGRATOR) fail('--rest applies only to a lead', 2);
   record(repo, 'done', { sender: who, rest, text: flag('--text') });
   out({ done: who, ...(rest ? { rest } : {}) });
 }
@@ -414,58 +304,32 @@ function slotRuns(repo, since) {
     .filter(run => Date.parse(run.time) >= since);
 }
 
-// Times in seconds. Cycle time per task: from the plan of its package or the last integration in it to the
-// first handover. Wait time: last handover to the answer integrated.
+// Times in seconds.
 function reportData(repo) {
   const all = events(repo);
   const time = e => Date.parse(e.at);
   const secs = ms => Math.round(ms) / 1000;
   const packages = {};
   const tasks = {};
-  const integrator = { questions: 0, finished: 0, attached: attached(all) };
   const counts = { rerun: 0, conflict: 0, integrated: 0 };
   const notes = {};
-  const since = {};
-  let integrating = 0;
   for (const e of all) {
     if (Object.hasOwn(counts, e.type)) counts[e.type]++;
     else if (!RESERVED.has(e.type) && e.type !== 'unreadable') {
       (notes[e.type] ||= []).push(Object.fromEntries(['package', 'task', 'text'].filter(k => e[k]).map(k => [k, e[k]])));
     }
-    if (e.type === 'plan') {
-      packages[e.package] = { tasks: e.tasks, questions: 0, finished: 0 };
-      since[e.package] = time(e);
-    }
-    const lead = e.sender && e.sender !== INTEGRATOR ? (packages[e.sender] ||= { tasks: [], questions: 0, finished: 0 }) : null;
-    const own = lead || (e.sender === INTEGRATOR ? integrator : null);
-    if (e.type === 'question' && own) own.questions++;
-    if (e.type === 'done' && own) { own.finished++; if (lead) lead.rest = e.rest || []; }
-    if (e.type === 'integrated' && e.task) {
-      (tasks[e.task] ||= { package: e.package, integrated: false, cycle: null, wait: null, rework: 0, handovers: 0 }).integrated = true;
-      continue;
-    }
-    if (!e.task || !SIGNAL.has(e.type)) continue;
-    const t = tasks[e.task] ||= { package: e.sender, integrated: false, cycle: null, wait: null, rework: 0, handovers: 0 };
-    if (e.type === 'handover') {
-      if (!t.handovers++ && since[e.sender] !== undefined) t.cycle = secs(time(e) - since[e.sender]);
-      t.lastHandover = time(e);
-    }
-    if (e.type === 'answer') t.answer = e.text;
-    if (e.type === 'answer' && t.lastHandover !== undefined) integrating += time(e) - t.lastHandover;
-    if (e.type === 'answer' && /^integrated\b/.test(e.text || '')) {
-      if (t.lastHandover !== undefined) t.wait = secs(time(e) - t.lastHandover);
-      t.integrated = true;
-      since[e.sender] = time(e);
-    } else if (e.type === 'answer' && CORRECTION.test(e.text || '')) t.rework++;
+    if (e.type === 'plan') packages[e.package] = { tasks: e.tasks, questions: 0, finished: 0 };
+    const lead = e.sender ? (packages[e.sender] ||= { tasks: [], questions: 0, finished: 0 }) : null;
+    if (e.type === 'question' && lead) lead.questions++;
+    if (e.type === 'done' && lead) { lead.finished++; lead.rest = e.rest || []; }
+    if (e.type === 'integrated' && e.task) tasks[e.task] = { package: e.package, integrated: true };
   }
-  for (const t of Object.values(tasks)) delete t.lastHandover;
-  const open = [...openSignals(all).values()].map(o => ({ sender: o.sender, type: o.type, ...(o.task ? { task: o.task } : {}),
-    ...(o.type === 'handover' ? { report: o.report } : { question: o.text }), answered: o.answer !== null }));
+  const open = [...openSignals(all).values()].map(o => ({ sender: o.sender, type: o.type, question: o.text, answered: o.answer !== null }));
   const runs = all.length ? slotRuns(codeRepo(repo), time(all[0])) : [];
   const sum = key => secs(runs.reduce((total, run) => total + (Number(run[key]) || 0), 0));
   return { ended: ended(all), cursor: all.length, duration: all.length ? secs(time(all[all.length - 1]) - time(all[0])) : null,
-    packages, open, tasks, integrator, log: counts,
-    summed: { checks: runs.length, red: runs.filter(run => run.exit !== 0).length, checking: sum('duration'), queued: sum('waited'), integrating: secs(integrating) },
+    packages, open, tasks, log: counts,
+    summed: { checks: runs.length, red: runs.filter(run => run.exit !== 0).length, checking: sum('duration'), queued: sum('waited') },
     notes };
 }
 
@@ -505,13 +369,13 @@ function codeRepo(repo) {
 }
 
 // Refs come from an untrusted report: they reach git only as arguments, never via a shell, and may not start
-// with "-". Returns the full commit SHA; an optional ref that does not resolve yields null.
-function resolveCommit(repo, ref, key, bad, optional = false) {
+// with "-". Returns the full commit SHA.
+function resolveCommit(repo, ref, key, bad) {
   if (ref.startsWith('-')) bad(`"${key}" must not start with "-".`);
   try {
     return execFileSync('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  } catch { return optional ? null : bad(`"${key}" ${JSON.stringify(ref)} does not resolve to a commit in ${repo}.`); }
+  } catch { return bad(`"${key}" ${JSON.stringify(ref)} does not resolve to a commit in ${repo}.`); }
 }
 
 // A pull request is cut against the remote state: a local base that lags behind its upstream gives way to it.
@@ -532,87 +396,20 @@ function checkCut(repo, given, tip, label, exception, bad, squash = true) {
   const limit = 'A pull request is one unit of the commit boundary: exactly one non-merge commit';
   if (count === 0) bad(`${label} has 0 non-merge commits over ${base}. ${limit}.`);
   if (squash && count > 1 && exception === undefined) {
-    bad(`${label} has ${count} non-merge commits over ${base}. ${limit}; independent milestones become separate pull requests. For a justified exception, set "cut-exception: <reason>".`);
+    bad(`${label} has ${count} non-merge commits over ${base}. ${limit}; independent milestones become separate pull requests. For a justified exception, repeat with --exception <reason>.`);
   }
 }
 
 // The cut check alone, before the first push; writes no run files.
 function cut(repo) {
-  const bad = message => fail('Handover rejected: ' + message, 2);
+  const bad = message => fail('Cut rejected: ' + message, 2);
   const [branch, base] = need('--branch', '--base');
+  const exception = flag('--exception');
+  if (opts.includes('--exception') && !(exception && exception.trim())) bad('--exception needs a non-empty reason.');
   resolveCommit(repo, branch, 'branch', bad);
   resolveCommit(repo, base, 'base', bad);
-  checkCut(repo, base, branch, `branch ${branch}`, undefined, bad);
-  out({ result: 'ok', branch, base });
-}
-
-// Frontmatter is required. Checks mode (no pull request field) needs branch and checks. PR mode needs pr-title,
-// pr-body, branch, base, last and checks; optional "merge-method" (merge|squash|rebase, default squash) limits the cut
-// check to squash (cut-exception is then ignored); with "pr" the report hands over an open pull request: "pushed" (state
-// at the first push) carries the cut check, "head" is the handed-over tip and may lie behind later CI-fix
-// commits. Every checks tree must be the handed-over tree.
-function validateHandover(text, repo) {
-  const bad = message => fail('Handover rejected: ' + message, 2);
-  let parsed;
-  try { parsed = parseFrontmatter(text); } catch (error) {
-    if (error.kind === 'load') return fail('Check not possible: YAML parser not loadable (' + error.message + ').', 3);
-    return bad(error.kind === 'yaml' ? 'frontmatter is not valid YAML (' + error.message + ').' : error.message);
-  }
-  if (!parsed) return bad('the report must begin with YAML frontmatter ("---" in the first line).');
-  const { data } = parsed;
-  const str = key => (typeof data[key] === 'string' && data[key].trim() ? data[key].trim() : bad(`"${key}" must be a non-empty string.`));
-  const prMode = ['pr-title', 'pr-body', 'last', 'base', 'pr', 'head', 'pushed', 'cut-exception', 'merge-method'].some(key => data[key] !== undefined);
-  const checkTrees = (ref, label) => {
-    if (data.checks === undefined) bad('"checks" is required.');
-    if (!Array.isArray(data.checks) || !data.checks.length) bad('"checks" must be a non-empty list.');
-    data.checks.forEach((entry, i) => {
-      const name = `checks[${i}]`;
-      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) bad(`${name} must be a mapping.`);
-      if (typeof entry.command !== 'string' || !entry.command.trim()) bad(`${name}: "command" must be a non-empty string.`);
-      if (!Number.isInteger(entry.exit)) bad(`${name}: "exit" must be an integer.`);
-      if (typeof entry.tree !== 'string' || !/^([0-9a-f]{40}|[0-9a-f]{64})$/.test(entry.tree)) bad(`${name}: "tree" must be 40 or 64 hex characters.`);
-    });
-    let actual;
-    try {
-      actual = execFileSync('git', ['-C', repo, 'rev-parse', '--verify', '--quiet', `${ref}^{tree}`],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    } catch { return bad(`cannot resolve the tree of ${label}.`); }
-    data.checks.forEach((entry, i) => {
-      if (entry.tree !== actual) bad(`checks[${i}] (${JSON.stringify(entry.command)}) has tree ${entry.tree}, but ${label} has tree ${actual}.`);
-    });
-  };
-  if (!prMode) {
-    const branch = str('branch');
-    resolveCommit(repo, branch, 'branch', bad);
-    return checkTrees(branch, `branch ${branch}`);
-  }
-  const title = str('pr-title');
-  if (/[\r\n]/.test(title)) bad('"pr-title" must be a single line.');
-  str('pr-body');
-  if (typeof data.last !== 'boolean') bad('"last" must be true or false.');
-  const method = data['merge-method'] === undefined ? 'squash' : data['merge-method'];
-  if (!['merge', 'squash', 'rebase'].includes(method)) bad('"merge-method" must be merge, squash or rebase.');
-  const squash = method === 'squash';
-  const exception = data['cut-exception'];
-  if (exception !== undefined && (typeof exception !== 'string' || !exception.trim())) bad('"cut-exception" must be a non-empty string.');
-  const base = str('base');
-  resolveCommit(repo, base, 'base', bad);
-  const branch = str('branch');
-  if (data.pr === undefined) {
-    resolveCommit(repo, branch, 'branch', bad);
-    checkCut(repo, base, branch, `branch ${branch}`, exception, bad, squash);
-    return checkTrees(branch, `branch ${branch}`);
-  }
-  if (!Number.isInteger(data.pr) || data.pr <= 0) bad('"pr" must be a positive integer.');
-  const head = resolveCommit(repo, str('head'), 'head', bad);
-  const pushed = resolveCommit(repo, str('pushed'), 'pushed', bad);
-  const local = resolveCommit(repo, branch, 'branch', bad, true);
-  if (local && local !== head) bad(`branch ${branch} (${local}) is not the handed-over head ${head}.`);
-  try {
-    execFileSync('git', ['-C', repo, 'merge-base', '--is-ancestor', pushed, head], { stdio: 'ignore' });
-  } catch { bad(`"pushed" ${pushed} is not an ancestor of "head" ${head}.`); }
-  checkCut(repo, base, pushed, `branch ${branch} at first push (${pushed.slice(0, 12)})`, exception, bad, squash);
-  checkTrees(head, `head ${head}`);
+  checkCut(repo, base, branch, `branch ${branch}`, exception === null ? undefined : exception, bad);
+  out({ result: 'ok', branch, base, ...(exception ? { exception } : {}) });
 }
 
 // Whether the session of a hook input has an active run. A subagent may sit in a task worktree, so the folder
@@ -638,10 +435,10 @@ function stopHook() {
 }
 
 const WORKER_TYPE = 'qatlas:worker';
-const ROLE_TYPES = { 'qatlas:lead': 'lead', 'qatlas:integrator': 'integrator' };
+const LEAD_TYPE = 'qatlas:lead';
 
 // The model alone cannot be trusted to pass model and effort on every start: an omitted parameter silently
-// inherits the session's model. Only the supervisor starts leads and the integrator; a worker starts nothing.
+// inherits the session's model. Only the supervisor starts leads; a worker starts nothing.
 function spawnHook() {
   try {
     const input = JSON.parse(fs.readFileSync(0, 'utf8'));
@@ -652,24 +449,27 @@ function spawnHook() {
     const host = state.run && state.run.hosts ? state.run.hosts['claude-code'] : null;
     if (!host || state.problems.some(problem => problem.startsWith(state.configFile + ': run.'))) return;
     const same = slot => slot.model === (call.model ?? null) && slot.effort === (call.effort ?? null);
-    const role = ROLE_TYPES[call.subagent_type];
     const allowed = input.agent_type === WORKER_TYPE ? false
       : call.subagent_type === WORKER_TYPE ? Object.values(host.worker).some(same)
-        : !input.agent_id && role !== undefined && same(host[role]);
+        : !input.agent_id && call.subagent_type === LEAD_TYPE && same(host.lead);
     if (allowed) return;
     const show = ([name, slot]) => `${name}: ${slot.model === null ? 'no model' : 'model ' + slot.model}, ${slot.effort === null ? 'no effort' : 'effort ' + slot.effort}`;
     out({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason:
       `Qatlas run: this subagent start matches no combination of run.hosts.claude-code in ${state.configFile}. `
-      + `Lead and integrator, started only by the supervisor with subagent_type ${Object.keys(ROLE_TYPES).join(' or ')}: ${[['lead', host.lead], ['integrator', host.integrator]].map(show).join('; ')}. `
+      + `Lead, started only by the supervisor with subagent_type ${LEAD_TYPE}: ${show(['lead', host.lead])}. `
       + `Every other subagent, with subagent_type ${WORKER_TYPE}: ${Object.entries(host.worker).map(show).join('; ')}. `
       + 'Omit a parameter listed as "no model" or "no effort". A worker starts no subagents.' } });
   } catch { /* allow the start */ }
 }
 
 const commands = {
-  begin, 'stop-hook': stopHook, 'spawn-hook': spawnHook, plan, attach, integrate, answer, done, log: logEvent, report, end, close, wait,
-  ask: () => raise('question', need('--question')[0]),
-  handover: () => raise('handover', reportText(), need('--task')[0]),
+  begin, 'stop-hook': stopHook, 'spawn-hook': spawnHook, plan, answer, done, log: logEvent, report, end, close, wait,
+  ask: () => ask(need('--question')[0]),
+  heartbeat: async () => {
+    repoKey();
+    await sleep(positive('--timeout', WAIT_TIMEOUT) * 1000);
+    out({ heartbeat: true });
+  },
   cut: () => cut(codeRepo(repoKey())),
 };
 

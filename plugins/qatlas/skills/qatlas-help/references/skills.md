@@ -10,7 +10,8 @@ passt.
 
 ## Explizite Einstiegspunkte
 
-- **`qatlas`:** die Arbeitsschleife mit `goal`, `shape`, `run` und `review`.
+- **`qatlas`:** die Arbeitsschleife für Softwareentwicklung mit `goal`, `shape`, `run` und `review`.
+- **`qatlas-work`:** die Arbeitsschleife für Arbeit mit denselben vier Modi.
 - **`qatlas-core`:** seltene Administration wie Einrichtung, Diagnose und Statusline.
 - **`qatlas-mode`:** Zusammenarbeitsmodi für den Rest der Session, etwa für Leser mit ADHS.
 - **`qatlas-help`:** dieses Handbuch.

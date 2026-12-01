@@ -26,8 +26,8 @@ Liegen die gesamten Abnahmekriterien bereits in einem tragfähigen Taskvertrag, 
 Worker-Aufträge A, B und weitere mit je einem eigenen prüfbaren Meilenstein, ohne daraus neue Backlog-Tasks
 anzulegen. Prüfe und sichere jeden Meilenstein vor dem nächsten Auftrag und lass spätere Aufträge auf dem
 bestätigten Stand aufbauen. Gib einem unabhängigen Meilenstein oder einem vorbereitenden mechanischen
-Refactoring nach der Commit-Grenze der Git-Norm mindestens einen eigenen Commit und bei Integration über Pull
-Requests mit Squash-Merge einen eigenen Pull Request. Enthält der Task dagegen in sich geschlossene
+Refactoring nach der Commit-Grenze der Git-Norm mindestens einen eigenen Commit und bei Squash-Merge einen
+eigenen Pull Request. Enthält der Task dagegen in sich geschlossene
 Ergebnisse, deren Grenzen, Reihenfolge oder Abnahmekriterien der Vertrag noch nicht klärt, setze ihn auf `draft` und
 halte die offene Zuschnittsfrage am bestehenden Ort für ein späteres, vom Nutzer gestartetes `shape` fest.
 Erfinde die fehlende Planung nicht im Lauf.
@@ -71,22 +71,20 @@ gleichzeitig. Nur schreibgeschützte Analysen und Reviews dürfen parallel laufe
 nichts verändern. Achte darauf, dass sich die Aufträge nachweislich ergänzen, keine konkurrierenden Lösungen
 bauen und zusammen im Korrekturbudget dieses einen Tasks bleiben.
 
-Führe lokale Nachweise über `<tools> slot -- <test command>` aus. Das gilt für alles, was Tests ausführt, baut
-oder eine geteilte Ressource braucht, auch für einen Befehl, der schnelle Prüfungen mit Tests verkettet. Führe
-Prüfungen, die den Host kaum belasten und in der Regel unter einer Minute enden, etwa Formatierung, statische
-Analyse oder Syntaxprüfung, direkt ohne `slot` aus. Entnimm Projektwerte für Gültigkeit, unversionierte
-Eingaben, Slot-Anzahl und exklusive Ressourcen der Teststrategie des Projekts in „Abnehmen und integrieren“,
-die Optionen dem Kopfkommentar des Skripts. Führe einen Befehl, den die Projektvorgaben einer
-exklusiven Ressource zuweisen, über `slot --resource <name> -- <command>` aus. Führe vollständige Tests immer
-selbst über `slot` aus, im Vordergrund oder über die Hintergrundausführung des Hosts mit ihrer
-Abschlussmeldung, und warte auf diese Meldung, nie mit `sleep`, Schleifen, Monitoren oder Abfragen von
-Prozessen, Lock-Ordnern oder Ausgabedateien. Gib einem Worker nur Prüfungen, die absehbar in
-unter zwei Minuten enden, etwa Formatierung, statische Analyse oder einen gezielten Test seiner Änderung, und
-trage ihm kein höheres Befehls-Timeout auf. Vollständige Tests und alles Längere führst du selbst aus.
+Schnelle Prüfungen belasten den Host kaum und enden in der Regel unter einer Minute, etwa Formatierung,
+statische Analyse oder Syntaxprüfung. Führe sie direkt aus. Ein vollständiger lokaler Test ist keine Pflicht,
+denn den Nachweis liefert der Status am Pull Request. Führe alles, was lokal Tests ausführt, baut oder eine
+geteilte Ressource braucht, über `<tools> slot -- <command>` aus, auch einen Befehl, der schnelle Prüfungen
+mit Tests verkettet, und einen Befehl, den die Projektvorgaben einer exklusiven Ressource zuweisen, über
+`slot --resource <name> -- <command>`. Entnimm Slot-Anzahl und Ressourcen den Projektvorgaben, die Optionen
+dem Kopfkommentar des Skripts. Führe solche längeren Läufe selbst aus, im Vordergrund oder über die
+Hintergrundausführung des Hosts mit ihrer Abschlussmeldung, und warte auf diese Meldung, nie mit `sleep`,
+Schleifen, Monitoren oder Abfragen von Prozessen, Lock-Ordnern oder Ausgabedateien. Gib einem Worker nur
+Prüfungen, die absehbar in unter zwei Minuten enden, etwa Formatierung, statische Analyse oder einen gezielten
+Test seiner Änderung, und trage ihm kein höheres Befehls-Timeout auf.
 
-Nenne im Bericht des Tasks für jeden Worker Profil, Modell und Effort. Meldet der Host die tatsächliche
-Kombination nicht zurück, nenne die angeforderte und kennzeichne sie mit „angefordert“. Halte nur bei einer
-belegten Abweichung an.
+Weicht ein Worker belegt von Modell oder Effort seines Profils ab, halte an und protokolliere die Abweichung
+als `abweichung`.
 
 ## Worker überwachen
 

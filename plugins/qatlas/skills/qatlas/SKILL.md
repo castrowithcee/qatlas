@@ -13,6 +13,13 @@ argument-hint: "[goal|shape|run|review] [idea|task|file|backlog] [--check] [--li
 Der Qatlas-Arbeitsloop startet nur auf ausdrücklichen Aufruf.
 Ein Modus autorisiert nie stillschweigend den nächsten.
 
+## Vorrang des Projekts
+
+Arbeite nach diesem Skill, soweit das Projekt nichts anderes vorgibt. Eine Vorgabe des Projekts hat Vorrang.
+Einzige Ausnahme: Im Lauf führt nur ein Pull Request auf den Hauptbranch, auch in einem Projekt, das sonst
+direkt auf den Hauptbranch pusht. Wer mergt, in welcher Form, welche Prüfungen laufen und wie Tags entstehen,
+bestimmt weiter das Projekt.
+
 ## Modus wählen
 
 Lies zuerst [den gemeinsamen Vertrag](references/playbook-contract.md) und dann die Datei des gewählten

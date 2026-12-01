@@ -1,8 +1,8 @@
 ---
 description: >
-  Paralleler Arbeitslauf: Ein Supervisor verteilt ausführbare Tasks auf unabhängige Pakete, lässt jedes von
-  einem Lead-Subagent abarbeiten und bei parallelen Paketen einen Integrator-Subagent die Ergebnisse
-  integrieren.
+  Paralleler Arbeitslauf: Ein Supervisor verteilt ausführbare Tasks auf unabhängige Pakete, führt ein
+  einzelnes Paket selbst und lässt sonst jedes von einem Lead-Subagent abarbeiten. Wer ein Paket führt, nimmt
+  jeden Task ab, landet ihn über seinen Pull Request und schließt ihn.
 ---
 
 # Run
@@ -11,17 +11,19 @@ description: >
 
 ## Rollen
 
-Du bist der Supervisor: die Session, in der der Nutzer `run` aufruft. Starte höchstens einen Integrator zur
-Zeit und selbst keine umsetzenden Worker. Das tun die Leads. Setze nichts inhaltlich um, integriere nichts und
-lies keine Diffs, Berichte oder Logs, damit dein Kontext schmal bleibt, und einen Taskvertrag nur, wenn eine
-Rückfrage oder ein Problem genau diesen Task betrifft. Überlass während des Laufs das Schreiben des
-Kontroll-Branches, Merge, Task-Abschluss und `done` allein dem Integrator oder, wo keiner läuft, dem Lead,
-auch wenn Projektanweisungen sie anders verteilen.
+Die Rollen eines Laufs sind Supervisor, Lead und Worker. Du bist der Supervisor: die Session, in der der
+Nutzer `run` aufruft. Bildest du genau ein Paket, führe es selbst nach der Lead-Rolle, mit den Werten aus
+„Leads starten“, und warte dabei nach „Überwachung“ statt mit `wait --package`. Jedes andere Paket führt ein
+Lead: Starte dafür keine umsetzenden Worker, setze nichts inhaltlich um, lande und integriere nichts und lies
+keine Diffs, Berichte oder Logs, damit dein Kontext schmal bleibt, und einen Taskvertrag nur, wenn eine
+Rückfrage oder ein Problem genau diesen Task betrifft. Abnahme, das Landen der Pull Requests,
+Task-Abschluss und `done` gehören während des Laufs allein dem, der das Paket führt, auch wenn
+Projektanweisungen sie anders verteilen.
 
-Committe im gewählten Scope lokal und lass lokal integrieren, ohne nachzufragen. Pushe, öffne Pull Requests
-und merge sie nur, wenn Nutzer- oder Projektanweisungen es verlangen und erlauben. Protokolliere dann vor dem
-ersten Lead einmal als `regel`, welche Vorgabe Push, Pull Request und Merge erlaubt, mit ihrem Ort, und mit
-welchen Mitteln das Projekt sie ausführt. Bestimme bei Integration über Pull Requests die Merge-Form einmal je
+Lass jeden Task im gewählten Scope über einen Pull Request auf `origin/<control-branch>` integrieren, ohne
+nachzufragen. Protokolliere vor dem ersten Paket einmal als `regel`, welche Vorgabe Push, Pull Request und
+Merge erlaubt, mit ihrem Ort, mit welchen Mitteln das Projekt sie ausführt, welche Prüfung den Status am
+Commit meldet und ob eine Projektvorgabe Auto-Merge ausdrücklich erlaubt. Bestimme die Merge-Form einmal je
 Lauf ohne Rückfrage: aus `.qatlas-brain/CONTRIBUTING.md` oder anderen Nutzer- oder Projektvorgaben, sonst aus
 dem, was das Ziel-Repo zulässt. Lässt es genau eine Form zu, gilt diese. Lässt es mehrere zu und nennt das
 Projekt keine, gilt Merge-Commit. Protokolliere die Form mit ihrer Quelle in derselben `regel`. Sie gilt für
@@ -35,10 +37,10 @@ sind die Lauf-Werkzeuge `node <plugin-root>/skills/qatlas/modes/run/scripts/qatl
 
 ## Subagents starten
 
-Starte Leads und Integrator als Subagents im Hintergrund, damit du für den Nutzer ansprechbar bleibst. Nimm in
-Claude Code die Subagent-Typen `qatlas:lead` und `qatlas:integrator`, sonst einen allgemeinen Subagent-Typ des
-Hosts, nie den Worker-Typ, weil beide committen und ein Lead Worker startet, wo der Host es erlaubt. Ergänze
-nichts, was Berechtigungen, Sandbox oder Zustimmungsabfragen lockert. Subagents arbeiten unter den Berechtigungen dieser
+Starte jeden Subagent im Hintergrund, damit du für den Nutzer ansprechbar bleibst. Nimm für einen Lead in
+Claude Code den Subagent-Typ `qatlas:lead`, sonst einen allgemeinen Subagent-Typ des Hosts, nie den
+Worker-Typ, weil ein Lead committet und Worker startet, wo der Host es erlaubt. Ergänze nichts, was
+Berechtigungen, Sandbox oder Zustimmungsabfragen lockert. Subagents arbeiten unter den Berechtigungen dieser
 Session, und ihre Zustimmungsabfragen erreichen den Nutzer hier. Kann der Host keine Subagents starten, starte
 nicht und nenne das Hindernis.
 
@@ -48,13 +50,13 @@ einem anderen Repo liegt, und ergänze den Teil der freien Anweisung zum Lauf, d
 ## Leseliste
 
 1. **Vor dem ersten Schritt:** [die Lauf-Konfiguration](playbook-run-config.md), [die
-   Backlog-Norm](../../../qatlas-core-backlog/SKILL.md) und [Tasks auswählen](playbook-task-selection.md).
-2. **Vor dem ersten eigenen Commit:** [die Git-Norm](../../../qatlas-core-git/SKILL.md) und ihre
+   Backlog-Norm](../../../qatlas-core-backlog/SKILL.md), [Tasks auswählen](playbook-task-selection.md) und
+   [Integration über Pull Requests](playbook-git-pr.md), bei einem GitHub-Repo mit `gh` außerdem [Pull
+   Requests auf GitHub](playbook-git-pr-github.md).
+2. **Bevor du ein Paket selbst führst:** [die Lead-Rolle](lead.md).
+3. **Vor dem ersten eigenen Commit:** [die Git-Norm](../../../qatlas-core-git/SKILL.md) und ihre
    [Commit-Referenz](../../../qatlas-core-git/references/playbook-commit.md).
-3. **Wenn Nutzer- oder Projektanweisungen Pull Requests verlangen, vor dem ersten Lead:** [Integration über
-   Pull Requests](playbook-git-pr.md), bei einem GitHub-Repo mit `gh` außerdem [Pull Requests auf
-   GitHub](playbook-git-pr-github.md).
-4. **Bevor du offene Tasks selbst sicherst, als Übergabe oder nach einem Abbruch:** [der
+4. **Bevor du offene Tasks selbst sicherst, an `review` oder nach einem Abbruch:** [der
    Git-Workflow](playbook-git-workflow.md).
 5. **Vor dem Abschlussblock:** [der Abschlussblock](../../references/playbook-closing-block.md) und, falls noch
    nicht gelesen, [Entscheidungen vorlegen](../../references/playbook-decision-card.md).
@@ -87,17 +89,25 @@ das Laufbudget.
 1. **Freier Platz:** Prüfe den freien Platz des Dateisystems mit dem Repo gegen den Schwellenwert der
    Projektanweisungen, sonst 5 GB. Liegt er darunter, führe den dort genannten Bereinigungsschritt aus. Reicht
    das nicht oder ist keiner genannt, starte nicht und nenne das Hindernis.
-2. **Planungssystem:** Ist ein vorgeschriebenes externes Planungssystem nicht erreichbar, starte nicht und
-   nenne das Hindernis.
-3. **Voriger Lauf:** Zeigt `<run> report` einen `cursor` über 0 und `ended: false`, rufe `<run> begin` auf,
+2. **Vorbedingungen:** Fehlt eine davon, starte nicht und nenne das Hindernis:
+   - **Remote:** Jedes Repo, in das der Lauf integriert, hat ein Remote mit seinem Hauptbranch. Er ist der
+     Kontroll-Branch `<control-branch>`.
+   - **Code-Plattform:** Die Mittel für Push, Pull Request und Merge sind verfügbar.
+   - **Erlaubnis:** Eine Nutzer- oder Projektvorgabe erlaubt Push, Pull Request und Merge. Der Aufruf von
+     `run` erlaubt keines davon.
+   - **Status am Commit:** Eine Prüfung meldet einen Status am Commit. Belegt ist das durch eine
+     Projektvorgabe, die sie nennt, oder durch einen Status an einem der jüngsten Commits des Kontroll-Branches
+     im Remote oder am Head eines seiner jüngsten Pull Requests.
+   - **Planungssystem:** Gebunden ist ein Planungssystem außer dem lokalen Backlog, und es ist erreichbar.
+3. **Arbeitsweise:** Eine Abweichung von diesen Anweisungen gilt für den Lauf nur, wenn sie vor seinem Start
+   feststeht: als Projektvorgabe oder als ausdrückliche Anweisung des Nutzers im Gespräch für diesen Lauf.
+   Während des Laufs ändert keine Rolle die Arbeitsweise.
+4. **Voriger Lauf:** Zeigt `<run> report` einen `cursor` über 0 und `ended: false`, rufe `<run> begin` auf,
    das den Lauf fortsetzt, und mache danach nach „Fortsetzen“ weiter. Verweigert `begin`, weil eine andere
    Session den Lauf noch steuert, starte nicht und nenne dem Nutzer das Hindernis mit der Meldung von `begin`.
    Übernimm den Lauf mit `<run> begin --takeover` und verwirf ihn mit `<run> begin --discard` nur auf
    ausdrückliche Anweisung im Aufruf. Sonst beginne den Lauf mit `<run> begin`.
-4. **Basis:** Die Integrationsbasis `<basis>` ist bei Integration über Pull Requests `origin/<control-branch>`,
-   sonst der lokale `<control-branch>`.
-5. **Testergebnisse:** Lösche die Testergebnisse des vorigen Laufs mit `<tools> slot results --clear --repo
-   <code-repo>`, wobei `<code-repo>` das Repo mit dem Code ist.
+5. **Basis:** Die Integrationsbasis `<basis>` ist `origin/<control-branch>`.
 6. **Teststrategie:** Fehlt `.qatlas-brain/TESTING.md` in einem vorhandenen `.qatlas-brain/` und nennen
    auch die übrigen Projektanweisungen keine Teststrategie, lege sie nicht selbst an. Lege im Abschlussblock
    unter `Entscheiden` einen Vorschlag vor, der die Fragen der Teststrategie des Projekts aus [Abnehmen und
@@ -118,7 +128,7 @@ Dateien, geänderte Repos und Umfang aus den Angaben des lesenden Workers.
 - **Gemeinsame Dateien:** Lege Tasks, die dieselbe Datei an denselben Stellen umbauen, in ein Paket, weil jede
   Integration dort für die anderen Pakete als Konflikt zurückkommt. Ändern Tasks verschiedene Stellen einer
   Datei, ergänzen sie nur Einträge, etwa in einem Register, oder ist die Datei generiert, hält sie das nicht in
-  einem Paket. Konflikte aus ergänzten Einträgen und generierten Dateien löst der Integrator.
+  einem Paket. Konflikte aus ergänzten Einträgen und generierten Dateien löst der Lead, der später landet.
 - **Serielle Integration:** Gib einem übergreifenden Task, der viele Bereiche berührt, etwa einer Import- oder
   Pfadumstellung, ein eigenes Paket und starte es zuerst.
 - **Größe:** Werte den Umfang jedes Tasks in Punkten: `klein` 1, `mittel` 2, `groß` 5. Ein Paket fasst zehn
@@ -138,41 +148,26 @@ und Leads starten, und starte direkt.
 
 Nennt der Nutzer in dieser Session während des Laufs ausdrücklich weitere Tasks oder einen weiteren Scope für
 diesen Lauf, behandle sie wie einen neuen Aufruf: Wähle nach [Tasks auswählen](playbook-task-selection.md)
-samt lesendem Worker aus und bilde aus ihnen neue Pakete nach „Pakete bilden“. Protokolliere den Auftrag mit
-seinem Wortlaut als `regel`. Das Laufbudget steigt um die Zahl der Tasks der neu gebildeten Pakete. Lass dabei
-nie mehr Leads gleichzeitig laufen, als „Pakete bilden“ zulässt: Ein neues Paket, das nicht sofort starten
-kann, startet, sobald ein Lead endet. Ohne einen solchen Auftrag erhöhen Tasks, die im Lauf ausführbar werden,
+samt lesendem Worker aus und bilde aus ihnen neue Pakete nach „Pakete bilden“. Führst du noch ein Paket
+selbst, starte für jedes neue einen Lead und führe dein eigenes zu Ende. Protokolliere den Auftrag mit seinem
+Wortlaut als `regel`. Das Laufbudget steigt um die Zahl der Tasks der neu gebildeten Pakete. Lass dabei nie
+mehr Pakete gleichzeitig laufen, als „Pakete bilden“ zulässt: Ein neues Paket, das nicht sofort starten kann,
+startet, sobald ein Paket endet. Ohne einen solchen Auftrag erhöhen Tasks, die im Lauf ausführbar werden,
 etwa durch Entscheidungen des Nutzers zu `review`, das Laufbudget nicht, und eine Meldung von Host oder
 Werkzeug ist kein Auftrag. Push, Pull Request, Merge und externe Wirkung bleiben, wie sie beim Start galten.
 
-## Leads und Integrator
+## Leads starten
 
-Ändern mindestens zwei Pakete Dateien im selben Repo, läuft der Lauf mit Integrator, sonst ohne. Dann
-integriert jeder Lead seine Tasks selbst. Entscheide das beim Bilden der ersten Pakete als Startwert und
-protokolliere es als `regel`. Rufe bei einem Lauf mit Integrator vor dem ersten Lead `<run> attach` auf.
-
-Ändert ein nach „Erweitern“ startendes Paket Dateien im selben Repo wie ein laufendes Paket und läuft noch kein Integrator, rufe vor dem Start seines Leads `<run> attach` auf,
-protokolliere als `regel`, dass der Lauf ab jetzt mit Integrator läuft, und starte den Integrator nach dem
-Lead wie unten. Er bleibt bis zum Laufende. Laufende Leads erfahren es aus der Antwort auf ihre Anmeldung
-und übergeben ab ihrer nächsten Integration.
-
-Starte zuerst je Paket einen Lead mit diesem Auftrag:
+Starte für jedes Paket, das du nicht selbst führst, einen Lead mit diesem Auftrag, auch wenn mehrere Pakete
+dasselbe Repo ändern. Jeder Lead landet seine Pull Requests selbst, ohne auf einen anderen zu warten:
 
 > Du bist der Lead des Pakets <package> eines Laufs mit den Tasks <id,id,...>. Lies
 > `<plugin-root>/skills/qatlas/modes/run/lead.md` vollständig und arbeite danach. Steuerskript: `<run>`,
-> Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`, Integrationsbasis: `<basis>`, Integrator: <ja|nein>,
-> Temp-Verzeichnis: `<tmp>`.
+> Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`, Integrationsbasis: `<basis>`, Temp-Verzeichnis:
+> `<tmp>`.
 
-Starte bei zugeschaltetem Integrator danach den Integrator:
-
-> Du bist der Integrator eines Laufs. Lies `<plugin-root>/skills/qatlas/modes/run/integrator.md` vollständig
-> und arbeite danach. Steuerskript: `<run>`, Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`,
-> Integrationsbasis: `<basis>`, Temp-Verzeichnis: `<tmp>`.
-
-Setze `<tmp>` auf `<repo-root>/.qatlas/local/run/tmp/<package>/` beim Lead und auf
-`<repo-root>/.qatlas/local/run/tmp/integrator/` beim Integrator. Ein Nachfolger erhält dasselbe Verzeichnis.
-
-Für einen Nachfolger ergänze den Hinweis, dass er übernimmt, beim Lead mit seinen verbleibenden Tasks. Gib
+Setze `<tmp>` auf `<repo-root>/.qatlas/local/run/tmp/<package>/`. Ein Nachfolger erhält dasselbe
+Verzeichnis. Für einen Nachfolger ergänze den Hinweis, dass er übernimmt, mit seinen verbleibenden Tasks. Gib
 keinem Auftrag eigene Vorgaben zu Kontext oder vorzeitigem Ende mit.
 
 ## Überwachung
@@ -183,9 +178,14 @@ aus, dessen Abschluss der Host meldet, ohne eigenes `--timeout`. Kennt dein Host
 Hintergrundbefehle, führe es im Vordergrund aus, mit `--timeout` knapp unter dem höchsten Befehls-Timeout des
 Hosts. Überwache sonst nur über die Abschlussmeldungen deines Hosts zu seinen Subagents, ohne eigene Monitore,
 Crons oder Warteschleifen.
+Wartest du ohne `wait`, etwa auf den lesenden Worker der Auswahl, den Worker für neue Entwürfe, den Status
+nach `end`, den Lead nach „Rote Schlussprüfung“ oder einen anderen Agenten, auf den du direkt wartest, starte
+parallel `<run> heartbeat` als Hintergrundbefehl ohne eigenes `--timeout`, damit dein Prompt-Cache nicht
+abläuft. Starte ihn nach jedem Ende erneut, solange du wartest, und beende ihn, sobald das Warten endet. Ohne
+Hintergrundbefehle des Hosts entfällt er.
 Blockiert ein Stop-Hook des Hosts dein Stoppen, weil der Lauf aktiv ist und keine Hintergrundarbeit läuft,
-starte nach Lage wartende Pakete oder Nachfolger oder führe `<run> end` aus. Nach `end` bring den Lauf nach
-„Laufende“ bis zu `<run> close`.
+setze dein eigenes Paket fort, starte nach Lage wartende Pakete oder Nachfolger oder führe `<run> end` aus.
+Nach `end` bring den Lauf nach „Laufende“ bis zu `<run> close`.
 
 Protokolliere, was du selbst zum Abschlussblock beiträgst, sofort mit `<run> log --type <type> --package
 <package> --task <id> --text "<text>"`, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`,
@@ -193,9 +193,8 @@ Protokolliere, was du selbst zum Abschlussblock beiträgst, sofort mit `<run> lo
 alle) und `werkzeug` (Defekt des Steuerskripts, der Lauf-Werkzeuge oder dieser Anweisungen im Sinn von
 „Verbesserungen“ im Abschlussblock, mit Nachweis).
 
-- **`question`:** Antworte mit `<run> answer` an den Absender des Ereignisses (`--package <package>` oder
-  `--role integrator`) und `--answer "<Antwort>"`: aus dem Projektwissen mit Quelle, sonst nach
-  „Ohne Nutzer“. Kann die Lage wiederkehren, etwa ein instabiler Test, protokolliere die Antwort einmal als
+- **`question`:** Antworte mit `<run> answer --package <package> --answer "<Antwort>"` an das Paket des
+  Ereignisses: aus dem Projektwissen mit Quelle, sonst nach „Ohne Nutzer“. Kann die Lage wiederkehren, etwa ein instabiler Test, protokolliere die Antwort einmal als
   `regel` mit `--text "<Lage>: <Entscheidung>"`. Fragt ein Lead nach einer weiteren Korrektur, antworte nach
   „Korrekturbudget“ in [Abnehmen und integrieren](playbook-acceptance.md) und protokolliere die Zustimmung mit
   `log --type annahme` und `--task <id>`.
@@ -256,58 +255,56 @@ Hat der Lauf weder Entwürfe noch offene Epics im Scope, starte dafür keinen Wo
 - **Lead endet ohne `done`:** Protokolliere es mit `<run> done --package <package> --rest <id,id,...>` für die
   Tasks des Pakets, die `report` nicht als `integrated` führt, und starte einen Nachfolger wie bei `rest`.
   Endet auch er ohne `done`, bleiben nie begonnene Tasks `ready`. Sichere nur Tasks mit eigener Arbeit, wie
-  Schritt 3 von „Abbruch“ sie bestimmt, nach dem Git-Workflow als Übergabe an `review`.
-- **Integrator `done` oder Ende ohne `done` vor `end`:** Starte einen neuen.
-- **Rote Schlussprüfung:** Meldet sie das `done` des Integrators nach `end` oder, ohne Integrator, das eines
-  Leads, handle nach `<run> end` nach „Rote Schlussprüfung“.
+  Schritt 2 von „Abbruch“ sie bestimmt, nach dem Git-Workflow als Übergabe an `review`.
 
 ## Fortsetzen
 
 Rekonstruiere nach einer Verdichtung deines Kontexts oder in einer neuen Session den Stand aus `<run> report`
-(Pakete, beendete Pakete mit `rest`, offene Rückfragen und Übergaben) und dem Planungssystem.
-Beantworte offene Rückfragen und setze `wait` ab dem `cursor` von `report` fort. Behandle in einer neuen
-Session jedes Paket ohne `done` als „Lead endet ohne `done`“ und starte bei `integrator.attached: true` in
-`report` einen neuen Integrator, weil die Subagents der alten Session nicht mehr laufen. Bilde keine neuen
-Pakete.
+(Pakete, beendete Pakete mit `rest`, offene Rückfragen) und dem Planungssystem. Beantworte offene
+Rückfragen und setze `wait` ab dem `cursor` von `report` fort. Behandle in einer neuen Session jedes Paket
+ohne `done` als „Lead endet ohne `done`“, auch dein eigenes, weil die Subagents der alten Session nicht mehr
+laufen. Beende dein eigenes Paket nach einer Verdichtung in derselben Session nach „Ende“ in der Lead-Rolle
+und behandle seinen Rest wie „Lead `done` mit `rest`“. Bilde keine neuen Pakete.
 
 ## Abbruch
 
 Weist dich der Nutzer in dieser Session ausdrücklich an, den Lauf abzubrechen, beende ihn so, dass ein neuer
 Lauf jeden begonnenen Task ohne Rückfrage fortsetzen kann:
 
-1. **Subagents stoppen:** Stoppe Leads, Integrator und alle Worker, auch die von Leads gestarteten, mit den
-   Mitteln des Hosts. In Claude Code stoppe jeden laufenden Hintergrund-Agenten einzeln mit dem Werkzeug
-   `TaskStop`. Kennst du eine ID nicht, listet ein Aufruf mit unbekannter ID alle laufenden Hintergrund-Agenten,
+1. **Subagents stoppen:** Stoppe Leads und alle Worker, auch die von Leads gestarteten und die deines
+   eigenen Pakets, mit den Mitteln des Hosts. In Claude Code stoppe jeden laufenden Hintergrund-Agenten einzeln mit dem Werkzeug `TaskStop`. Kennst du eine ID nicht, listet ein Aufruf mit unbekannter ID alle laufenden Hintergrund-Agenten,
    auch die anderer Agenten. In Codex stoppe jeden laufenden Subagent-Thread über deine Steuerung der
    Subagents. Kannst du nicht feststellen, dass kein Subagent mehr läuft, oder einen nicht stoppen, nenne dem
    Nutzer das Hindernis und fahre erst fort, wenn er geendet hat.
-2. **Kontroll-Branch:** Steht im Arbeitsbaum eines Kontroll-Branches ein unvollendeter Merge, nimm ihn mit
-   `git merge --abort` zurück, sodass der Arbeitsbaum sauber auf dem letzten vollständigen Stand steht.
-   Lösche oder verwirf dort sonst nichts.
-3. **Tasks sichern:** Gehe jeden Task des Laufs durch, den `report` nicht als integriert führt.
+2. **Tasks sichern:** Gehe jeden Task des Laufs durch, den `report` nicht als integriert führt, auch in
+   deinem eigenen Paket, das wie jedes andere ohne `done` endet.
    - Ohne eigene Arbeit, also ohne Task-Branch oder mit einem ohne eigene Commits und ohne nicht committete
      Änderung: Er bleibt oder geht auf `ready`.
-   - Mit eigener Arbeit, die der Kontroll-Branch nicht enthält: Sichere nicht committete Arbeit als
+   - Mit eigener Arbeit, die `origin/<control-branch>` nicht enthält: Sichere nicht committete Arbeit als
      Checkpoint nach dem Git-Workflow samt Schutzprüfung. Halte Task-Branch, Worktree-Pfad und Stand im
-     aktuellen Eintrag des Tasks fest, integrationsreif nur für einen unverändert übergebenen oder in
-     Integration befindlichen Stand, sonst Checkpoint. Nenne bei einem vorgebauten Task, dessen Branch die
-     Spitze eines nicht integrierten Vorgänger-Branches enthält, auch den Vorgänger und diese Spitze. Setze
-     ihn auf `ready`.
-   - Der Kontroll-Branch enthält seine Arbeit schon, der Task ist aber nicht abgeschlossen: Übergib ihn mit
-     diesem Befund nach der Backlog-Norm an `review`.
+     aktuellen Eintrag des Tasks fest, integrationsreif nur für einen abgenommenen Stand mit offenem Pull
+     Request, sonst Checkpoint. Nenne bei einem vorgebauten Task, dessen Branch die Spitze eines nicht
+     integrierten Vorgänger-Branches enthält, auch den Vorgänger und diese Spitze. Setze ihn auf `ready`.
+   - `origin/<control-branch>` enthält seine Arbeit schon, der Task ist aber nicht abgeschlossen: Übergib ihn
+     mit diesem Befund nach der Backlog-Norm an `review`.
    - Ging er vor dem Abbruch an `review` oder `waiting`, bleibt er dort.
-4. **Ende:** Führe `<run> end` aus und schließe ohne Schlussprüfung mit dem Abschlussblock nach „Laufende“.
-   Nenne dort unter `Risiken` jede im Lauf übersprungene Prüfung (`report --notes skipped`) mit ihrem Befehl,
-   weil sie nicht nachgeholt wurde.
+3. **Ende:** Führe `<run> end` aus und schließe ohne Schlussprüfung mit dem Abschlussblock nach „Laufende“.
 
 ## Laufende
 
-Führe `<run> end` aus, sobald jedes Paket mit `done` ohne `rest` geendet hat oder gesichert ist und `report`
-keine offene Übergabe zeigt. Melde dem Nutzer bei zugeschaltetem Integrator
-dann in genau einer Zeile, dass alle Tasks integriert oder übergeben sind und die Schlussprüfung läuft, und
-warte auf sein `done` nach seiner Schlussprüfung. Ohne Integrator hat jeder Lead sie vor seinem `done`
-ausgeführt. War sie rot, handle zuerst nach „Rote Schlussprüfung“. Führe danach die Bereinigungsschritte aus, die
-Projektanweisungen für das Ende eines Laufs nennen, und committe die entstandenen Änderungen. Leert ein
+Führe `<run> end` aus, sobald jedes Paket mit `done` ohne `rest` geendet hat oder gesichert ist. Lies danach
+einmal den Status am letzten Commit, mit dem ein Pull Request dieses Laufs auf `origin/<control-branch>`
+gelandet ist. Warte, bis jede Prüfung an ihm beendet ist, höchstens eine Stunde, und wiederhole keine. Das
+ist die Schlussprüfung:
+
+- **Rot:** Protokolliere jede rote Prüfung mit `<run> log --type final --text "<Prüfung>: <Befund in einem
+  Satz>"`, korrigiere nichts und handle nach „Rote Schlussprüfung“.
+- **Kein Status:** Zeigt die Plattform an diesem Commit keine Prüfung, auch keine laufende, meldet das
+  Projekt für den Kontroll-Branch keinen eigenen Status. Protokolliere das mit `<run> log --type risiko --text
+  "Schlussprüfung: kein Status am Kontroll-Branch, geprüft ist nur jeder Pull Request"`.
+- **Ohne Ergebnis:** Endet eine Prüfung nicht innerhalb der Stunde, protokolliere sie mit Commit als `risiko`.
+
+Führe danach die Bereinigungsschritte aus, die Projektanweisungen für das Ende eines Laufs nennen. Leert ein
 solcher Schritt etwas, das andere Projekte auf dem Host mitnutzen, etwa einen Build-Cache oder ein gemeinsames
 Temp-Verzeichnis, prüfe vorher mit `<tools> slot status`, ob ein Slot belegt ist oder ein Aufruf wartet. Ist
 das so, lass den Schritt in diesem Lauf aus, ohne zu warten, und nenne ihn im Abschlussblock unter `Risiken`
@@ -323,14 +320,16 @@ er eines eingerichtet hat. Lautet die Ausgabe `hook: failed`, nenne das mit `det
 
 ## Rote Schlussprüfung
 
-Lass eine rote Schlussprüfung noch in diesem Lauf korrigieren, statt sie dem Nutzer zu überlassen. Starte
-dafür nach `<run> end` genau einmal einen Subagent wie einen Lead mit diesem Auftrag und warte auf sein Ende:
+Lass die Änderung hinter einer roten Schlussprüfung noch in diesem Lauf zurücknehmen, statt den roten Stand
+dem Nutzer zu überlassen. Starte dafür nach `<run> end` genau einmal einen Subagent wie einen Lead mit diesem
+Auftrag und warte auf sein Ende:
 
-> Du korrigierst die rote Schlussprüfung eines beendeten Laufs. Lies
+> Du nimmst die Ursache der roten Schlussprüfung eines beendeten Laufs zurück. Lies
 > `<plugin-root>/skills/qatlas/modes/run/lead.md` vollständig und arbeite nach „Rote Schlussprüfung
-> korrigieren“. Steuerskript: `<run>`, Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`,
+> zurücknehmen“. Steuerskript: `<run>`, Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`,
 > Integrationsbasis: `<basis>`, Temp-Verzeichnis: `<repo-root>/.qatlas/local/run/tmp/final/`.
 
-Er zählt weder gegen die Paketzahl noch gegen das Laufbudget. Meldet er Grün, nenne jede behobene Ursache im
-Ergebnis des Abschlussblocks. Bleibt die Prüfung rot oder endet er ohne Ergebnis, starte keinen zweiten: Erfasse dafür
-einen Entwurf und lege ihn unter `Entscheiden` vor.
+Er zählt weder gegen die Paketzahl noch gegen das Laufbudget. Nennt er einen gelandeten Revert, nenne die
+zurückgenommene Änderung mit ihrem Task im Ergebnis des Abschlussblocks. Starte keinen zweiten, auch wenn er
+ohne Ergebnis endet: Lege den Befund dann mit den Commits seit dem letzten grünen Status unter `Entscheiden`
+vor.

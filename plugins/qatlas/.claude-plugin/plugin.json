@@ -3,7 +3,7 @@
   "name": "qatlas",
   "displayName": "Qatlas",
   "version": "4.11.1",
-  "description": "Qatlas verbindet passiven Sessionkontext und Projektzustand mit einem ausdrücklich gestarteten Arbeitsloop für Zielklärung, Zuschnitt, Ausführung und Review sowie Kernverwaltung.",
+  "description": "Qatlas verbindet passiven Sessionkontext und Projektzustand mit zwei ausdrücklich gestarteten Arbeitsschleifen für Zielklärung, Zuschnitt, Ausführung und Review, eine für Softwareentwicklung und eine für andere Arbeit, sowie Kernverwaltung.",
   "author": { "name": "Qatlas", "url": "https://github.com/castrowithcee" },
   "homepage": "https://github.com/castrowithcee/qatlas",
   "repository": "https://github.com/castrowithcee/qatlas",

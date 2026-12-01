@@ -21,7 +21,8 @@ edit: shared
 - **Status:** offenes Issue mit genau einem der Labels `draft`, `ready`, `in-progress`, `review`, `waiting`,
   `deferred`. Ein Wechsel ersetzt das bisherige Status-Label. Offen ohne Status-Label hat keinen Status.
 - **Abschluss:** `done` = geschlossen mit Grund `completed`, verworfen = `not planned`, Duplikat =
-  `duplicate`. Geschlossen gilt vor jedem Label. Ein wieder geöffnetes Issue bekommt `draft`.
+  `duplicate`. Geschlossen gilt vor jedem Label. Ein wieder geöffnetes Issue bekommt `draft`, nach einer
+  Rücknahme `ready`.
 - **Reihenfolge:** niedrigere Issue-Nummer zuerst, Abhängigkeiten als Beziehung „blocked by“ am Issue
 - **Anspruch:** Label `in-progress`
 - **Aktueller Datensatz:** Titel und Body des Issues

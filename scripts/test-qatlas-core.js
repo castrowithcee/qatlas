@@ -116,7 +116,7 @@ const VALID_RUN = {
   profiles: { light: 'Narrow.', standard: 'Several steps.', demanding: 'Hard diagnosis.' },
   hosts: {
     'claude-code': {
-      integrator: { model: null, effort: null }, lead: { model: 'opus', effort: 'high' },
+      lead: { model: 'opus', effort: 'high' },
       worker: {
         light: { model: 'haiku', effort: null },
         standard: { model: 'sonnet', effort: 'high' },
@@ -146,7 +146,6 @@ function testDoctorRunBlock() {
   assert.ok(bad.includes('run.hosts.claude-code.worker.demanding needs model and effort'), bad);
   assert.ok(bad.includes('run.hosts.claude-code.lead needs model and effort'), bad);
   assert.ok(bad.includes('run.hosts.claude-code.worker.light needs model and effort'), bad);
-  assert.ok(!bad.includes('run.hosts.claude-code.integrator'), bad);
   assert.ok(bad.includes('run.test-slots needs a positive integer'), bad);
   write(config, { format: 1, team: VALID_RUN });
   assert.ok(check().stdout.includes('unknown key team.'), 'Doctor only reads: the old team block is an unknown key.');
@@ -170,7 +169,8 @@ function testConfigMigration() {
   const old = JSON.parse(JSON.stringify(VALID_RUN));
   old.hosts['claude-code'].lead = 'opus';
   old.hosts['claude-code'].integrator = null;
-  old.hosts.codex = { ...VALID_RUN.hosts['claude-code'], lead: 'gpt-x' };
+  // Codex already has the current form of the roles but still the retired integrator.
+  old.hosts.codex = { ...VALID_RUN.hosts['claude-code'], integrator: { model: 'opus', effort: 'low' } };
 
   // The old block name and the bare role models, with the file's own indentation and key order.
   write(config, JSON.stringify({ format: 1, memory: { enable: true }, team: old, statusline: {} }, null, 4) + '\n');
@@ -182,12 +182,21 @@ function testConfigMigration() {
   const value = JSON.parse(upgraded);
   assert.deepStrictEqual(Object.keys(value), ['format', 'memory', 'run', 'statusline'], 'run takes the place of team.');
   assert.deepStrictEqual(value.run.hosts['claude-code'].lead, { model: 'opus', effort: null });
-  assert.deepStrictEqual(value.run.hosts['claude-code'].integrator, { model: null, effort: null });
-  assert.deepStrictEqual(value.run.hosts.codex.lead, { model: 'gpt-x', effort: null });
-  assert.deepStrictEqual(value.run.hosts.codex.integrator, VALID_RUN.hosts['claude-code'].integrator);
+  assert.ok(!('integrator' in value.run.hosts['claude-code']), 'The retired role is dropped after the bare model step.');
+  assert.deepStrictEqual(value.run.hosts.codex, VALID_RUN.hosts['claude-code']);
   assert.deepStrictEqual(value.run.hosts['claude-code'].worker, VALID_RUN.hosts['claude-code'].worker);
   assert.deepStrictEqual(readConfigWithHome(f.home, f.project).problems, []);
   assert.deepStrictEqual(fs.readdirSync(path.dirname(config)).filter(name => name.endsWith('.tmp')), []);
+
+  // A file of the current form with only the retired role: raised silently, then loaded without a message.
+  const retired = JSON.parse(JSON.stringify(VALID_RUN));
+  retired.hosts['claude-code'].integrator = { model: 'opus', effort: 'medium' };
+  write(config, { format: 1, run: retired });
+  // Not matching `integrator` alone: the checkout path of a worktree may contain it.
+  assert.ok(!/migrat|unknown key/i.test(hookOutput(f, 'qatlas')), 'The upgrade is silent.');
+  assert.deepStrictEqual(JSON.parse(read()), { format: 1, run: VALID_RUN });
+  const loaded = readConfigWithHome(f.home, f.project);
+  assert.deepStrictEqual([loaded.problems, loaded.unknown], [[], []]);
 
   // A current file is not rewritten; Codex upgrades as well.
   const past = new Date(Date.now() - 60000);

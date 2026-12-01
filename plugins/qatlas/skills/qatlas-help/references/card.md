@@ -11,6 +11,10 @@ description: >
 | **qatlas shape [Datei, Task oder Backlog]** | Hält bestätigtes Wissen aus dem Gesprächskontext oder einer Datei fest und schneidet kleine, ausführungsreife Tasks zu. Mit einem Task oder `backlog [Scope]` schärft es bestehende Arbeit, schneidet offene Epics weiter und repariert die Queue. |
 | **qatlas run [--limit <n\|0>]** | Arbeitet bis zu vier unabhängige Pakete parallel als Subagents ab. Ein Paket fasst zehn Punkte: Ein kleiner Task zählt 1, ein mittlerer 2, ein großer 5. `--limit <n>` erlaubt bis zu `n` Pakete, `--limit 0` hebt die Grenze auf. |
 | **qatlas review** | Geht konkrete Prüfungen Schritt für Schritt durch und klärt Entscheidungen einzeln. |
+| **qatlas-work goal [Idee, Aufgabe oder Datei]** | Klärt im Gespräch ein Vorhaben ohne Code-Plattform: Ergebnis, Empfänger, Material, Vorgaben und Frist. |
+| **qatlas-work shape [Datei, Aufgabe oder Backlog]** | Schneidet das Geklärte in Aufgaben, so gegliedert, wie dein Planungssystem es vorsieht. |
+| **qatlas-work run [Scope]** | Arbeitet die ausführbaren Aufgaben ab, Ketten der Reihe nach und Unabhängiges parallel, ohne Grenze für ihre Zahl. |
+| **qatlas-work review [Scope]** | Legt einzeln vor, was nur du entscheiden, ansehen oder tun kannst. |
 | **qatlas-core init** | Richtet Git-Repo, Projektzustand, Projektanweisungen und Library ein. |
 | **qatlas-core doctor** | Prüft Abhängigkeiten, Scaffold und Library, ohne etwas zu reparieren. |
 | **qatlas-core migrate [library]** | Übernimmt den Wissensraum eines Projekts oder die Library in das gültige Layout, ohne Inhalt zu löschen. |

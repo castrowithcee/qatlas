@@ -1,7 +1,7 @@
 ---
 description: >
-  Den optionalen Block run der nutzerweiten config.json mit Test-Slots sowie Modell und Effort für Lead,
-  Integrator und jedes Worker-Profil lesen, Subagents damit starten und den Block einrichten oder prüfen.
+  Den optionalen Block run der nutzerweiten config.json mit Test-Slots sowie Modell und Effort für Lead
+  und jedes Worker-Profil lesen, Subagents damit starten und den Block einrichten oder prüfen.
 ---
 
 # Lauf-Konfiguration
@@ -16,7 +16,6 @@ ohne Modell und Effort. Was er dann erbt, bestimmt der Host.
   "profiles": { "light": "<Beschreibung>", "standard": "<Beschreibung>", "demanding": "<Beschreibung>" },
   "hosts": {
     "claude-code": {
-      "integrator": { "model": "opus", "effort": "medium" },
       "lead": { "model": "opus", "effort": "high" },
       "worker": {
         "light": { "model": "haiku", "effort": null },
@@ -30,7 +29,7 @@ ohne Modell und Effort. Was er dann erbt, bestimmt der Host.
 
 `test-slots` ist optional, darf allein stehen und begrenzt gleichzeitige volle Testläufe dieses Nutzers auf
 dem ganzen Host, über alle Repos und Läufe hinweg (Standard 2). `profiles` und `hosts` stehen nur gemeinsam. Die Beschreibungen unter `profiles` entscheiden, wie Arbeit
-geschnitten wird. `hosts` trägt je Host (`claude-code`, `codex`) für `integrator`, `lead` und unter `worker`
+geschnitten wird. `hosts` trägt je Host (`claude-code`, `codex`) für `lead` und unter `worker`
 für jedes Profil `model` und `effort`, jeweils als Text oder `null`.
 
 ## Lesen
@@ -46,7 +45,7 @@ Bei `effort` ist das für ein Modell ohne Effort-Unterstützung nötig.
 
 ## Subagents starten
 
-Starte Lead und Integrator mit Modell und Effort ihrer Rolle, einen Worker mit Modell und Effort seines
+Starte den Lead mit Modell und Effort seiner Rolle, einen Worker mit Modell und Effort seines
 Profils. Starte jeden anderen Subagent des Laufs, auch eine schreibgeschützte Analyse des Supervisors, als
 Worker mit einem Profil. So:
 
@@ -65,16 +64,16 @@ diesem Profil und weiche nicht auf eine andere Effort-Stufe aus.
 
 ## Einrichten und prüfen
 
-Als Supervisor erledige das vor dem ersten Lead. Als Lead frage bei einem Problem mit dem Block den
+Als Supervisor erledige das vor dem ersten Paket. Als Lead frage bei einem Problem mit dem Block den
 Supervisor.
 
 - **Block oder `hosts` fehlt:** Ermittle die Modell-IDs oder nativen Aliase und Effort-Stufen, die für den
   aktuellen Host verfügbar sind. Zeige `profiles` und `hosts` konkret ausgefüllt nur mit diesem Host,
-  einschließlich `integrator` und `lead`, und frage, ob sie angelegt werden sollen. Schreibe keine
+  einschließlich `lead`, und frage, ob sie angelegt werden sollen. Schreibe keine
   Platzhalter. Lassen sich Werte nicht verifizieren, frage danach.
-- **`hosts` vorhanden:** Prüfe Host, die drei Profile, `lead`, `integrator` und alle gewählten
+- **`hosts` vorhanden:** Prüfe Host, die drei Profile, `lead` und alle gewählten
   `worker`-Profile. Akzeptiere als Modellwerte nur IDs oder native Aliase, die der Host unterstützt. Deute bloße
-  Familiennamen nicht selbst als Alias. Steht bei `lead` oder `integrator` `effort: null` für ein Modell mit
+  Familiennamen nicht selbst als Alias. Steht bei `lead` `effort: null` für ein Modell mit
   Effort-Unterstützung, schlage einen konkreten Effort vor. Prüfe die Einträge gegen die Auswahl, die im Host aktuell verfügbar
   ist, und verifiziere zweifelhafte oder neue Modelle anhand aktueller offizieller Host-Informationen. Ist ein
   Eintrag veraltet oder ein neues Modell plausibel besser für ein Profil, schlage die konkrete Änderung mit

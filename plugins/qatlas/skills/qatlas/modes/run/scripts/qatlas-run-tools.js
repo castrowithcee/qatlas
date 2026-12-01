@@ -8,7 +8,7 @@
 //     Dry-run merge: does <branch> merge into <base> cleanly (default: origin/HEAD).
 //     Output: {"result":"clean","base","branch","tree"} or {"result":"conflict",...,"files":[...]}.
 //     Exit: 0 clean, 1 conflict, 2 usage error, 3 check not possible.
-//   qatlas-run-tools.js land --pr <number> --report <file> [--no-ci] [--resolved] [--timeout <s>] [--interval <s>]
+//   qatlas-run-tools.js land --pr <number> --report <file> [--resolved] [--timeout <s>] [--interval <s>]
 //       [--repo <path>]
 //     Integrates one pull request via gh: reads branch, pr-title and pr-body (and the optional head) from the
 //     report frontmatter, checks that the PR head is the head the report vouches for (frontmatter "head",
@@ -28,13 +28,11 @@
 //     deletion then use the PR head.
 //     With --resolved the merger confirms that a merge in between carries its own resolution of a conflict
 //     with the base: the tree of such a merge is not checked, and the local branch tip may be the PR head.
-//     Without any check (gh "no checks reported" or an empty list, on 3 consecutive polls since gh can report
-//     it briefly right after the PR is opened) land does not merge: result "no-ci". With --no-ci the merger
-//     confirms that the merged state was tested locally with the project tests or that a valid taken-over evidence
-//     covers its tree; land then merges without CI. Checks that do exist are still waited for.
+//     A PR that reports no check counts as one still running: land keeps waiting and ends with "timeout" (reason
+//     says no check was reported). A PR without any check is never merged.
 //     Output: {"pr","result","merge_sha","proof":"tree"|"patch-id"|"merge-tree"|"ancestor"|null,"branch_deleted",...}; result is
-//     merged | ci-fail | timeout | no-ci | head-mismatch | merge-failed | proof-failed; "reason" explains failures.
-//     Exit: 0 merged, 1 ci-fail, 4 timeout, 5 head-mismatch, 6 merge-failed, 7 proof-failed, 8 no-ci,
+//     merged | ci-fail | timeout | head-mismatch | merge-failed | proof-failed; "reason" explains failures.
+//     Exit: 0 merged, 1 ci-fail, 4 timeout, 5 head-mismatch, 6 merge-failed, 7 proof-failed,
 //     2 usage error (also missing frontmatter or field), 3 gh/git check not possible.
 //   qatlas-run-tools.js proof --merge <sha> --head <sha> --base <branch> [--parent <sha>] [--repo <path>]
 //     Squash evidence without gh, for a pull request merged by other means: fetches origin <base> and checks
@@ -201,12 +199,11 @@ function probe() {
 }
 
 // Polls the checks of a pull request until none is pending. Returns {state, checks, retries} with state
-// pass, fail, timeout or none (no check at all, NO_CHECKS_POLLS polls in a row); exits 3 when gh is unusable.
-const NO_CHECKS_POLLS = 3;
+// pass, fail or timeout; no check at all is waited for like a pending one. Exits 3 when gh is unusable.
 function waitForChecks(pr, timeout, interval) {
   const deadline = Date.now() + timeout;
   const view = list => list.map(({ name, bucket, link }) => ({ name, bucket, link }));
-  let retries = 0, streak = 0, absent = 0, first = true, checks = [], lastError = '';
+  let retries = 0, streak = 0, first = true, checks = [], lastError = '';
 
   for (;;) {
     const run = spawnSync('gh', ['pr', 'checks', pr, '--json', 'name,state,bucket,link'],
@@ -218,14 +215,11 @@ function waitForChecks(pr, timeout, interval) {
     if (Array.isArray(parsed)) {
       streak = 0;
       checks = parsed;
-      absent = checks.length ? 0 : absent + 1;
-      if (absent >= NO_CHECKS_POLLS) return { state: 'none', checks: [], retries };
       if (checks.some(c => c.bucket === 'fail' || c.bucket === 'cancel')) return { state: 'fail', checks: view(checks), retries };
       if (checks.length && !checks.some(c => c.bucket === 'pending')) return { state: 'pass', checks: view(checks), retries };
     } else if (/no checks reported/i.test(stderr)) {
       streak = 0;
       checks = [];
-      if (++absent >= NO_CHECKS_POLLS) return { state: 'none', checks: [], retries };
     } else {
       if (first && /gh auth login|not logged in|authentication|GH_TOKEN/i.test(stderr)) {
         fail('gh is not logged in: ' + stderr, 3);
@@ -241,14 +235,13 @@ function waitForChecks(pr, timeout, interval) {
   }
 }
 
-const LAND_EXIT = { merged: 0, 'ci-fail': 1, timeout: 4, 'head-mismatch': 5, 'merge-failed': 6, 'proof-failed': 7, 'no-ci': 8 };
+const LAND_EXIT = { merged: 0, 'ci-fail': 1, timeout: 4, 'head-mismatch': 5, 'merge-failed': 6, 'proof-failed': 7 };
 
 function land() {
   const [pr, reportFile] = need('--pr', '--report');
   if (!/^\d+$/.test(pr)) fail('Invalid: --pr needs a number', 2);
   const timeout = number('--timeout', 3600) * 1000;
   const interval = number('--interval', 20) * 1000;
-  const noCi = opts.includes('--no-ci');
   const resolved = opts.includes('--resolved');
 
   let text;
@@ -329,8 +322,9 @@ function land() {
 
   // 3. CI
   const ci = waitForChecks(pr, timeout, interval);
-  if (ci.state === 'none' && !noCi) finish('no-ci', { checks: [], reason: 'no checks reported; test the merged state locally and repeat with --no-ci' });
-  if (ci.state === 'fail' || ci.state === 'timeout') finish(ci.state === 'fail' ? 'ci-fail' : 'timeout', { checks: ci.checks });
+  if (ci.state === 'fail' || ci.state === 'timeout') finish(ci.state === 'fail' ? 'ci-fail' : 'timeout', {
+    checks: ci.checks, ...(ci.state === 'timeout' && !ci.checks.length ? { reason: 'no check was reported before the timeout' } : {}),
+  });
 
   // 4. Merge with one retry; --match-head-commit refuses a head that moved after the comparison. A failed
   // call may still have merged on GitHub (e.g. a dropped connection), so the PR state decides.

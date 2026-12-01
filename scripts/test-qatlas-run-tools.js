@@ -741,30 +741,16 @@ try {
   assert.strictEqual(land(c).status, 2);
   assert.deepStrictEqual(mergeCalls(c), []);
 
-  // validateHandover (shared frontmatter parser): two commits without cut-exception are rejected.
-  c = setup('handover', { extra: ['d.txt'] });
-  r = spawnSync(process.execPath, [runner, 'handover', '--repo', c.repo, '--package', 'p', '--task', 't',
-    '--report', c.report], { encoding: 'utf8', env: env(c.stubDir) });
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /Handover rejected: branch task has 2 non-merge commits over main/);
-
-  // No CI: land reports it at once (debounce: 3 polls) and merges only with --no-ci.
-  const quick = (fn, c) => { const t = Date.now(); const res = fn(c); assert.ok(Date.now() - t < 10000, 'no CI must not wait out the timeout'); return res; };
+  // No check at all counts as a pending one: land waits, ends with timeout and never merges.
   c = setup('no-ci', { checks: null });
-  r = quick(landWith, c);
-  assert.strictEqual(r.status, 8, r.stderr);
-  assert.strictEqual(json(r).result, 'no-ci');
+  r = spawnSync(process.execPath, [tools, 'land', '--pr', '16', '--report', c.report, '--interval', '0.1', '--timeout', '1',
+    '--repo', c.repo], { encoding: 'utf8', env: env(c.stubDir) });
+  assert.strictEqual(r.status, 4, r.stderr);
+  o = json(r);
+  assert.strictEqual(o.result, 'timeout');
+  assert.match(o.reason, /no check was reported/);
   assert.deepStrictEqual(mergeCalls(c), []);
   assert.ok(hasBranch(c));
-  r = quick(c => landWith(c, '--no-ci'), c);
-  assert.strictEqual(r.status, 0, r.stderr);
-  assert.strictEqual(json(r).result, 'merged');
-  assert.ok(!hasBranch(c));
-  // --no-ci does not skip checks that exist.
-  c = setup('no-ci-red', { checks: red });
-  r = landWith(c, '--no-ci');
-  assert.strictEqual(r.status, 1);
-  assert.strictEqual(json(r).result, 'ci-fail');
 
   // Remote head after a branch update: merge of the base into the PR branch is accepted, a new own commit is not.
   c = setup('remote-update', { moved: true });
@@ -838,104 +824,20 @@ try {
   assert.strictEqual(landWith(c, '--resolved').status, 5);
   assert.deepStrictEqual(mergeCalls(c), []);
 
-  // Handover of an open PR: pr/head/pushed. First push carries the cut check, a CI fix after it passes.
-  const handover = (c, extra, ...more) => {
-    const orig = c.report + '.orig';
-    if (!fs.existsSync(orig)) fs.copyFileSync(c.report, orig);
-    write(c.report, fs.readFileSync(orig, 'utf8').replace('last: true', 'last: true' + extra));
-    return spawnSync(process.execPath, [runner, 'handover', '--repo', c.repo, '--package', 'p', '--task', 't',
-      '--report', c.report, '--timeout', '0.1', ...more], { encoding: 'utf8', env: env(c.stubDir) });
-  };
-  const checked = (repo, ref) => `\nchecks:\n  - command: node test\n    exit: 0\n    tree: "${git(repo, 'rev-parse', ref + '^{tree}')}"`;
-  c = setup('pr-handover');
-  const pushed = c.sha;
-  commit(c.repo, 'fix.txt', 'fix\n');
-  const fixed = git(c.repo, 'rev-parse', 'HEAD');
-  r = handover(c, `\npr: 16\nhead: ${fixed}\npushed: ${pushed}${checked(c.repo, fixed)}`);
-  assert.doesNotMatch(r.stderr, /Handover rejected/);
-  assert.notStrictEqual(r.status, 2, r.stderr);
-  // Same report without pr: the old check counts base..branch and rejects the CI fix commit.
-  r = handover(c, '');
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /branch task has 2 non-merge commits over main/);
-  // Missing head or pushed, bad pr, head different from the local branch, pushed not an ancestor of head.
-  r = handover(c, `\npr: 16\nhead: ${fixed}`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /"pushed" must be a non-empty string/);
-  r = handover(c, `\npr: 16\npushed: ${pushed}`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /"head" must be a non-empty string/);
-  r = handover(c, `\npr: abc\nhead: ${fixed}\npushed: ${pushed}`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /"pr" must be a positive integer/);
-  r = handover(c, `\npr: 16\nhead: ${pushed}\npushed: ${pushed}`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /is not the handed-over head/);
-  r = handover(c, `\npr: 16\nhead: ${fixed}\npushed: "${'0'.repeat(40)}"`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /"pushed" .* does not resolve/);
-  r = handover(c, `\npr: 16\nhead: ${fixed}\npushed: -x`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /must not start with "-"/);
-  git(c.repo, 'checkout', '-q', '-b', 'side', 'main');
-  commit(c.repo, 's.txt', 's\n');
-  const side = git(c.repo, 'rev-parse', 'HEAD');
-  r = handover(c, `\npr: 16\nhead: ${fixed}\npushed: ${side}`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /is not an ancestor of "head"/);
-
-  // checks evidence: tree bound to the handed-over state.
-  c = setup('checks');
-  const tree = git(c.repo, 'rev-parse', 'task^{tree}');
-  const wrongTree = '1'.repeat(40);
-  const entry = (t, exit = 0) => `  - command: node test\n    exit: ${exit}\n    tree: "${t}"\n`;
-  const handChecks = fm => { write(c.report, `---\n${fm}---\nbody\n`); return spawnSync(process.execPath, [runner, 'handover', '--repo', c.repo,
-    '--package', 'p', '--task', 't', '--report', c.report, '--timeout', '0.1'], { encoding: 'utf8', env: env(c.stubDir) }); };
-  r = handChecks(`branch: task\nchecks:\n${entry(tree, 1)}`);
-  assert.notStrictEqual(r.status, 2, r.stderr);
-  r = handChecks(`branch: task\nchecks:\n${entry(wrongTree)}`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, new RegExp(`checks\\[0\\].*${wrongTree}.*${tree}`));
-  r = handChecks(`checks:\n${entry(tree)}`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /"branch" must be a non-empty string/);
-  for (const bad of ['checks: []\n', `checks:\n  - command: x\n    tree: "${tree}"\n`, 'checks:\n  - command: x\n    exit: 0\n    tree: zz\n']) {
-    r = handChecks(`branch: task\n${bad}`);
-    assert.strictEqual(r.status, 2, bad);
-    assert.match(r.stderr, /Handover rejected/);
-  }
-  r = handChecks('branch: task\n');
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /"checks" is required/);
-  write(c.report, 'no frontmatter\n');
-  r = spawnSync(process.execPath, [runner, 'handover', '--repo', c.repo, '--package', 'p', '--task', 't',
-    '--report', c.report, '--timeout', '0.1'], { encoding: 'utf8', env: env(c.stubDir) });
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /must begin with YAML frontmatter/);
-  // PR mode: checks bind to head^{tree}.
-  const prFm = t => `pr-title: t\npr-body: b\nbranch: task\nbase: main\nlast: true\npr: 16\nhead: ${c.sha}\npushed: ${c.sha}\nchecks:\n${entry(t)}`;
-  r = handChecks(prFm(tree));
-  assert.notStrictEqual(r.status, 2, r.stderr);
-  r = handChecks(prFm(wrongTree));
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /has tree 1{40}/);
-  r = handChecks(prFm(tree).replace(/checks:[\s\S]*/, ''));
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /"checks" is required/);
-
-  // Two milestones at the first push: cut rejects before the push, a handover with pushed = second milestone too.
+  // Two milestones: cut rejects before the first push.
   c = setup('cut', { extra: ['d.txt'] });
   const cutRun = (cc, branch = 'task') => spawnSync(process.execPath, [runner, 'cut', '--repo', cc.repo, '--branch', branch,
     '--base', 'main'], { encoding: 'utf8', env: env(cc.stubDir) });
   r = cutRun(c);
   assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /Handover rejected: branch task has 2 non-merge commits over main/);
+  assert.match(r.stderr, /Cut rejected: branch task has 2 non-merge commits over main/);
   assert.ok(!fs.existsSync(path.join(c.repo, '.qatlas')));
-  r = handover(c, `\npr: 16\nhead: ${c.sha}\npushed: ${c.sha}`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /at first push .* has 2 non-merge commits over main/);
-  r = handover(c, `\ncut-exception: two milestones\npr: 16\nhead: ${c.sha}\npushed: ${c.sha}${checked(c.repo, c.sha)}`);
-  assert.notStrictEqual(r.status, 2, r.stderr);
+  const cutWith = (...more) => spawnSync(process.execPath, [runner, 'cut', '--repo', c.repo, '--branch', 'task',
+    '--base', 'main', ...more], { encoding: 'utf8', env: env(c.stubDir) });
+  r = cutWith('--exception', 'tests travel with the refactoring');
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.strictEqual(json(r).exception, 'tests travel with the refactoring');
+  assert.strictEqual(cutWith('--exception', ' ').status, 2);
   c = setup('cut-ok');
   r = cutRun(c);
   assert.strictEqual(r.status, 0, r.stderr);
@@ -945,30 +847,6 @@ try {
   assert.strictEqual(r.status, 2);
   assert.match(r.stderr, /0 non-merge commits/);
   assert.strictEqual(cutRun(c, '-x').status, 2);
-
-  // Merge form in the handover: only squash is cut to one commit; an unknown method is rejected.
-  c = setup('cut-method', { extra: ['d.txt'] });
-  for (const method of ['merge', 'rebase']) {
-    r = handover(c, `\nmerge-method: ${method}${checked(c.repo, 'task')}`);
-    assert.doesNotMatch(r.stderr, /Handover rejected/);
-  }
-  r = handover(c, `\nmerge-method: squash${checked(c.repo, 'task')}`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /branch task has 2 non-merge commits over main/);
-  r = handover(c, `\nmerge-method: octopus${checked(c.repo, 'task')}`);
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /"merge-method" must be merge, squash or rebase/);
-  r = handover(c, `\nmerge-method: merge\npr: 16\nhead: ${c.sha}\npushed: ${c.sha}${checked(c.repo, c.sha)}`);
-  assert.doesNotMatch(r.stderr, /Handover rejected/);
-  // No commit of its own is rejected in every form.
-  c = setup('cut-method-empty');
-  git(c.repo, 'branch', 'empty', 'main');
-  write(c.report, fs.readFileSync(c.report, 'utf8').replace('branch: task', 'branch: empty'));
-  for (const method of ['merge', 'rebase']) {
-    r = handover(c, `\nmerge-method: ${method}${checked(c.repo, 'empty')}`);
-    assert.strictEqual(r.status, 2);
-    assert.match(r.stderr, /0 non-merge commits/);
-  }
 
   // A local base that lags behind its upstream is cut against the upstream; without one it stays local.
   c = setup('cut-remote', { moved: true });
@@ -993,12 +871,12 @@ try {
     git(path.join(ops, 'x'), 'branch', 'main', 'origin/main');
     return { ...code, ops, codeDir: path.join(ops, 'x') };
   };
-  const hand = (e, ...more) => spawnSync(process.execPath, [runner, 'handover', '--repo', e.ops, '--package', 'p',
-    '--task', 't', '--report', e.report, ...more], { encoding: 'utf8', env: env(e.stubDir) });
+  const hand = (e, ...more) => spawnSync(process.execPath, [runner, 'cut', '--repo', e.ops, '--branch', 'task',
+    '--base', 'main', ...more], { encoding: 'utf8', env: env(e.stubDir) });
   c = embedded('embed-bad', ['d.txt']);
   r = hand(c, '--code-repo', c.codeDir);
   assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /Handover rejected: branch task has 2 non-merge commits over main/);
+  assert.match(r.stderr, /Cut rejected: branch task has 2 non-merge commits over main/);
   r = hand(c);
   assert.strictEqual(r.status, 2);
   assert.match(r.stderr, /does not resolve to a commit/);
@@ -1009,16 +887,14 @@ try {
   r = hand(c);
   assert.strictEqual(r.status, 2);
   assert.match(r.stderr, /does not resolve to a commit/);
-  write(c.report, fs.readFileSync(c.report, 'utf8').replace('last: true', 'last: true' + checked(c.codeDir, 'task')));
-  r = hand(c, '--code-repo', c.codeDir, '--timeout', '0.1');
-  assert.doesNotMatch(r.stderr, /Handover rejected/);
+  r = hand(c, '--code-repo', c.codeDir);
+  assert.strictEqual(r.status, 0, r.stderr);
 
-  // Run mailbox: one open signal per sender, routing per role, run lifecycle. Plain files only, no host.
+  // Run mailbox: one open question per lead, run lifecycle. Plain files only, no host.
   {
     const repo = fs.realpathSync(fs.mkdtempSync(path.join(root, 'run-')));
     git(repo, 'init', '-q', '-b', 'main');
     commit(repo, 'a.txt', 'a\n');
-    const fm = `---\nbranch: main\nchecks:\n  - command: node test\n    exit: 0\n    tree: "${git(repo, 'rev-parse', 'main^{tree}')}"\n---\n`;
     const cleanEnv = { ...process.env };
     delete cleanEnv.CLAUDE_CODE_SESSION_ID;
     delete cleanEnv.CLAUDE_PROJECT_DIR;
@@ -1028,22 +904,23 @@ try {
     const types = res => res.events.map(e => e.type);
     // The machine's real free space must not add disk events where a test does not ask for them.
     const supervise = since => ok('wait', '--since', String(since), '--timeout', '0.1', '--min-free', '0.000001');
-    const integrate = since => ok('wait', '--role', 'integrator', '--since', String(since), '--timeout', '0.1');
     // Ages the sign of life of the run past the grace of begin, as if its session had gone.
     const abandon = () => { const old = new Date(Date.now() - 3600e3); fs.utimesSync(path.join(stateOf(repo), 'run', 'alive'), old, old); };
 
+    // heartbeat only waits: before begin it creates no project state.
+    assert.deepStrictEqual(ok('heartbeat', '--timeout', '0.1'), { heartbeat: true });
+    assert.ok(!fs.existsSync(path.join(repo, '.qatlas')), 'heartbeat creates no project state');
+    refused(/--timeout must be positive/, 'heartbeat', '--timeout', '0');
     refused(/start one with begin/, 'plan', '--package', 'a', '--tasks', '1,2');
     assert.strictEqual(ok('begin').cursor, 1);
     ok('plan', '--package', 'a', '--tasks', '1,2');
     ok('plan', '--package', 'b', '--tasks', '3');
     refused(/already planned/, 'plan', '--package', 'a', '--tasks', '9');
-    refused(/Reserved package name/, 'plan', '--package', 'integrator', '--tasks', '9');
     refused(/comma-separated ids/, 'plan', '--package', 'c', '--tasks', '1,,2');
 
     // Question: no answer within the timeout, the supervisor wakes, repeating the call collects the answer.
     assert.strictEqual(ok('ask', '--package', 'a', '--question', 'Q1?', '--timeout', '0.1').answer, null);
     refused(/a has an open question/, 'ask', '--package', 'a', '--question', 'Q2?', '--timeout', '0.1');
-    refused(/a has an open question/, 'handover', '--package', 'a', '--task', '1', '--report', 'r', '--timeout', '0.1');
     let woke = supervise(0);
     assert.deepStrictEqual(woke.events.map(e => [e.type, e.sender, e.text]), [['question', 'a', 'Q1?']]);
     assert.deepStrictEqual(ok('report').open, [{ sender: 'a', type: 'question', question: 'Q1?', answered: false }]);
@@ -1052,7 +929,7 @@ try {
     // A lead blocks on its own package until the answer is there; the answer is still collected by ask.
     assert.deepStrictEqual(ok('wait', '--package', 'a', '--timeout', '5'), { answered: true, timeout: false });
     assert.deepStrictEqual(ok('wait', '--package', 'b', '--timeout', '0.1'), { answered: false, timeout: true });
-    refused(/not both/, 'wait', '--package', 'a', '--role', 'integrator');
+    refused(/not both/, 'wait', '--package', 'a', '--role', 'supervisor');
     // Without --timeout every wait form defaults to 3000 s. A preload replaces the clock and setTimeout, so the
     // idle wait runs on virtual time and the test reads how far it advanced.
     const preload = path.join(repo, '..', 'fake-clock.js');
@@ -1060,86 +937,47 @@ try {
       + "global.setTimeout = (fn, ms) => { skew += ms; return setImmediate(fn); };\n"
       + "process.on('exit', () => process.stderr.write(String(skew)));\n");
     const end = String(ok('wait', '--since', '0', '--timeout', '0.1', '--min-free', '0.000001').cursor);
-    for (const form of [['--since', end, '--min-free', '0.000001'], ['--role', 'integrator', '--since', end], ['--package', 'b']]) {
+    for (const form of [['--since', end, '--min-free', '0.000001'], ['--package', 'b']]) {
       const res = spawnSync(process.execPath, ['--require', preload, runner, 'wait', '--repo', repo, ...form], { encoding: 'utf8', env: cleanEnv });
       assert.strictEqual(res.status, 0, res.stderr);
       assert.ok(res.stderr >= 3000000 && res.stderr < 3010000, `default timeout of ${form[0]}: ${res.stderr} ms`);
     }
     assert.strictEqual(ok('ask', '--package', 'a', '--question', 'Q1?', '--timeout', '0.1').answer, 'A1');
-    refused(/No open question or handover of a/, 'answer', '--package', 'a', '--answer', 'A3');
+    refused(/No open question of a/, 'answer', '--package', 'a', '--answer', 'A3');
     assert.deepStrictEqual(supervise(woke.cursor), { events: [], cursor: woke.cursor + 2, timeout: true });
 
-    // Handover: only the integrator wakes; a changed report before any answer replaces the open one.
-    const report = path.join(root, 'run-report.md');
-    write(report, fm + 'Report v1\n');
-    assert.strictEqual(ok('handover', '--package', 'b', '--task', '3', '--report', report, '--timeout', '0.1').answer, null);
-    write(report, fm + 'Report v2\n');
-    ok('handover', '--package', 'b', '--task', '3', '--report', report, '--timeout', '0.1');
-    refused(/open handover of task 3/, 'handover', '--package', 'b', '--task', '4', '--report', report, '--timeout', '0.1');
-    let integ = integrate(0);
-    assert.deepStrictEqual(types(integ), ['handover']);
-    // A cursor past the handover (e.g. a skipped one) no longer wakes on it, but the queue still lists it.
-    const later = integrate(integ.cursor);
-    assert.deepStrictEqual([types(later), later.queue.map(q => [q.sender, q.task, q.report])],
-      [[], [['b', '3', integ.events[0].report]]]);
-    assert.ok(!('queue' in supervise(0)));
-    // log returns no cursor, so a wait cannot continue from it and skip a handover.
+    // Removed commands and options are rejected; log returns no cursor, so a wait cannot continue from it.
+    for (const args of [['attach'], ['integrate', '--package', 'a', '--task', '1'], ['handover', '--package', 'a', '--task', '1', '--report', 'r']]) {
+      refused(/Commands:/, ...args);
+    }
+    refused(/--role is not supported/, 'ask', '--role', 'integrator', '--question', 'Push?');
+    refused(/--role is not supported/, 'answer', '--role', 'integrator', '--answer', 'x');
+    refused(/--role is not supported/, 'done', '--role', 'integrator');
+    refused(/--role must be supervisor/, 'wait', '--role', 'integrator');
     assert.deepStrictEqual(ok('log', '--type', 'conflict', '--package', 'b', '--task', '3', '--text', 'probe'), { logged: 'conflict' });
-    assert.strictEqual(fs.readFileSync(integ.events[0].report, 'utf8'), fm + 'Report v2\n');
     assert.deepStrictEqual(types(supervise(woke.cursor)), []);
-    refused(/only "integrated <sha>" or "rework <reason>"/, 'answer', '--package', 'b', '--answer', 'fine');
-    ok('answer', '--package', 'b', '--answer', 'rework fix the test');
-    // Answered: offered no more, and even a changed report now only collects the answer.
-    assert.deepStrictEqual(types(integrate(0)), []);
-    assert.deepStrictEqual(integrate(0).queue, []);
-    write(report, fm + 'Report v3\n');
-    assert.strictEqual(ok('handover', '--package', 'b', '--task', '3', '--report', report, '--timeout', '0.1').answer, 'rework fix the test');
-    // A resubmission after a picked rework is a new open handover, offered exactly once.
-    ok('handover', '--package', 'b', '--task', '3', '--report', report, '--timeout', '0.1');
-    integ = integrate(0);
-    assert.strictEqual(integ.events.length, 1);
-    assert.strictEqual(fs.readFileSync(integ.events[0].report, 'utf8'), fm + 'Report v3\n');
-    ok('answer', '--package', 'b', '--answer', 'integrated abc123');
-    assert.strictEqual(ok('handover', '--package', 'b', '--task', '3', '--report', report, '--timeout', '0.1').answer, 'integrated abc123');
-    // Repeating an integrated report returns its answer and opens no second handover.
-    assert.strictEqual(ok('handover', '--package', 'b', '--task', '3', '--report', report, '--timeout', '0.1').answer, 'integrated abc123');
-    assert.deepStrictEqual(ok('report').open, []);
-    refused(/Only a lead hands over/, 'handover', '--role', 'integrator', '--task', '3', '--report', report);
 
-    // The integrator asks the supervisor like a lead.
-    ok('ask', '--role', 'integrator', '--question', 'Push?', '--timeout', '0.1');
-    woke = supervise(woke.cursor);
-    assert.deepStrictEqual(woke.events.map(e => [e.type, e.sender]), [['question', 'integrator']]);
-    refused(/not both/, 'answer', '--role', 'integrator', '--package', 'a', '--answer', 'x');
-    ok('answer', '--role', 'integrator', '--answer', 'no');
-    assert.strictEqual(ok('ask', '--role', 'integrator', '--question', 'Push?', '--timeout', '0.1').answer, 'no');
-
-    // Package ends wake the supervisor, notes do not; done --rest belongs to leads.
+    // Package ends wake the supervisor, notes do not; done --rest is recorded.
     refused(/Reserved event type/, 'log', '--type', 'done');
     ok('log', '--type', 'erfasst', '--package', 'a', '--task', '7', '--text', 'Bug: x - y');
     ok('log', '--type', 'regel', '--text', 'Flaky test: rerun once');
     ok('done', '--package', 'a', '--rest', '2');
-    refused(/only to a lead/, 'done', '--role', 'integrator', '--rest', '2');
     woke = supervise(woke.cursor);
     assert.deepStrictEqual(types(woke), ['done']);
     assert.deepStrictEqual(woke.events[0].rest, ['2']);
-    // Conflicts and self-integrations count into the metrics and stay out of the notes.
+    // Conflicts and integrations logged by a lead count into the metrics and stay out of the notes.
     ok('log', '--type', 'conflict', '--package', 'b', '--task', '3', '--text', 'x.go');
     ok('log', '--type', 'integrated', '--package', 'a', '--task', '1', '--text', 'def456');
     const rep = ok('report');
     assert.deepStrictEqual(rep.log, { rerun: 0, conflict: 2, integrated: 1 });
-    assert.strictEqual(rep.tasks['1'].integrated, true);
+    assert.deepStrictEqual(rep.tasks, { 1: { package: 'a', integrated: true } });
     assert.ok(!rep.notes.integrated);
     assert.deepStrictEqual([rep.ended, rep.open], [false, []]);
     assert.deepStrictEqual(rep.packages, { a: { tasks: ['1', '2'], questions: 1, finished: 1, rest: ['2'] },
       b: { tasks: ['3'], questions: 0, finished: 0 } });
-    assert.deepStrictEqual([rep.tasks['3'].integrated, rep.tasks['3'].rework, rep.tasks['3'].handovers], [true, 1, 3]);
-    assert.ok(rep.tasks['3'].cycle >= 0 && rep.tasks['3'].wait >= 0);
-    assert.deepStrictEqual(rep.integrator, { questions: 1, finished: 0, attached: false });
-    // Summed block: waits for the integrator from the log, checks from the slot runs since the run began.
-    assert.deepStrictEqual(Object.keys(rep.summed), ['checks', 'red', 'checking', 'queued', 'integrating']);
+    // Summed block: checks from the slot runs since the run began.
+    assert.deepStrictEqual(Object.keys(rep.summed), ['checks', 'red', 'checking', 'queued']);
     assert.deepStrictEqual([rep.summed.checks, rep.summed.red], [0, 0]);
-    assert.ok(rep.summed.integrating >= 0);
     write(path.join(stateOf(repo), 'slots', 'runs.jsonl'), [
       { time: new Date().toISOString(), waited: 2000, duration: 3000, exit: 0 },
       { time: new Date().toISOString(), waited: 0, duration: 1000, exit: 1 },
@@ -1170,12 +1008,21 @@ try {
     assert.deepStrictEqual([resumed.cursor, resumed.ended, resumed.packages, resumed.notes], [rep.cursor + 1, false, rep.packages, rep.notes]);
     assert.strictEqual(archives(), 0);
     assert.deepStrictEqual(types(supervise(rep.cursor + 1)), []);
-    // end wakes the integrator and closes the run; a new run archives the log and needs --since 0.
+    // end closes the run; a new run archives the log and needs --since 0.
     ok('end');
-    assert.deepStrictEqual(types(integrate(integ.cursor)), ['end']);
     refused(/start one with begin/, 'plan', '--package', 'z', '--tasks', '1');
     const last = ok('report');
     assert.strictEqual(last.ended, true);
+    // After end, heartbeat neither logs an event, moves the cursor nor refreshes the sign of life.
+    const runDir = path.join(stateOf(repo), 'run');
+    const snapshot = () => fs.readdirSync(runDir).sort().map(name => {
+      const file = path.join(runDir, name);
+      return [name, fs.statSync(file).mtimeMs, fs.statSync(file).isFile() ? fs.readFileSync(file, 'utf8') : null];
+    });
+    const before = snapshot();
+    assert.deepStrictEqual(ok('heartbeat', '--timeout', '0.1'), { heartbeat: true });
+    assert.deepStrictEqual(snapshot(), before, 'heartbeat leaves the run files untouched');
+    assert.strictEqual(ok('report').cursor, last.cursor);
     ok('begin');
     assert.ok(!fs.existsSync(path.dirname(path.dirname(tmpFile))), 'new run clears run/tmp');
     refused(/past the end of the log/, 'wait', '--since', String(last.cursor), '--timeout', '0.1');
@@ -1191,28 +1038,12 @@ try {
     assert.strictEqual(archives(), 2);
     assert.deepStrictEqual(ok('report').packages, {});
 
-    // A blocked landing is no correction; an answered signal of a sender that logged done is no longer open, and
-    // its answer stays readable in the task for a successor.
-    ok('plan', '--package', 'p', '--tasks', '5,6,7');
-    ok('handover', '--package', 'p', '--task', '5', '--report', report, '--timeout', '0.1');
-    ok('answer', '--package', 'p', '--answer', 'rework blocked: CI size limit');
-    ok('done', '--package', 'p', '--rest', '5,6,7');
-    let after = ok('report');
-    assert.deepStrictEqual([after.open, after.tasks['5'].rework, after.tasks['5'].integrated, after.tasks['5'].answer],
-      [[], 0, false, 'rework blocked: CI size limit']);
-    // The successor of the package hands over without collecting the old answer; plain rework still counts.
-    ok('handover', '--package', 'p', '--task', '6', '--report', report, '--timeout', '0.1');
-    ok('answer', '--package', 'p', '--answer', 'rework fix the test');
-    assert.strictEqual(ok('handover', '--package', 'p', '--task', '6', '--report', report, '--timeout', '0.1').answer, 'rework fix the test');
-    assert.strictEqual(ok('report').tasks['6'].rework, 1);
-    // done before the answer: the handover stays open and queued until answered, then it closes.
-    ok('handover', '--package', 'p', '--task', '7', '--report', report, '--timeout', '0.1');
-    ok('done', '--package', 'p', '--rest', '7');
-    assert.deepStrictEqual(ok('report').open.map(o => [o.sender, o.task, o.answered]), [['p', '7', false]]);
-    assert.deepStrictEqual(integrate(0).queue.map(q => q.task), ['7']);
-    ok('answer', '--package', 'p', '--answer', 'integrated fed789');
-    after = ok('report');
-    assert.deepStrictEqual([after.open, after.tasks['7'].integrated, after.tasks['7'].answer], [[], true, 'integrated fed789']);
+    // An answered question of a lead that logged done is no longer open.
+    ok('plan', '--package', 'p', '--tasks', '5');
+    ok('ask', '--package', 'p', '--question', 'Q?', '--timeout', '0.1');
+    ok('answer', '--package', 'p', '--answer', 'A');
+    ok('done', '--package', 'p', '--rest', '5');
+    assert.deepStrictEqual(ok('report').open, []);
 
     // Stop hook: blocks only for the session of the active run without running background work.
     {
@@ -1315,7 +1146,7 @@ try {
       const home = process.env.HOME;
       const config = path.join(home, '.qatlas', 'plugins', 'config.json');
       const host = {
-        integrator: { model: null, effort: null }, lead: { model: 'opus', effort: 'high' },
+        lead: { model: 'opus', effort: 'high' },
         worker: { light: { model: 'haiku', effort: null }, standard: { model: 'sonnet', effort: 'medium' }, demanding: { model: 'opus', effort: 'high' } },
       };
       const profiles = { light: 'a', standard: 'b', demanding: 'c' };
@@ -1331,7 +1162,7 @@ try {
         return output.permissionDecisionReason;
       };
       const lead = { subagent_type: 'qatlas:lead', model: 'opus', effort: 'high' };
-      const integrator = { subagent_type: 'qatlas:integrator' };
+      const retired = { subagent_type: 'qatlas:integrator' };
       const inLead = { agent_id: 'a1', agent_type: 'qatlas:lead' };
       // Would be denied in an active run: no role carries this combination.
       const stray = { subagent_type: 'Explore', model: 'haiku' };
@@ -1344,17 +1175,17 @@ try {
       withSession('s1');
       allowed(stray, { session_id: 'other' });
 
-      // Supervisor: lead and integrator with their role, everything else as a worker with a profile.
+      // Supervisor: the lead with its role, everything else as a worker with a profile.
       allowed(lead);
-      allowed(integrator);
       allowed({ subagent_type: 'qatlas:worker', model: 'sonnet', effort: 'medium' });
       allowed({ subagent_type: 'qatlas:worker', model: 'haiku' });
       const reason = denied({ subagent_type: 'qatlas:lead', model: 'opus' });
-      assert.ok(reason.includes(config) && reason.includes('qatlas:lead or qatlas:integrator') && reason.includes('lead: model opus, effort high') && reason.includes('integrator: no model, no effort')
+      assert.ok(reason.includes(config) && reason.includes('subagent_type qatlas:lead') && reason.includes('lead: model opus, effort high') && !reason.includes('integrator')
         && reason.includes('standard: model sonnet, effort medium') && reason.includes('light: model haiku, no effort'), reason);
       denied({ subagent_type: 'qatlas:lead', model: 'fable', effort: 'high' });
-      // Each role only with its own combination, and no general type.
-      denied({ ...integrator, ...lead, subagent_type: 'qatlas:integrator' });
+      // The lead only with its own combination, and no general type. The retired type has none.
+      denied({ ...lead, ...retired });
+      denied(retired);
       denied({ ...lead, subagent_type: 'general-purpose' });
       denied({ subagent_type: 'general-purpose' });
       denied(stray);
@@ -1363,11 +1194,11 @@ try {
       denied({ subagent_type: 'qatlas:worker', model: 'sonnet', effort: 'high' });
       denied({ subagent_type: 'qatlas:worker', model: 'haiku', effort: 'low' });
 
-      // Lead or integrator: only workers. A worker starts nothing.
+      // Lead: only workers. A worker starts nothing.
       allowed({ subagent_type: 'qatlas:worker', model: 'opus', effort: 'high' }, inLead);
       denied(lead, inLead);
-      denied(integrator, inLead);
-      allowed({ subagent_type: 'qatlas:worker', model: 'sonnet', effort: 'medium' }, { agent_id: 'a3', agent_type: 'qatlas:integrator' });
+      denied(retired, inLead);
+      allowed({ subagent_type: 'qatlas:worker', model: 'sonnet', effort: 'medium' }, { agent_id: 'a3', agent_type: 'qatlas:lead' });
       denied({ subagent_type: 'qatlas:worker', model: 'haiku' }, { agent_id: 'a2', agent_type: 'qatlas:worker' });
 
       // A subagent in a task worktree, also of a nested folder, still belongs to the run.
@@ -1411,115 +1242,7 @@ try {
     assert.strictEqual(low(), 2);
   }
 
-  // Late integrator: lead announcements and held handovers across attach, plan and resume.
-  {
-    const repo = fs.realpathSync(fs.mkdtempSync(path.join(root, 'attach-')));
-    git(repo, 'init', '-q', '-b', 'main');
-    commit(repo, 'a.txt', 'a\n');
-    const fm = `---\nbranch: main\nchecks:\n  - command: node test\n    exit: 0\n    tree: "${git(repo, 'rev-parse', 'main^{tree}')}"\n---\n`;
-    const cleanEnv = { ...process.env };
-    delete cleanEnv.CLAUDE_CODE_SESSION_ID;
-    delete cleanEnv.CLAUDE_PROJECT_DIR;
-    const run = (...args) => spawnSync(process.execPath, [runner, args[0], '--repo', repo, ...args.slice(1)], { encoding: 'utf8', env: cleanEnv });
-    const ok = (...args) => { const res = run(...args); assert.strictEqual(res.status, 0, res.stderr); return JSON.parse(res.stdout); };
-    const refused = (pattern, ...args) => { const res = run(...args); assert.strictEqual(res.status, 2, res.stdout); assert.match(res.stderr, pattern); };
-    const integrate = since => ok('wait', '--role', 'integrator', '--since', String(since), '--timeout', '0.1');
-    const announce = (pkg, task) => ok('integrate', '--package', pkg, '--task', task).integrate;
-    const report = path.join(root, 'attach-report.md');
-    write(report, fm + 'Report\n');
-    const hand = (pkg, task) => ok('handover', '--package', pkg, '--task', task, '--report', report, '--timeout', '0.1');
-
-    refused(/start one with begin/, 'attach');
-    refused(/start one with begin/, 'integrate', '--package', 'a', '--task', '1');
-    ok('begin');
-    ok('plan', '--package', 'a', '--tasks', '1,2');
-    ok('plan', '--package', 'b', '--tasks', '3');
-    assert.strictEqual(ok('report').integrator.attached, false);
-    refused(/Reserved package name/, 'integrate', '--package', 'integrator', '--task', '1');
-    refused(/Reserved event type/, 'log', '--type', 'attach');
-    refused(/Reserved event type/, 'log', '--type', 'integrate');
-
-    // Without attach the lead integrates itself; repeating the announcement records nothing new.
-    assert.strictEqual(announce('a', '1'), 'self');
-    assert.strictEqual(announce('a', '1'), 'self');
-    assert.strictEqual(ok('report').cursor, 4);
-    // A handover waits while any announcement is open, also one of another package.
-    hand('b', '3');
-    let held = integrate(0);
-    assert.deepStrictEqual([held.events, held.queue], [[], []]);
-    // Closing by integrated of the same package and task releases it; another package or task does not.
-    ok('log', '--type', 'integrated', '--package', 'b', '--task', '1');
-    ok('log', '--type', 'integrated', '--package', 'a', '--task', '2');
-    assert.deepStrictEqual(integrate(0).events, []);
-    ok('log', '--type', 'integrated', '--package', 'a', '--task', '1');
-    let free = integrate(0);
-    assert.deepStrictEqual([free.events.map(e => e.type), free.queue.map(q => q.task)], [['handover'], ['3']]);
-    // A wait that timed out behind the held handover still gets it once the announcement closes.
-    assert.strictEqual(announce('a', '2'), 'self');
-    const before = integrate(0);
-    assert.deepStrictEqual([before.events, before.queue], [[], []]);
-    ok('log', '--type', 'integrated', '--package', 'a', '--task', '2');
-    free = integrate(before.cursor);
-    assert.deepStrictEqual([free.events.map(e => e.type), free.queue.map(q => q.task)], [['handover'], ['3']]);
-    // Without a registration since the cursor, an old handover wakes nothing, as before.
-    assert.deepStrictEqual(integrate(free.cursor).events, []);
-
-    // done of the package closes its open announcement; end still wakes the integrator.
-    assert.strictEqual(announce('a', '1'), 'self');
-    assert.deepStrictEqual(integrate(0).queue, []);
-    ok('done', '--package', 'a');
-    assert.deepStrictEqual(integrate(0).queue.map(q => q.task), ['3']);
-    assert.strictEqual(announce('a', '2'), 'self');
-    const cursor = integrate(0).cursor;
-    ok('end');
-    assert.deepStrictEqual(integrate(cursor).events.map(e => e.type), ['end']);
-    ok('begin', '--discard');
-
-    // Attach: idempotent, answers handover for every lead, also one that integrated itself before.
-    ok('plan', '--package', 'a', '--tasks', '1');
-    assert.strictEqual(announce('a', '1'), 'self');
-    ok('log', '--type', 'integrated', '--package', 'a', '--task', '1');
-    assert.deepStrictEqual(ok('attach'), { attached: true });
-    const cursorAttached = ok('report').cursor;
-    assert.deepStrictEqual(ok('attach'), { attached: true });
-    assert.strictEqual(ok('report').cursor, cursorAttached);
-    assert.strictEqual(announce('a', '2'), 'handover');
-    assert.strictEqual(announce('c', '5'), 'handover');
-    assert.strictEqual(ok('report').cursor, cursorAttached);
-    // A lead that left an announcement open and hands over after attach releases the queue: its own handover
-    // closes the announcement, so neither it nor another lead waits forever.
-    ok('begin', '--discard');
-    ok('plan', '--package', 'a', '--tasks', '1,2');
-    ok('plan', '--package', 'b', '--tasks', '3');
-    assert.strictEqual(announce('a', '1'), 'self');
-    ok('attach');
-    hand('b', '3');
-    assert.deepStrictEqual(integrate(0).queue, []);
-    assert.strictEqual(announce('a', '2'), 'handover');
-    const stale = integrate(0).cursor;
-    hand('a', '2');
-    const released = integrate(stale);
-    assert.deepStrictEqual([released.events.map(e => e.task), released.queue.map(q => q.task)], [['3', '2'], ['3', '2']]);
-    // An announcement left open by a lead that attach caught mid-integration still holds the handover.
-    ok('begin', '--discard');
-    ok('plan', '--package', 'a', '--tasks', '1');
-    ok('plan', '--package', 'b', '--tasks', '3');
-    assert.strictEqual(announce('a', '1'), 'self');
-    ok('attach');
-    hand('b', '3');
-    assert.deepStrictEqual(integrate(0).queue, []);
-    ok('done', '--package', 'a');
-    assert.deepStrictEqual(integrate(0).queue.map(q => q.task), ['3']);
-
-    // Report: attachment and every planned package, also after begin resumes the run.
-    ok('plan', '--package', 'd', '--tasks', '8,9,10');
-    assert.strictEqual(ok('begin', '--takeover').resumed, true);
-    const rep = ok('report');
-    assert.deepStrictEqual([rep.integrator.attached, Object.keys(rep.packages)], [true, ['a', 'b', 'd']]);
-    assert.deepStrictEqual(rep.notes, {});
-  }
-
-  process.stdout.write('✓ Qatlas-Run-Tools: land, Run-Ablage und Handover-Prüfung erfolgreich.\n');
+  process.stdout.write('✓ Qatlas-Run-Tools: land, Run-Ablage und Cut-Prüfung erfolgreich.\n');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }
