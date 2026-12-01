@@ -18,14 +18,14 @@ description: >
    einen bestehenden Task, `qatlas shape backlog` lässt Entwürfe reifen und schneidet offene Epics weiter.
 4. **Run:** `qatlas run` verteilt die ausführbaren Tasks unverändert auf bis zu vier unabhängige Pakete, mit
    `--limit <n>` bis zu `n`, und lässt jedes parallel von einem eigenen Lead als Subagent abarbeiten. Ein
-   Lead mit mehreren Tasks verteilt Aufträge an Worker und prüft deren Ergebnisse, ein Lead mit einem
-   einzelnen Task setzt selbst um. Jeder Task landet über einen Pull Request auf dem Hauptbranch im Remote,
-   nachgewiesen allein durch den Status, den eine Prüfung des Projekts am Commit meldet. Ändern mehrere
-   Pakete Dateien im selben Repo, nimmt ein Integrator jede Übergabe ab und landet ihren Pull Request. Sonst
-   landet jeder Lead selbst, bis ein weiteres Paket im selben Repo einen Integrator nötig macht. Nach dem
-   letzten Merge liest der Lauf einmal den Status des Hauptbranches und nimmt eine Änderung, die ihn rot
-   macht, per Revert zurück. Der Lauf arbeitet die Tasks ab, die zu Beginn in seine Pakete passen: Fällt
-   einer aus, rückt keiner nach, und der Rest bleibt für den nächsten Lauf. Nennst du während des Laufs
+   Lead mit mehreren Tasks verteilt Aufträge an Worker und nimmt deren Ergebnisse ab, ein Lead mit einem
+   einzelnen Task setzt selbst um und lässt einen frischen Worker abnehmen. Jeder Task landet über einen Pull
+   Request auf dem Hauptbranch im Remote, nachgewiesen allein durch den Status, den eine Prüfung des Projekts
+   am Commit meldet. Jeder Lead landet seine Pull Requests selbst und schließt seine Tasks, auch wenn
+   mehrere Pakete dasselbe Repo ändern. Nach dem letzten Merge liest der Lauf einmal den Status des
+   Hauptbranches und nimmt eine Änderung, die ihn rot macht, per Revert zurück. Der Lauf arbeitet die Tasks
+   ab, die zu Beginn in seine Pakete passen: Fällt einer aus, rückt keiner nach, und der Rest bleibt für den
+   nächsten Lauf. Nennst du während des Laufs
    ausdrücklich weitere Tasks, nimmt er sie wie einen neuen Aufruf auf. Am Ende klärt er die Reife der im
    Lauf erfassten Entwürfe und schneidet aus offenen Epics nach, was ohne deine Entscheidung ausführbar ist.
    Diese Tasks starten erst im nächsten Lauf. Der Lauf arbeitet immer ohne erreichbaren Nutzer: Er

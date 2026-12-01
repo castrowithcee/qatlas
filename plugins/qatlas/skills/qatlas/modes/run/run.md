@@ -1,8 +1,7 @@
 ---
 description: >
-  Paralleler Arbeitslauf: Ein Supervisor verteilt ausführbare Tasks auf unabhängige Pakete, lässt jedes von
-  einem Lead-Subagent abarbeiten und bei parallelen Paketen einen Integrator-Subagent die Ergebnisse
-  integrieren.
+  Paralleler Arbeitslauf: Ein Supervisor verteilt ausführbare Tasks auf unabhängige Pakete und lässt jedes von
+  einem Lead-Subagent abarbeiten, der jeden Task abnimmt, über seinen Pull Request landet und schließt.
 ---
 
 # Run
@@ -11,11 +10,11 @@ description: >
 
 ## Rollen
 
-Du bist der Supervisor: die Session, in der der Nutzer `run` aufruft. Starte höchstens einen Integrator zur
-Zeit und selbst keine umsetzenden Worker. Das tun die Leads. Setze nichts inhaltlich um, integriere nichts und
-lies keine Diffs, Berichte oder Logs, damit dein Kontext schmal bleibt, und einen Taskvertrag nur, wenn eine
-Rückfrage oder ein Problem genau diesen Task betrifft. Überlass während des Laufs das Landen der Pull
-Requests, Task-Abschluss und `done` allein dem Integrator oder, wo keiner läuft, dem Lead, auch wenn
+Die Rollen eines Laufs sind Supervisor, Lead und Worker. Du bist der Supervisor: die Session, in der der
+Nutzer `run` aufruft. Starte selbst keine umsetzenden Worker. Das tun die Leads. Setze nichts inhaltlich um,
+lande und integriere nichts und lies keine Diffs, Berichte oder Logs, damit dein Kontext schmal bleibt, und
+einen Taskvertrag nur, wenn eine Rückfrage oder ein Problem genau diesen Task betrifft. Überlass während des
+Laufs Abnahme, das Landen der Pull Requests, Task-Abschluss und `done` allein den Leads, auch wenn
 Projektanweisungen sie anders verteilen.
 
 Lass jeden Task im gewählten Scope über einen Pull Request auf `origin/<control-branch>` integrieren, ohne
@@ -35,9 +34,9 @@ sind die Lauf-Werkzeuge `node <plugin-root>/skills/qatlas/modes/run/scripts/qatl
 
 ## Subagents starten
 
-Starte Leads und Integrator als Subagents im Hintergrund, damit du für den Nutzer ansprechbar bleibst. Nimm in
-Claude Code die Subagent-Typen `qatlas:lead` und `qatlas:integrator`, sonst einen allgemeinen Subagent-Typ des
-Hosts, nie den Worker-Typ, weil beide committen und ein Lead Worker startet, wo der Host es erlaubt. Ergänze
+Starte Leads als Subagents im Hintergrund, damit du für den Nutzer ansprechbar bleibst. Nimm in Claude Code
+den Subagent-Typ `qatlas:lead`, sonst einen allgemeinen Subagent-Typ des Hosts, nie den Worker-Typ, weil ein
+Lead committet und Worker startet, wo der Host es erlaubt. Ergänze
 nichts, was Berechtigungen, Sandbox oder Zustimmungsabfragen lockert. Subagents arbeiten unter den Berechtigungen dieser
 Session, und ihre Zustimmungsabfragen erreichen den Nutzer hier. Kann der Host keine Subagents starten, starte
 nicht und nenne das Hindernis.
@@ -53,7 +52,7 @@ einem anderen Repo liegt, und ergänze den Teil der freien Anweisung zum Lauf, d
    Requests auf GitHub](playbook-git-pr-github.md).
 2. **Vor dem ersten eigenen Commit:** [die Git-Norm](../../../qatlas-core-git/SKILL.md) und ihre
    [Commit-Referenz](../../../qatlas-core-git/references/playbook-commit.md).
-3. **Bevor du offene Tasks selbst sicherst, als Übergabe oder nach einem Abbruch:** [der
+3. **Bevor du offene Tasks selbst sicherst, an `review` oder nach einem Abbruch:** [der
    Git-Workflow](playbook-git-workflow.md).
 4. **Vor dem Abschlussblock:** [der Abschlussblock](../../references/playbook-closing-block.md) und, falls noch
    nicht gelesen, [Entscheidungen vorlegen](../../references/playbook-decision-card.md).
@@ -125,7 +124,7 @@ Dateien, geänderte Repos und Umfang aus den Angaben des lesenden Workers.
 - **Gemeinsame Dateien:** Lege Tasks, die dieselbe Datei an denselben Stellen umbauen, in ein Paket, weil jede
   Integration dort für die anderen Pakete als Konflikt zurückkommt. Ändern Tasks verschiedene Stellen einer
   Datei, ergänzen sie nur Einträge, etwa in einem Register, oder ist die Datei generiert, hält sie das nicht in
-  einem Paket. Konflikte aus ergänzten Einträgen und generierten Dateien löst der Integrator.
+  einem Paket. Konflikte aus ergänzten Einträgen und generierten Dateien löst der Lead, der später landet.
 - **Serielle Integration:** Gib einem übergreifenden Task, der viele Bereiche berührt, etwa einer Import- oder
   Pfadumstellung, ein eigenes Paket und starte es zuerst.
 - **Größe:** Werte den Umfang jedes Tasks in Punkten: `klein` 1, `mittel` 2, `groß` 5. Ein Paket fasst zehn
@@ -152,34 +151,18 @@ kann, startet, sobald ein Lead endet. Ohne einen solchen Auftrag erhöhen Tasks,
 etwa durch Entscheidungen des Nutzers zu `review`, das Laufbudget nicht, und eine Meldung von Host oder
 Werkzeug ist kein Auftrag. Push, Pull Request, Merge und externe Wirkung bleiben, wie sie beim Start galten.
 
-## Leads und Integrator
+## Leads starten
 
-Ändern mindestens zwei Pakete Dateien im selben Repo, läuft der Lauf mit Integrator, sonst ohne. Dann
-integriert jeder Lead seine Tasks selbst. Entscheide das beim Bilden der ersten Pakete als Startwert und
-protokolliere es als `regel`. Rufe bei einem Lauf mit Integrator vor dem ersten Lead `<run> attach` auf.
-
-Ändert ein nach „Erweitern“ startendes Paket Dateien im selben Repo wie ein laufendes Paket und läuft noch kein Integrator, rufe vor dem Start seines Leads `<run> attach` auf,
-protokolliere als `regel`, dass der Lauf ab jetzt mit Integrator läuft, und starte den Integrator nach dem
-Lead wie unten. Er bleibt bis zum Laufende. Laufende Leads erfahren es aus der Antwort auf ihre Anmeldung
-und übergeben ab ihrer nächsten Integration.
-
-Starte zuerst je Paket einen Lead mit diesem Auftrag:
+Starte je Paket einen Lead mit diesem Auftrag, auch wenn mehrere Pakete dasselbe Repo ändern. Jeder Lead
+landet seine Pull Requests selbst, ohne auf einen anderen zu warten:
 
 > Du bist der Lead des Pakets <package> eines Laufs mit den Tasks <id,id,...>. Lies
 > `<plugin-root>/skills/qatlas/modes/run/lead.md` vollständig und arbeite danach. Steuerskript: `<run>`,
-> Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`, Integrationsbasis: `<basis>`, Integrator: <ja|nein>,
-> Temp-Verzeichnis: `<tmp>`.
+> Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`, Integrationsbasis: `<basis>`, Temp-Verzeichnis:
+> `<tmp>`.
 
-Starte bei zugeschaltetem Integrator danach den Integrator:
-
-> Du bist der Integrator eines Laufs. Lies `<plugin-root>/skills/qatlas/modes/run/integrator.md` vollständig
-> und arbeite danach. Steuerskript: `<run>`, Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`,
-> Integrationsbasis: `<basis>`, Temp-Verzeichnis: `<tmp>`.
-
-Setze `<tmp>` auf `<repo-root>/.qatlas/local/run/tmp/<package>/` beim Lead und auf
-`<repo-root>/.qatlas/local/run/tmp/integrator/` beim Integrator. Ein Nachfolger erhält dasselbe Verzeichnis.
-
-Für einen Nachfolger ergänze den Hinweis, dass er übernimmt, beim Lead mit seinen verbleibenden Tasks. Gib
+Setze `<tmp>` auf `<repo-root>/.qatlas/local/run/tmp/<package>/`. Ein Nachfolger erhält dasselbe
+Verzeichnis. Für einen Nachfolger ergänze den Hinweis, dass er übernimmt, mit seinen verbleibenden Tasks. Gib
 keinem Auftrag eigene Vorgaben zu Kontext oder vorzeitigem Ende mit.
 
 ## Überwachung
@@ -200,9 +183,8 @@ Protokolliere, was du selbst zum Abschlussblock beiträgst, sofort mit `<run> lo
 alle) und `werkzeug` (Defekt des Steuerskripts, der Lauf-Werkzeuge oder dieser Anweisungen im Sinn von
 „Verbesserungen“ im Abschlussblock, mit Nachweis).
 
-- **`question`:** Antworte mit `<run> answer` an den Absender des Ereignisses (`--package <package>` oder
-  `--role integrator`) und `--answer "<Antwort>"`: aus dem Projektwissen mit Quelle, sonst nach
-  „Ohne Nutzer“. Kann die Lage wiederkehren, etwa ein instabiler Test, protokolliere die Antwort einmal als
+- **`question`:** Antworte mit `<run> answer --package <package> --answer "<Antwort>"` an das Paket des
+  Ereignisses: aus dem Projektwissen mit Quelle, sonst nach „Ohne Nutzer“. Kann die Lage wiederkehren, etwa ein instabiler Test, protokolliere die Antwort einmal als
   `regel` mit `--text "<Lage>: <Entscheidung>"`. Fragt ein Lead nach einer weiteren Korrektur, antworte nach
   „Korrekturbudget“ in [Abnehmen und integrieren](playbook-acceptance.md) und protokolliere die Zustimmung mit
   `log --type annahme` und `--task <id>`.
@@ -263,28 +245,23 @@ Hat der Lauf weder Entwürfe noch offene Epics im Scope, starte dafür keinen Wo
 - **Lead endet ohne `done`:** Protokolliere es mit `<run> done --package <package> --rest <id,id,...>` für die
   Tasks des Pakets, die `report` nicht als `integrated` führt, und starte einen Nachfolger wie bei `rest`.
   Endet auch er ohne `done`, bleiben nie begonnene Tasks `ready`. Sichere nur Tasks mit eigener Arbeit, wie
-  Schritt 3 von „Abbruch“ sie bestimmt, nach dem Git-Workflow als Übergabe an `review`.
-- **Integrator `done` oder Ende ohne `done` vor `end`:** Starte einen neuen.
-- **Rote Schlussprüfung:** Meldet sie das `done` des Integrators nach `end` oder, ohne Integrator, das eines
-  Leads, handle nach `<run> end` nach „Rote Schlussprüfung“.
+  Schritt 2 von „Abbruch“ sie bestimmt, nach dem Git-Workflow als Übergabe an `review`.
 
 ## Fortsetzen
 
 Rekonstruiere nach einer Verdichtung deines Kontexts oder in einer neuen Session den Stand aus `<run> report`
-(Pakete, beendete Pakete mit `rest`, offene Rückfragen und Übergaben) und dem Planungssystem.
-Beantworte offene Rückfragen und setze `wait` ab dem `cursor` von `report` fort. Behandle in einer neuen
-Session jedes Paket ohne `done` als „Lead endet ohne `done`“ und starte bei `integrator.attached: true` in
-`report` einen neuen Integrator, weil die Subagents der alten Session nicht mehr laufen. Bilde keine neuen
-Pakete.
+(Pakete, beendete Pakete mit `rest`, offene Rückfragen) und dem Planungssystem. Beantworte offene
+Rückfragen und setze `wait` ab dem `cursor` von `report` fort. Behandle in einer neuen Session jedes Paket
+ohne `done` als „Lead endet ohne `done`“, weil die Subagents der alten Session nicht mehr laufen. Bilde keine
+neuen Pakete.
 
 ## Abbruch
 
 Weist dich der Nutzer in dieser Session ausdrücklich an, den Lauf abzubrechen, beende ihn so, dass ein neuer
 Lauf jeden begonnenen Task ohne Rückfrage fortsetzen kann:
 
-1. **Subagents stoppen:** Stoppe Leads, Integrator und alle Worker, auch die von Leads gestarteten, mit den
-   Mitteln des Hosts. In Claude Code stoppe jeden laufenden Hintergrund-Agenten einzeln mit dem Werkzeug
-   `TaskStop`. Kennst du eine ID nicht, listet ein Aufruf mit unbekannter ID alle laufenden Hintergrund-Agenten,
+1. **Subagents stoppen:** Stoppe Leads und alle Worker, auch die von Leads gestarteten, mit den Mitteln
+   des Hosts. In Claude Code stoppe jeden laufenden Hintergrund-Agenten einzeln mit dem Werkzeug `TaskStop`. Kennst du eine ID nicht, listet ein Aufruf mit unbekannter ID alle laufenden Hintergrund-Agenten,
    auch die anderer Agenten. In Codex stoppe jeden laufenden Subagent-Thread über deine Steuerung der
    Subagents. Kannst du nicht feststellen, dass kein Subagent mehr läuft, oder einen nicht stoppen, nenne dem
    Nutzer das Hindernis und fahre erst fort, wenn er geendet hat.
@@ -293,10 +270,9 @@ Lauf jeden begonnenen Task ohne Rückfrage fortsetzen kann:
      Änderung: Er bleibt oder geht auf `ready`.
    - Mit eigener Arbeit, die `origin/<control-branch>` nicht enthält: Sichere nicht committete Arbeit als
      Checkpoint nach dem Git-Workflow samt Schutzprüfung. Halte Task-Branch, Worktree-Pfad und Stand im
-     aktuellen Eintrag des Tasks fest, integrationsreif nur für einen unverändert übergebenen oder in
-     Integration befindlichen Stand, sonst Checkpoint. Nenne bei einem vorgebauten Task, dessen Branch die
-     Spitze eines nicht integrierten Vorgänger-Branches enthält, auch den Vorgänger und diese Spitze. Setze
-     ihn auf `ready`.
+     aktuellen Eintrag des Tasks fest, integrationsreif nur für einen abgenommenen Stand mit offenem Pull
+     Request, sonst Checkpoint. Nenne bei einem vorgebauten Task, dessen Branch die Spitze eines nicht
+     integrierten Vorgänger-Branches enthält, auch den Vorgänger und diese Spitze. Setze ihn auf `ready`.
    - `origin/<control-branch>` enthält seine Arbeit schon, der Task ist aber nicht abgeschlossen: Übergib ihn
      mit diesem Befund nach der Backlog-Norm an `review`.
    - Ging er vor dem Abbruch an `review` oder `waiting`, bleibt er dort.
@@ -304,12 +280,19 @@ Lauf jeden begonnenen Task ohne Rückfrage fortsetzen kann:
 
 ## Laufende
 
-Führe `<run> end` aus, sobald jedes Paket mit `done` ohne `rest` geendet hat oder gesichert ist und `report`
-keine offene Übergabe zeigt. Melde dem Nutzer bei zugeschaltetem Integrator
-dann in genau einer Zeile, dass alle Tasks integriert oder übergeben sind und die Schlussprüfung läuft, und
-warte auf sein `done` nach seiner Schlussprüfung. Ohne Integrator hat jeder Lead sie vor seinem `done`
-ausgeführt. War sie rot, handle zuerst nach „Rote Schlussprüfung“. Führe danach die Bereinigungsschritte aus, die
-Projektanweisungen für das Ende eines Laufs nennen. Leert ein
+Führe `<run> end` aus, sobald jedes Paket mit `done` ohne `rest` geendet hat oder gesichert ist. Lies danach
+einmal den Status am letzten Commit, mit dem ein Pull Request dieses Laufs auf `origin/<control-branch>`
+gelandet ist. Warte, bis jede Prüfung an ihm beendet ist, höchstens eine Stunde, und wiederhole keine. Das
+ist die Schlussprüfung:
+
+- **Rot:** Protokolliere jede rote Prüfung mit `<run> log --type final --text "<Prüfung>: <Befund in einem
+  Satz>"`, korrigiere nichts und handle nach „Rote Schlussprüfung“.
+- **Kein Status:** Zeigt die Plattform an diesem Commit keine Prüfung, auch keine laufende, meldet das
+  Projekt für den Kontroll-Branch keinen eigenen Status. Protokolliere das mit `<run> log --type risiko --text
+  "Schlussprüfung: kein Status am Kontroll-Branch, geprüft ist nur jeder Pull Request"`.
+- **Ohne Ergebnis:** Endet eine Prüfung nicht innerhalb der Stunde, protokolliere sie mit Commit als `risiko`.
+
+Führe danach die Bereinigungsschritte aus, die Projektanweisungen für das Ende eines Laufs nennen. Leert ein
 solcher Schritt etwas, das andere Projekte auf dem Host mitnutzen, etwa einen Build-Cache oder ein gemeinsames
 Temp-Verzeichnis, prüfe vorher mit `<tools> slot status`, ob ein Slot belegt ist oder ein Aufruf wartet. Ist
 das so, lass den Schritt in diesem Lauf aus, ohne zu warten, und nenne ihn im Abschlussblock unter `Risiken`

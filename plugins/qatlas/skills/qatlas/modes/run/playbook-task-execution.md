@@ -83,9 +83,8 @@ Schleifen, Monitoren oder Abfragen von Prozessen, Lock-Ordnern oder Ausgabedatei
 Prüfungen, die absehbar in unter zwei Minuten enden, etwa Formatierung, statische Analyse oder einen gezielten
 Test seiner Änderung, und trage ihm kein höheres Befehls-Timeout auf.
 
-Nenne im Bericht des Tasks für jeden Worker Profil, Modell und Effort. Meldet der Host die tatsächliche
-Kombination nicht zurück, nenne die angeforderte und kennzeichne sie mit „angefordert“. Halte nur bei einer
-belegten Abweichung an.
+Weicht ein Worker belegt von Modell oder Effort seines Profils ab, halte an und protokolliere die Abweichung
+als `abweichung`.
 
 ## Worker überwachen
 
