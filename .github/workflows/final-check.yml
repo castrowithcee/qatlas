@@ -1,0 +1,41 @@
+# Test scripts of every commit on main, reported as the status "final-check".
+name: Final check
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces a waiting run, a running one is never cancelled.
+concurrency:
+  group: final-check
+  cancel-in-progress: false
+
+jobs:
+  final-check:
+    name: final-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      # Same order as the release: the four listed scripts first, then all others; stops at the first red one.
+      - name: Test scripts
+        shell: bash
+        run: |
+          first="test-qatlas-protection.js test-qatlas-backlog.js test-qatlas-core.js test-qatlas-run-tools.js"
+          rest=$(cd scripts && ls test-*.js | LC_ALL=C sort | grep -vxF "$(printf '%s\n' $first)" || true)
+          for name in $first $rest; do
+            echo "::group::$name"
+            node "scripts/$name" || { echo "::error::tests failed: scripts/$name"; exit 1; }
+            echo "::endgroup::"
+          done
