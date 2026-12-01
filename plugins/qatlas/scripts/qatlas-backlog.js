@@ -35,7 +35,7 @@ const WAYS = {
   review: ['ready', 'draft', 'waiting', 'deferred', 'done'],
   waiting: ['draft', 'ready', 'deferred', 'done'],
   deferred: ['draft', 'ready', 'done'],
-  done: [],
+  done: ['ready'],
 };
 const CORE = ['title', 'type', 'status', 'rank', 'parent', 'depends', 'labels'];
 const SELECTIONS = ['status', 'type', 'labels', 'custom'];

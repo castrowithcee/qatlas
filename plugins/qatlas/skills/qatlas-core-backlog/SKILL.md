@@ -54,6 +54,8 @@ Zulässige Wege:
 - `deferred -> draft | ready`
 - `draft | ready | waiting | deferred -> done`, nur mit der Abschlussart verworfen oder Duplikat und nur auf
   Entscheidung des Nutzers
+- `done -> ready`, nur wenn die erledigte Änderung zurückgenommen wurde, etwa nach einer roten Prüfung, mit
+  dem Befund im Task
 
 - Setze einen Task unmittelbar vor der ersten schreibenden Ausführung auf `in-progress`. Eine bloße Sichtung
   beansprucht ihn nicht.

@@ -131,8 +131,7 @@ Leseliste. Korrigiere nichts auf dem Kontroll-Branch.
 2. **Revert:** Belegt der Befund unter diesen Commits eindeutig die Änderung eines einzigen Pull Requests als
    Ursache, nimm sie in einem eigenen Worktree von `<basis>` per Revert zurück, öffne dafür einen Pull Request,
    der die rote Prüfung nennt, und lande ihn selbst nach „Landen“ in Integration über Pull Requests. Öffne den
-   zurückgenommenen Task mit dem Befund nach der Bindung wieder, als `ready`, wenn der Befund die Ursache des
-   Fehlers klärt, sonst als `draft` mit der offenen Frage.
+   zurückgenommenen Task mit dem Befund nach der Bindung wieder als `ready`.
 3. **Ohne eindeutige Ursache:** Ist die Ursache nicht eindeutig, lässt sich der Revert nicht konfliktfrei
    erstellen oder landet er nicht, lass den Kontroll-Branch, wie er ist, und protokolliere mit `<run> log
    --type entscheiden --text "<Prüfung>: <Befund>. Commits seit dem letzten grünen Status: <SHA und Betreff
