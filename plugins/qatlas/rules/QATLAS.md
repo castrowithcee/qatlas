@@ -43,6 +43,11 @@ In einem eingerichteten Projekt altert nichts still, auch außerhalb jedes Arbei
 Lies dafür vor dem Vorlegen oder Prüfen
 `<plugin-root>/skills/qatlas-core-filing/references/playbook-keep-current.md` vollständig.
 
+## Freigabe
+
+Setze einen Versions-Tag, veröffentliche ein Release oder liefere aus nur nach Freigabe des Nutzers. Als
+Freigabe gilt sein ausdrücklicher Auftrag oder eine Erlaubnis in den Vorgaben des Nutzers oder des Projekts.
+
 ## Interaktion
 
 Der Chat folgt der Sprache der ersten Nutzernachricht. Eine dauerhafte Spracheinstellung verwaltet der Nutzer

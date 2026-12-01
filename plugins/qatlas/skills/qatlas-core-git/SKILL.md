@@ -39,6 +39,9 @@ etwas anderes sagen, gelten sie.
   `restore` nur bei ausdrücklichem Auftrag für das exakt geprüfte Repo und Ziel aus.
 - Verwende niemals `git push --force`, `-f` oder einen Refspec mit `+`. `--force-with-lease` ist nur als
   Ausnahme nach der Historien-Referenz zulässig. Schreibe geteilte Historie nicht eigenmächtig um.
+- Belege eine veröffentlichte Version oder einen veröffentlichten Versions-Tag nie neu und verschiebe ihn
+  nie. Veröffentlicht ist, was ein Remote erreicht hat. Behebe einen Fehler darin mit einer neuen Version.
+- Committe nie ein Secret, auch wenn die Schutzprüfung es nicht meldet.
 - Stoppe bei unklarer Berechtigung, Eigentümerschaft oder fachlicher Konfliktlösung und frage, statt zu raten.
 
 ## Operation wählen
