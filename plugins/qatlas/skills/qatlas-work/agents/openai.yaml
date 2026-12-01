@@ -1,0 +1,7 @@
+interface:
+  display_name: "Qatlas Work"
+  short_description: "Arbeit klären, schneiden und ausführen"
+  default_prompt: "Nutze $qatlas-work, um die verfügbaren Arbeitsmodi zu sehen."
+
+policy:
+  allow_implicit_invocation: false

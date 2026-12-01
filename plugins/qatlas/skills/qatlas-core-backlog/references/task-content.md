@@ -12,7 +12,8 @@ Schreibe den Text eines Tasks an die Stelle, die die Bindung als aktuellen Daten
 
 Lies vor dem Anlegen eines Tasks vollständig [den Rumpf](../assets/task.md). Übernimm seine Abschnitte ohne
 das Frontmatter, fülle jeden und ersetze jeden Kommentar und Platzhalter. Weiche vom Rumpf nur mit einem
-Grund ab, etwa weil das Planungssystem für einen Abschnitt ein eigenes Feld hat.
+Grund ab, etwa weil das Planungssystem für einen Abschnitt ein eigenes Feld hat. Nennt der aufgerufene Skill
+einen eigenen Rumpf, gilt dieser.
 
 ## Aktueller Stand
 
