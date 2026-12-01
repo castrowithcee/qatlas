@@ -114,7 +114,7 @@ Die optionalen Packs brauchen `qatlas`.
 
 | Thema | Claude Code | Codex |
 |---|---|---|
-| Rollen im Lauf | eigene Agententypen für Lead, Integrator und Worker | allgemeiner Unteragent, der die Rollendatei liest |
+| Rollen im Lauf | eigene Agententypen für Lead und Worker | allgemeiner Unteragent, der die Rollendatei liest |
 | Modellwahl im Lauf | wird erzwungen | setzt allein der Agent |
 | Statuszeile | eigene Zeile mit 13 Bausteinen | Auswahl aus den eingebauten Feldern |
 ## Fehler melden
