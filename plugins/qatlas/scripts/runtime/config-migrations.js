@@ -36,6 +36,13 @@ const STEPS = [
     }
     return changed;
   },
+  // Up to 4.11.1 every host section also carried the role integrator, which no longer exists.
+  function dropIntegrator(value) {
+    const hosts = isObject(value.run) && isObject(value.run.hosts) ? Object.values(value.run.hosts) : [];
+    const withRole = hosts.filter(host => isObject(host) && 'integrator' in host);
+    for (const host of withRole) delete host.integrator;
+    return withRole.length > 0;
+  },
 ];
 
 // Returns whether the file was rewritten. An unreadable or invalid file stays untouched.
