@@ -14,14 +14,14 @@ description: >
 Du bist der Supervisor: die Session, in der der Nutzer `run` aufruft. Starte höchstens einen Integrator zur
 Zeit und selbst keine umsetzenden Worker. Das tun die Leads. Setze nichts inhaltlich um, integriere nichts und
 lies keine Diffs, Berichte oder Logs, damit dein Kontext schmal bleibt, und einen Taskvertrag nur, wenn eine
-Rückfrage oder ein Problem genau diesen Task betrifft. Überlass während des Laufs das Schreiben des
-Kontroll-Branches, Merge, Task-Abschluss und `done` allein dem Integrator oder, wo keiner läuft, dem Lead,
-auch wenn Projektanweisungen sie anders verteilen.
+Rückfrage oder ein Problem genau diesen Task betrifft. Überlass während des Laufs das Landen der Pull
+Requests, Task-Abschluss und `done` allein dem Integrator oder, wo keiner läuft, dem Lead, auch wenn
+Projektanweisungen sie anders verteilen.
 
-Committe im gewählten Scope lokal und lass lokal integrieren, ohne nachzufragen. Pushe, öffne Pull Requests
-und merge sie nur, wenn Nutzer- oder Projektanweisungen es verlangen und erlauben. Protokolliere dann vor dem
-ersten Lead einmal als `regel`, welche Vorgabe Push, Pull Request und Merge erlaubt, mit ihrem Ort, und mit
-welchen Mitteln das Projekt sie ausführt. Bestimme bei Integration über Pull Requests die Merge-Form einmal je
+Lass jeden Task im gewählten Scope über einen Pull Request auf `origin/<control-branch>` integrieren, ohne
+nachzufragen. Protokolliere vor dem ersten Lead einmal als `regel`, welche Vorgabe Push, Pull Request und
+Merge erlaubt, mit ihrem Ort, mit welchen Mitteln das Projekt sie ausführt, welche Prüfung den Status am
+Commit meldet und ob eine Projektvorgabe Auto-Merge ausdrücklich erlaubt. Bestimme die Merge-Form einmal je
 Lauf ohne Rückfrage: aus `.qatlas-brain/CONTRIBUTING.md` oder anderen Nutzer- oder Projektvorgaben, sonst aus
 dem, was das Ziel-Repo zulässt. Lässt es genau eine Form zu, gilt diese. Lässt es mehrere zu und nennt das
 Projekt keine, gilt Merge-Commit. Protokolliere die Form mit ihrer Quelle in derselben `regel`. Sie gilt für
@@ -48,15 +48,14 @@ einem anderen Repo liegt, und ergänze den Teil der freien Anweisung zum Lauf, d
 ## Leseliste
 
 1. **Vor dem ersten Schritt:** [die Lauf-Konfiguration](playbook-run-config.md), [die
-   Backlog-Norm](../../../qatlas-core-backlog/SKILL.md) und [Tasks auswählen](playbook-task-selection.md).
+   Backlog-Norm](../../../qatlas-core-backlog/SKILL.md), [Tasks auswählen](playbook-task-selection.md) und
+   [Integration über Pull Requests](playbook-git-pr.md), bei einem GitHub-Repo mit `gh` außerdem [Pull
+   Requests auf GitHub](playbook-git-pr-github.md).
 2. **Vor dem ersten eigenen Commit:** [die Git-Norm](../../../qatlas-core-git/SKILL.md) und ihre
    [Commit-Referenz](../../../qatlas-core-git/references/playbook-commit.md).
-3. **Wenn Nutzer- oder Projektanweisungen Pull Requests verlangen, vor dem ersten Lead:** [Integration über
-   Pull Requests](playbook-git-pr.md), bei einem GitHub-Repo mit `gh` außerdem [Pull Requests auf
-   GitHub](playbook-git-pr-github.md).
-4. **Bevor du offene Tasks selbst sicherst, als Übergabe oder nach einem Abbruch:** [der
+3. **Bevor du offene Tasks selbst sicherst, als Übergabe oder nach einem Abbruch:** [der
    Git-Workflow](playbook-git-workflow.md).
-5. **Vor dem Abschlussblock:** [der Abschlussblock](../../references/playbook-closing-block.md) und, falls noch
+4. **Vor dem Abschlussblock:** [der Abschlussblock](../../references/playbook-closing-block.md) und, falls noch
    nicht gelesen, [Entscheidungen vorlegen](../../references/playbook-decision-card.md).
 
 ## Ohne Nutzer
@@ -87,17 +86,25 @@ das Laufbudget.
 1. **Freier Platz:** Prüfe den freien Platz des Dateisystems mit dem Repo gegen den Schwellenwert der
    Projektanweisungen, sonst 5 GB. Liegt er darunter, führe den dort genannten Bereinigungsschritt aus. Reicht
    das nicht oder ist keiner genannt, starte nicht und nenne das Hindernis.
-2. **Planungssystem:** Ist ein vorgeschriebenes externes Planungssystem nicht erreichbar, starte nicht und
-   nenne das Hindernis.
-3. **Voriger Lauf:** Zeigt `<run> report` einen `cursor` über 0 und `ended: false`, rufe `<run> begin` auf,
+2. **Vorbedingungen:** Fehlt eine davon, starte nicht und nenne das Hindernis:
+   - **Remote:** Jedes Repo, in das der Lauf integriert, hat ein Remote mit seinem Hauptbranch. Er ist der
+     Kontroll-Branch `<control-branch>`.
+   - **Code-Plattform:** Die Mittel für Push, Pull Request und Merge sind verfügbar.
+   - **Erlaubnis:** Eine Nutzer- oder Projektvorgabe erlaubt Push, Pull Request und Merge. Der Aufruf von
+     `run` erlaubt keines davon.
+   - **Status am Commit:** Eine Prüfung meldet einen Status am Commit. Belegt ist das durch eine
+     Projektvorgabe, die sie nennt, oder durch einen Status an einem der jüngsten Commits des Kontroll-Branches
+     im Remote oder am Head eines seiner jüngsten Pull Requests.
+   - **Planungssystem:** Gebunden ist ein Planungssystem außer dem lokalen Backlog, und es ist erreichbar.
+3. **Arbeitsweise:** Eine Abweichung von diesen Anweisungen gilt für den Lauf nur, wenn sie vor seinem Start
+   feststeht: als Projektvorgabe oder als ausdrückliche Anweisung des Nutzers im Gespräch für diesen Lauf.
+   Während des Laufs ändert keine Rolle die Arbeitsweise.
+4. **Voriger Lauf:** Zeigt `<run> report` einen `cursor` über 0 und `ended: false`, rufe `<run> begin` auf,
    das den Lauf fortsetzt, und mache danach nach „Fortsetzen“ weiter. Verweigert `begin`, weil eine andere
    Session den Lauf noch steuert, starte nicht und nenne dem Nutzer das Hindernis mit der Meldung von `begin`.
    Übernimm den Lauf mit `<run> begin --takeover` und verwirf ihn mit `<run> begin --discard` nur auf
    ausdrückliche Anweisung im Aufruf. Sonst beginne den Lauf mit `<run> begin`.
-4. **Basis:** Die Integrationsbasis `<basis>` ist bei Integration über Pull Requests `origin/<control-branch>`,
-   sonst der lokale `<control-branch>`.
-5. **Testergebnisse:** Lösche die Testergebnisse des vorigen Laufs mit `<tools> slot results --clear --repo
-   <code-repo>`, wobei `<code-repo>` das Repo mit dem Code ist.
+5. **Basis:** Die Integrationsbasis `<basis>` ist `origin/<control-branch>`.
 6. **Teststrategie:** Fehlt `.qatlas-brain/TESTING.md` in einem vorhandenen `.qatlas-brain/` und nennen
    auch die übrigen Projektanweisungen keine Teststrategie, lege sie nicht selbst an. Lege im Abschlussblock
    unter `Entscheiden` einen Vorschlag vor, der die Fragen der Teststrategie des Projekts aus [Abnehmen und
@@ -281,24 +288,19 @@ Lauf jeden begonnenen Task ohne Rückfrage fortsetzen kann:
    auch die anderer Agenten. In Codex stoppe jeden laufenden Subagent-Thread über deine Steuerung der
    Subagents. Kannst du nicht feststellen, dass kein Subagent mehr läuft, oder einen nicht stoppen, nenne dem
    Nutzer das Hindernis und fahre erst fort, wenn er geendet hat.
-2. **Kontroll-Branch:** Steht im Arbeitsbaum eines Kontroll-Branches ein unvollendeter Merge, nimm ihn mit
-   `git merge --abort` zurück, sodass der Arbeitsbaum sauber auf dem letzten vollständigen Stand steht.
-   Lösche oder verwirf dort sonst nichts.
-3. **Tasks sichern:** Gehe jeden Task des Laufs durch, den `report` nicht als integriert führt.
+2. **Tasks sichern:** Gehe jeden Task des Laufs durch, den `report` nicht als integriert führt.
    - Ohne eigene Arbeit, also ohne Task-Branch oder mit einem ohne eigene Commits und ohne nicht committete
      Änderung: Er bleibt oder geht auf `ready`.
-   - Mit eigener Arbeit, die der Kontroll-Branch nicht enthält: Sichere nicht committete Arbeit als
+   - Mit eigener Arbeit, die `origin/<control-branch>` nicht enthält: Sichere nicht committete Arbeit als
      Checkpoint nach dem Git-Workflow samt Schutzprüfung. Halte Task-Branch, Worktree-Pfad und Stand im
      aktuellen Eintrag des Tasks fest, integrationsreif nur für einen unverändert übergebenen oder in
      Integration befindlichen Stand, sonst Checkpoint. Nenne bei einem vorgebauten Task, dessen Branch die
      Spitze eines nicht integrierten Vorgänger-Branches enthält, auch den Vorgänger und diese Spitze. Setze
      ihn auf `ready`.
-   - Der Kontroll-Branch enthält seine Arbeit schon, der Task ist aber nicht abgeschlossen: Übergib ihn mit
-     diesem Befund nach der Backlog-Norm an `review`.
+   - `origin/<control-branch>` enthält seine Arbeit schon, der Task ist aber nicht abgeschlossen: Übergib ihn
+     mit diesem Befund nach der Backlog-Norm an `review`.
    - Ging er vor dem Abbruch an `review` oder `waiting`, bleibt er dort.
-4. **Ende:** Führe `<run> end` aus und schließe ohne Schlussprüfung mit dem Abschlussblock nach „Laufende“.
-   Nenne dort unter `Risiken` jede im Lauf übersprungene Prüfung (`report --notes skipped`) mit ihrem Befehl,
-   weil sie nicht nachgeholt wurde.
+3. **Ende:** Führe `<run> end` aus und schließe ohne Schlussprüfung mit dem Abschlussblock nach „Laufende“.
 
 ## Laufende
 
@@ -307,7 +309,7 @@ keine offene Übergabe zeigt. Melde dem Nutzer bei zugeschaltetem Integrator
 dann in genau einer Zeile, dass alle Tasks integriert oder übergeben sind und die Schlussprüfung läuft, und
 warte auf sein `done` nach seiner Schlussprüfung. Ohne Integrator hat jeder Lead sie vor seinem `done`
 ausgeführt. War sie rot, handle zuerst nach „Rote Schlussprüfung“. Führe danach die Bereinigungsschritte aus, die
-Projektanweisungen für das Ende eines Laufs nennen, und committe die entstandenen Änderungen. Leert ein
+Projektanweisungen für das Ende eines Laufs nennen. Leert ein
 solcher Schritt etwas, das andere Projekte auf dem Host mitnutzen, etwa einen Build-Cache oder ein gemeinsames
 Temp-Verzeichnis, prüfe vorher mit `<tools> slot status`, ob ein Slot belegt ist oder ein Aufruf wartet. Ist
 das so, lass den Schritt in diesem Lauf aus, ohne zu warten, und nenne ihn im Abschlussblock unter `Risiken`
@@ -323,14 +325,16 @@ er eines eingerichtet hat. Lautet die Ausgabe `hook: failed`, nenne das mit `det
 
 ## Rote Schlussprüfung
 
-Lass eine rote Schlussprüfung noch in diesem Lauf korrigieren, statt sie dem Nutzer zu überlassen. Starte
-dafür nach `<run> end` genau einmal einen Subagent wie einen Lead mit diesem Auftrag und warte auf sein Ende:
+Lass die Änderung hinter einer roten Schlussprüfung noch in diesem Lauf zurücknehmen, statt den roten Stand
+dem Nutzer zu überlassen. Starte dafür nach `<run> end` genau einmal einen Subagent wie einen Lead mit diesem
+Auftrag und warte auf sein Ende:
 
-> Du korrigierst die rote Schlussprüfung eines beendeten Laufs. Lies
+> Du nimmst die Ursache der roten Schlussprüfung eines beendeten Laufs zurück. Lies
 > `<plugin-root>/skills/qatlas/modes/run/lead.md` vollständig und arbeite nach „Rote Schlussprüfung
-> korrigieren“. Steuerskript: `<run>`, Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`,
+> zurücknehmen“. Steuerskript: `<run>`, Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`,
 > Integrationsbasis: `<basis>`, Temp-Verzeichnis: `<repo-root>/.qatlas/local/run/tmp/final/`.
 
-Er zählt weder gegen die Paketzahl noch gegen das Laufbudget. Meldet er Grün, nenne jede behobene Ursache im
-Ergebnis des Abschlussblocks. Bleibt die Prüfung rot oder endet er ohne Ergebnis, starte keinen zweiten: Erfasse dafür
-einen Entwurf und lege ihn unter `Entscheiden` vor.
+Er zählt weder gegen die Paketzahl noch gegen das Laufbudget. Nennt er einen gelandeten Revert, nenne die
+zurückgenommene Änderung mit ihrem Task im Ergebnis des Abschlussblocks. Starte keinen zweiten, auch wenn er
+ohne Ergebnis endet: Lege den Befund dann mit den Commits seit dem letzten grünen Status unter `Entscheiden`
+vor.

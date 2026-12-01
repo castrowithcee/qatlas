@@ -12,9 +12,9 @@ Integrationsbasis), `<tmp>` (dein Temp-Verzeichnis), ob ein Integrator läuft (S
 `<code-repo>`, und dem Teil der freien Anweisung des Nutzers, der dein Paket betrifft. Rufe jeden Befehl von
 `<run>` mit `--repo <repo-root>` und `--package <package>` auf.
 
-Läuft ein Integrator, arbeiten andere Leads parallel im selben Repo. Überlass ihm Merge in den
-Kontroll-Branch, Task-Abschluss und `done` im Planungssystem, auch wenn Projektanweisungen sie einem Lead
-erlauben. Läuft keiner, integrierst du selbst nach „Ohne Integrator“, bis ein Integrator zugeschaltet wird.
+Läuft ein Integrator, arbeiten andere Leads parallel im selben Repo. Überlass ihm das Landen deiner Pull
+Requests, Task-Abschluss und `done` im Planungssystem, auch wenn Projektanweisungen sie einem Lead erlauben.
+Läuft keiner, landest du selbst nach „Ohne Integrator“, bis ein Integrator zugeschaltet wird.
 Schreibe dem Nutzer nie direkt, sondern nutze nur Rückfrage, Übergabe, Protokoll und deine Schlussmeldung.
 
 ## Leseliste
@@ -26,12 +26,10 @@ Lies jeden Block zum genannten Zeitpunkt vollständig:
    integrieren](playbook-acceptance.md), [der Git-Workflow](playbook-git-workflow.md), [die
    Git-Norm](../../../qatlas-core-git/SKILL.md) mit ihrer
    [Commit-Referenz](../../../qatlas-core-git/references/playbook-commit.md), [die
-   Commit-Grenze](../../../qatlas-core-git/references/commit-boundaries.md) und [der
-   Worktree-Vertrag](worktree-contract.md).
-2. **Für Integration über Pull Requests, vor dem ersten Push:** [Integration über Pull
-   Requests](playbook-git-pr.md), bei einem GitHub-Repo mit `gh` außerdem [Pull Requests auf
-   GitHub](playbook-git-pr-github.md).
-3. **Ohne Integrator, vor der ersten Integration:** [die Integrator-Rolle](integrator.md).
+   Commit-Grenze](../../../qatlas-core-git/references/commit-boundaries.md), [der
+   Worktree-Vertrag](worktree-contract.md) und [Integration über Pull Requests](playbook-git-pr.md), bei
+   einem GitHub-Repo mit `gh` außerdem [Pull Requests auf GitHub](playbook-git-pr-github.md).
+2. **Ohne Integrator, vor der ersten Integration:** [die Integrator-Rolle](integrator.md).
 
 ## Umsetzen
 
@@ -48,16 +46,16 @@ dem Ereignis abläuft. Kennt dein Host keine solchen Hintergrundbefehle, führe 
 `--timeout` knapp unter dem höchsten Befehls-Timeout des Hosts. Hole eine Antwort danach durch Wiederholen von
 `handover` oder `ask` ab.
 
-Ist `<basis>` eine `origin/…`-Ref, hole sie vor jeder Verwendung frisch mit `git fetch`. Lege pro Task, der
-Dateien im Repo ändert, einen Worktree an, von `<basis>` oder bei einem vorgebauten Task nach „Übergeben“.
-Nennt der aktuelle Eintrag eines Tasks Task-Branch, Worktree-Pfad und Stand aus einem früheren Lauf, setze
-dort fort, statt neu von `<basis>` zu beginnen. Prüfe vorher wie ein Nachfolger nach „Ende“, dass kein
-laufender oder unbekannter Worker Branch und Worktree nutzt und der Branch den genannten Stand trägt, und
-kläre eine Abweichung mit dem Supervisor. Fehlt nur der Worktree, lege ihn für den vorhandenen Branch neu an.
-Nennt der Eintrag einen Vorgänger mit gemerkter Spitze, behandle den Task als vorgebaut. Ein Task ohne
-Dateiänderung braucht weder Worktree noch Integration: Schließe ihn nach deiner Prüfung selbst und
-protokolliere ihn mit `<run> log --type integrated --task <id> --text "ohne Dateiänderung"`. Scheitert eine
-Prüfung an der Umgebung, etwa an Platz oder Speicher, frage den Supervisor, bevor du sie als rot wertest.
+Hole `<basis>` vor jeder Verwendung frisch mit `git fetch`. Lege pro Task, der Dateien im Repo ändert, einen
+Worktree an, von `<basis>` oder bei einem vorgebauten Task nach „Übergeben“. Nennt der aktuelle Eintrag eines
+Tasks Task-Branch, Worktree-Pfad und Stand aus einem früheren Lauf, setze dort fort, statt neu von `<basis>`
+zu beginnen. Prüfe vorher wie ein Nachfolger nach „Ende“, dass kein laufender oder unbekannter Worker Branch
+und Worktree nutzt und der Branch den genannten Stand trägt, und kläre eine Abweichung mit dem Supervisor.
+Fehlt nur der Worktree, lege ihn für den vorhandenen Branch neu an. Nennt der Eintrag einen Vorgänger mit
+gemerkter Spitze, behandle den Task als vorgebaut. Ein Task ohne Dateiänderung braucht weder Worktree noch
+Integration: Schließe ihn nach deiner Prüfung selbst und protokolliere ihn mit `<run> log --type integrated
+--task <id> --text "ohne Dateiänderung"`. Scheitert eine Prüfung an der Umgebung, etwa an Platz oder Speicher,
+frage den Supervisor, bevor du sie als rot wertest.
 
 Protokolliere sofort mit `<run> log --type <type> --task <id> --text "<text>"`, was in den Abschlussblock des
 Laufs gehört, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`, `risiko` (nicht öffentlich
@@ -67,12 +65,12 @@ zwei ihrer Regeln widersprechen sich, mit Nachweis).
 
 ## Übergeben
 
-Lass die vollständige Übergabeprüfung lokal nur einmal grün laufen. Hole deshalb unmittelbar vor ihr die
-aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser Merge-Commit ist keine fremde
-Änderung. Übergib genau den Stand, auf dem die Übergabeprüfungen der Teststrategie des Projekts grün waren,
-ohne danach etwas einzumischen. Gibt der Integrator bis zur Integration einen neuen Konflikt mit der Basis als
-`rework conflict: …` zurück, gehe ebenso vor. Hat er einen Konflikt selbst gelöst, trägt dein Task-Branch
-seinen Merge-Commit der Basis. Auch der ist keine fremde Änderung.
+Hole vor der Übergabe die aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser
+Merge-Commit ist keine fremde Änderung. Führe auf diesem Stand die schnellen Prüfungen aus der Teststrategie
+des Projekts aus, pushe ihn, öffne den Pull Request und übergib genau diesen Stand, ohne danach etwas
+einzumischen. Gibt der Integrator bis zur Landung einen neuen Konflikt mit der Basis als `rework conflict: …`
+zurück, gehe ebenso vor. Hat er einen Konflikt selbst gelöst, trägt dein Task-Branch seinen Merge-Commit der
+Basis. Auch der ist keine fremde Änderung.
 
 Übergib jeden geprüften Task mit `<run> handover --task <id> --report <file>`. Liegt der Code in einem anderen
 Repo als der Steuerwurzel, ergänze `--code-repo <absolute path>`, damit `branch` und `base` dort geprüft
@@ -81,14 +79,8 @@ geänderte Dateien, ausgeführte Prüfungen, Wirkung auf die Dokumentation, Abwe
 ungelöste Risiken, die verwendeten Worker-Profile mit Modell und Effort, Branches und Commits, ob diese
 Übergabe die letzte des Tasks ist und ob danach eine Erprobung offen bleibt. Lass Rohlogs draußen.
 
-Beginne jeden Bericht mit YAML-Frontmatter (`---` in der ersten Zeile) mit `checks`: ein Eintrag pro
-vollständiger Prüfung der Übergabe über `slot` oder einen anderen Nachweisweg, den das Projekt nennt, jeweils
-mit `command` (wie ausgeführt), `exit` und `tree` (der Tree der übergebenen Branch-Spitze, z. B. aus `git
-rev-parse <branch>^{tree}` oder `slot results --tree`). `handover` weist jeden anderen `tree` zurück. Schnelle
-Prüfungen ohne `slot` brauchen keinen Eintrag, weil der Integrator sie selbst erneut ausführt. Hat die
-Übergabe sonst keine Prüfung, trage sie trotzdem ein, denn `handover` verlangt mindestens einen. Ergänze ohne
-Integration über Pull Requests `branch`, bei Integration über Pull Requests die Felder `pr-title` (eine nicht
-leere Zeile), `pr-body` (nicht leer, meist ein `|`-Blockskalar), `branch`, `base`, `last` (`true` oder
+Beginne jeden Bericht mit YAML-Frontmatter (`---` in der ersten Zeile) mit den Feldern `pr-title` (eine
+nicht leere Zeile), `pr-body` (nicht leer, meist ein `|`-Blockskalar), `branch`, `base`, `last` (`true` oder
 `false`), `pr` (Nummer des offenen Pull Requests), `head` (SHA der Spitze des übergebenen Pull Requests) und
 `pushed` (SHA beim ersten Push), die SHAs in Anführungszeichen, und `merge-method` (die Form aus der `regel`
 des Laufs). Bei Squash-Merge ergänze bei einer Ausnahme von der Zuschnittsregel `cut-exception: <Grund>`.
@@ -115,7 +107,7 @@ nie auf einem Vorgänger vor, dessen Abnahme offen ist oder über den der Nutzer
    ihn davor auf die neue `<basis>`: per Merge wie oben, wenn die gemerkte Spitze in `<basis>` enthalten ist
    (`git merge-base --is-ancestor <Spitze> <basis>`), sonst, etwa nach einem Squash-Merge, nur mit den eigenen
    Commits über `git rebase --onto <basis> <Spitze> <task-branch>`. Das ist zulässig, weil ein vorgebauter
-   Branch vor seiner Übergabe nie gepusht ist. Danach läuft die Übergabeprüfung wie oben einmal grün.
+   Branch vor seiner Übergabe nie gepusht ist. Übergib ihn danach wie oben.
 
 Solange du nur wartest, auf die Antwort einer Übergabe, auf einen Worker oder auf eine lange eigene Prüfung,
 darfst du einen nachweislich unabhängigen Task dieses Pakets von der aktuellen `<basis>` aus beginnen oder
@@ -125,7 +117,7 @@ bis die Antwort da ist, und übergib den nächsten Task erst danach. Gib einem `
 laufenden Task am nächsten geprüften Meilenstein als Checkpoint, arbeite am Grund, übergib erneut und mach
 danach weiter.
 
-Prüfe bei Integration über Pull Requests mit Squash-Merge den Zuschnitt vor dem ersten Push mit
+Prüfe bei Squash-Merge den Zuschnitt vor dem ersten Push mit
 `<run> cut --branch <task-branch> --base <basis>`, mit `--code-repo` für Code außerhalb der Steuerwurzel.
 `handover` weist einen Branch mit mehr als einem Nicht-Merge-Commit ohne `cut-exception` ebenso ab.
 
@@ -133,9 +125,9 @@ Prüfe bei Integration über Pull Requests mit Squash-Merge den Zuschnitt vor de
 
 Melde ohne Integrator jede eigene Integration vor ihrem Beginn mit `<run> integrate --task <id>` an, weil der
 Supervisor jederzeit einen zuschalten kann. Lautet die Antwort `handover`, ist ein Integrator zugeschaltet:
-Integriere nicht, übergib diesen und jeden weiteren Task nach „Übergeben“, lies vorher Punkt 2 der Leseliste,
-falls er zutrifft, und führe keine Schlussprüfung aus. Lautet sie `self`, integriere den Task selbst nach
-„Integration“ und „Nachweise und Delta-Prüfungen“ der Integrator-Rolle, mit diesen Abweichungen:
+Lande nicht, übergib diesen und jeden weiteren Task nach „Übergeben“ und führe keine Schlussprüfung aus.
+Lautet sie `self`, lande den Pull Request des Tasks selbst nach „Integration“ der Integrator-Rolle, mit diesen
+Abweichungen:
 
 - Wiederhole die Prüfung aus Schritt 2 nicht, denn du hast sie schon gemacht.
 - Löse einen Konflikt selbst im Task-Branch, statt ihn zurückzugeben.
@@ -143,38 +135,29 @@ falls er zutrifft, und führe keine Schlussprüfung aus. Lautet sie `self`, inte
   "<sha>"`. Das schließt die Anmeldung, ebenso dein `done` und jede deiner Übergaben. Übergib deshalb erst,
   wenn keine eigene Integration mehr läuft.
 - Endest du ohne Rest und zeigt `<run> report` unter `integrator.attached` `false`, führe vorher die
-  Schlussprüfung der Integrator-Rolle auf deinem Endstand aus, ohne auf `end` zu warten, und nenne ihr
-  Ergebnis in `done --text`.
+  Schlussprüfung der Integrator-Rolle aus, ohne auf `end` zu warten, und nenne ihr Ergebnis in `done --text`.
 
-## Rote Schlussprüfung korrigieren
+## Rote Schlussprüfung zurücknehmen
 
-Nennt dein Auftrag statt eines Pakets die rote Schlussprüfung eines beendeten Laufs, bist du der einzige
-Schreiber des Kontroll-Branches. Übergabe, Rückfrage und `done` entfallen, weil der Lauf beendet ist. Es
-gelten Punkt 1 und 3 der Leseliste.
+Nennt dein Auftrag statt eines Pakets die rote Schlussprüfung eines beendeten Laufs, nimm die Änderung zurück,
+die sie verursacht. Übergabe, Rückfrage und `done` entfallen, weil der Lauf beendet ist. Es gilt Punkt 1 der
+Leseliste. Korrigiere nichts auf dem Kontroll-Branch.
 
-1. **Befund:** Lies die roten Prüfungen mit `<run> report --notes final` und stelle die Ursache auf dem
-   Endstand des Kontroll-Branches fest, ohne die Prüfung dafür vollständig zu wiederholen.
-2. **Korrektur:** Behebe nur diese Ursache mit der kleinsten Änderung in einem eigenen Worktree von `<basis>`
-   nach „Einen Task ausführen“. Belegt der Nachweis einen Fehler im Produkt, behebe ihn dort, statt die Prüfung
-   anzupassen. Ziel, Scope und Abnahmekriterien der integrierten Tasks änderst du nicht, und du nimmst keinen Task
-   zurück.
-3. **Nachweis:** Führe auf dem korrigierten Stand die schnellen gemeinsamen Prüfungen und die gesamte
-   Schlussprüfung über `slot` aus. Ist sie wieder rot, entscheidet der neue Nachweis:
-   - **Dieselbe Ursache:** Dir bleibt genau eine weitere Korrektur aus neuem Nachweis. Besteht die Ursache
-     auch nach der zweiten, handle nach Schritt 5.
-   - **Andere Ursache:** Scheitert die Prüfung an einer anderen Stelle mit anderem Nachweis, ist die vorige
-     Ursache behoben. Beginne für die neue im selben Worktree bei Schritt 1, mit wieder zwei Korrekturen.
-   - **Obergrenze:** Korrigiere insgesamt höchstens fünf Ursachen. Zeigt die Prüfung eine sechste, handle nach
-     Schritt 5.
-4. **Integration:** Integriere den grünen Stand selbst nach „Integration“ der Integrator-Rolle samt dem dort
-   aufgeschobenen Push und nenne im Commit die behobene Prüfung.
-5. **Ohne Erfolg:** Ist eine Grenze aus Schritt 3 erreicht oder braucht die Korrektur eine Entscheidung, die du
-   im Lauf den Supervisor fragen würdest, integriere und pushe nichts, lass den Worktree als Checkpoint stehen
-   und protokolliere mit `<run> log --type risiko --text "<Prüfung>: <behobene Ursachen, offene Ursache mit
-   Nachweis, geprüfte Korrekturen, Branch>"`.
+1. **Befund:** Lies die roten Prüfungen mit `<run> report --notes final` und ihre Meldungen auf der
+   Plattform, ohne eine Prüfung zu wiederholen. Bestimme die Commits von `origin/<control-branch>` seit dem
+   letzten Commit mit grünem Status.
+2. **Revert:** Belegt der Befund unter diesen Commits eindeutig die Änderung eines einzigen Pull Requests als
+   Ursache, nimm sie in einem eigenen Worktree von `<basis>` per Revert zurück, öffne dafür einen Pull Request,
+   der die rote Prüfung nennt, und lande ihn selbst nach „Landen“ in Integration über Pull Requests. Öffne den
+   zurückgenommenen Task mit dem Befund nach der Bindung wieder, als `ready`, wenn der Befund die Ursache des
+   Fehlers klärt, sonst als `draft` mit der offenen Frage.
+3. **Ohne eindeutige Ursache:** Ist die Ursache nicht eindeutig, lässt sich der Revert nicht konfliktfrei
+   erstellen oder landet er nicht, lass den Kontroll-Branch, wie er ist, und protokolliere mit `<run> log
+   --type entscheiden --text "<Prüfung>: <Befund>. Commits seit dem letzten grünen Status: <SHA und Betreff
+   je Commit>"`.
 
-Ende mit wenigen Zeilen: je Prüfung grün mit Integrationscommit und behobenen Ursachen oder weiter rot mit
-offener Ursache und Branch.
+Ende mit wenigen Zeilen: je Prüfung den gelandeten Revert mit zurückgenommenem Task oder den Eintrag unter
+`entscheiden`.
 
 ## Rückfragen
 

@@ -37,8 +37,7 @@ alle Agents desselben Nutzers.
    danach über `git worktree list --porcelain`.
 
 Ein Worktree enthält nur versionierte Dateien. Ignorierte Dateien, eingebettete Repos und lokaler Zustand wie
-`.env` fehlen dort und werden nicht hineinkopiert. Prüfungen, die solche Inhalte brauchen, laufen im primären
-Arbeitsbaum, solange dort kein anderer Schreiber arbeitet.
+`.env` fehlen dort und werden nicht hineinkopiert.
 
 ## Namensraum
 
@@ -53,15 +52,15 @@ Agent-Identität.
 1. Lies das Register erneut und bestimme das Ziel eindeutig. Entferne nie den primären oder den aktuellen
    Arbeitsbaum.
 2. Prüfe im Ziel Status, nicht verfolgte Dateien, Branch, Upstream und nicht integrierte Commits. Das
-   Integrationsziel eines Sub-Branches ist sein Task-Branch, das eines Task-Branches der Kontroll-Branch.
-   Prüfe mit `git merge-base --is-ancestor <branch> <target>`, ob die Branch-Spitze darin enthalten ist. Nach
-   einem Merge-Commit genügt sie. Nach einem Squash- oder Rebase-Merge schlägt sie immer fehl. Dann gilt der
-   Nachweis der Landung: Der Pull Request des Branches ist gemergt, sein Merge-Commit liegt auf dem
-   Kontroll-Branch, und entweder hat `qatlas-run-tools.js land` oder `proof` ihn mit `tree`, `patch-id` oder
-   `merge-tree` belegt, oder `git rev-parse <merge-commit>^{tree}` ist gleich `git rev-parse <branch>^{tree}`
-   der zuletzt geprüften, unveränderten Branch-Spitze. Ist der Arbeitsbaum nicht sauber, das Ziel nicht
-   eindeutig festgestellt oder keiner der beiden Nachweise erbracht, entferne nichts und zeige den konkreten
-   Stand. Beanspruchte Arbeit eines laufenden oder unbekannten Workers bleibt.
+   Integrationsziel eines Sub-Branches ist sein Task-Branch, das eines Task-Branches
+   `origin/<control-branch>`. Prüfe mit `git merge-base --is-ancestor <branch> <target>`, ob die Branch-Spitze
+   darin enthalten ist. Nach einem Merge-Commit genügt sie. Nach einem Squash- oder Rebase-Merge schlägt sie
+   immer fehl. Dann gilt der Nachweis der Landung: Der Pull Request des Branches ist gemergt, sein
+   Merge-Commit liegt auf `origin/<control-branch>`, und entweder hat `qatlas-run-tools.js land` oder `proof`
+   ihn mit `tree`, `patch-id` oder `merge-tree` belegt, oder `git rev-parse <merge-commit>^{tree}` ist gleich
+   `git rev-parse <branch>^{tree}` der zuletzt geprüften, unveränderten Branch-Spitze. Ist der Arbeitsbaum
+   nicht sauber, das Ziel nicht eindeutig festgestellt oder keiner der beiden Nachweise erbracht, entferne
+   nichts und zeige den konkreten Stand. Beanspruchte Arbeit eines laufenden oder unbekannten Workers bleibt.
 3. Entferne einen sauberen, vollständig integrierten Arbeitsbaum mit `git worktree remove <path>` ohne
    `--force`. Entferne danach mit `rmdir` die leer gewordenen Zwischenordner unterhalb von `worktrees/`.
    `worktrees/` und der Zustandsordner selbst bleiben.

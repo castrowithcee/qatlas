@@ -8,15 +8,15 @@ description: >
 
 ## Zuständigkeit
 
-- **Kontroll-Branch:** der Branch, auf dem der Supervisor den Lauf beginnt und integrierte Ergebnisse landen.
-  Während Leads oder Integrator laufen, schreibt ihn nur der Integrator, ohne Integrator nur der Lead. Sein
-  Arbeitsbaum, normalerweise der primäre, dient nur der Integration und den gemeinsamen Prüfungen. Behandle
-  eine Änderung dieses Schreibers dort nie als fremde Änderung.
+- **Kontroll-Branch:** der Hauptbranch, auf dem der Supervisor den Lauf beginnt. Jeder Pull Request des
+  Laufs landet auf seinem Stand im Remote, `origin/<control-branch>`. Niemand im Lauf committet lokal auf ihn
+  oder pusht direkt auf ihn. Während Leads oder Integrator laufen, landet nur der Integrator, ohne Integrator
+  nur der Lead.
 - **Task-Branch:** die Arbeitslinie genau eines Tasks in einem eigenen Worktree nach dem Worktree-Vertrag.
   Die Berechtigung des Laufs deckt ihr Anlegen ab. Er gehört dem Lead des Tasks, ab der Übergabe bis zur
   Antwort dem Integrator.
 - Als Lead: Schreibe nur in Branches und Worktrees deiner eigenen Tasks. Ziehe, wechsle und committe im
-  primären Arbeitsbaum nichts, außer ohne Integrator für die Integration.
+  primären Arbeitsbaum nichts.
 - Sorge dafür, dass ein Arbeitsbaum nie zwei gleichzeitige Schreiber hat und ein Branch nie in zwei Worktrees
   ausgecheckt ist. Auch ein Test-, Build- oder Formatierungslauf, der Dateien, Caches oder Ausgaben erzeugt,
   ist Schreiben.
@@ -36,7 +36,7 @@ Sicherheitsisolation, nenne einen separaten Clone oder eine Sandbox als Vorausse
 
 Als Lead: Beanspruche deine Tasks selbst, setze `review`, `waiting` oder `draft` selbst und lege Entwürfe
 selbst an. Ist ein Task inzwischen fremd beansprucht oder sein Anspruch unklar, ändere nichts daran und frage
-den Supervisor. `done` setzt, wer integriert, nach Integration und Nachweis auf dem Kontroll-Branch.
+den Supervisor. `done` setzt, wer den Pull Request landet.
 
 ## Commits und Checkpoints
 
@@ -54,17 +54,14 @@ den Supervisor. `done` setzt, wer integriert, nach Integration und Nachweis auf 
 
 ## Integrieren
 
-- Als Integrator: Prüfe den vollständigen Commit- und Diff-Bereich jeder Übergabe gegen das Integrationsziel,
-  ordne jede Änderung dem Auftrag zu und integriere keine nicht zuordenbare Arbeit. Integriere Task-Branches
-  einzeln und prüfe vor jeder Integration erneut, ob die Spitze des Kontroll-Branches deinem zuletzt
-  geprüften Stand entspricht. Hat jemand anderes sie verändert, stoppe die Integration und frage den
-  Supervisor.
+- Als Integrator: Prüfe den vollständigen Commit- und Diff-Bereich jeder Übergabe gegen
+  `origin/<control-branch>`, ordne jede Änderung dem Auftrag zu und lande keine nicht zuordenbare Arbeit.
+  Lande Pull Requests einzeln.
 - Behalte Task-Branch und Worktree, bis die Integration bestätigt ist oder der Nutzer sie bewusst aufgibt.
   Entferne nach dem Worktree-Vertrag nur Worktrees und Branches, die dieser Lauf angelegt hat und die sauber
   und vollständig integriert sind.
 
 ## Tasks über mehrere Repos
 
-Integriere zuerst das Repo mit der Pull-Request-Pflicht, dann den Anteil desselben Tasks im anderen Repo per
-Fast-Forward, sonst per Merge-Commit. Rebase keine fremden Branches. Ungepushte Commits erscheinen gebündelt
-unter „Nicht gepusht“ im Abschlussblock.
+Gib jedem Repo-Anteil eines Tasks einen eigenen Pull Request in seinem Repo. Lande einen abhängigen Anteil
+erst, wenn der Anteil gelandet ist, von dem er abhängt. Rebase keine fremden Branches.
