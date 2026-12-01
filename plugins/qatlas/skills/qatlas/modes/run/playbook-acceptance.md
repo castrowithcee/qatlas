@@ -7,8 +7,8 @@ description: >
 
 # Abnehmen und integrieren
 
-Nimm als Lead die Ergebnisse deiner Worker ab, bevor du einen Task übergibst, und prüfe ein selbst
-umgesetztes Ergebnis ebenso. Nimm als Integrator jede Übergabe unabhängig davon erneut ab und lande sie.
+Nimm als Lead die Ergebnisse deiner Worker ab, bevor du einen Task landest, und lass ein selbst umgesetztes
+Ergebnis nach „Umsetzen“ in der [Lead-Rolle](lead.md#umsetzen) abnehmen.
 
 ## Abnahme prüfen
 
@@ -59,15 +59,16 @@ Die Strategie beantwortet die Kernfragen zu `TESTING.md` aus [Reservierte Datei
 füllen](../../../qatlas-core-filing/references/playbook-reserved-files.md) und für einen Lauf zusätzlich
 diese:
 
-1. Welche schnellen Prüfungen führt der Lead vor der Übergabe aus?
+1. Welche schnellen Prüfungen führt der Lead vor dem Push aus?
 2. Welche Prüfung meldet den Status am Commit, am Pull Request und am Kontroll-Branch?
 
 ## Korrekturbudget
 
 Der erste Umsetzungsversuch zählt nicht als Korrektur, ebenso wenig seine geplante Fortsetzung nach einem
 geprüften und gesicherten Meilenstein. Lass danach insgesamt höchstens zwei gezielte Korrekturversuche pro
-Task zu, auch wenn mehrere Abnahmekriterien betroffen sind. Jede Korrektur braucht neuen Nachweis und eine
-daraus abgeleitete Änderung. Bloßes Umformulieren, ein anderer Subagent oder eine neue Session setzt den
+Task zu, auch wenn mehrere Abnahmekriterien betroffen sind. Ein roter Status am Pull Request zählt als
+Korrekturversuch, außer er ist ein Flake. Ein Konflikt mit der Basis und eine Schranke außerhalb der eigenen
+Arbeit zählen nicht. Jede Korrektur braucht neuen Nachweis und eine daraus abgeleitete Änderung. Bloßes Umformulieren, ein anderer Subagent oder eine neue Session setzt den
 Zähler nicht zurück.
 
 Ist das Kriterium nach der zweiten Korrektur weiterhin nicht erfüllt, darfst du als Lead den Supervisor je
@@ -93,8 +94,8 @@ nachweislich unabhängige Tasks weiterlaufen.
 
 ## Dokumentationswirkung
 
-Entscheide als Lead über die Dokumentationswirkung jedes Tasks und nimm nötige Änderungen vor der Übergabe in
-den Task-Branch auf. Prüfe sie als Integrator in der Abnahme. Der Aufruf von `run` erlaubt dafür das
+Entscheide als Lead über die Dokumentationswirkung jedes Tasks, prüfe sie in der Abnahme und nimm nötige
+Änderungen vor dem Push in den Task-Branch auf. Der Aufruf von `run` erlaubt dafür das
 Nachziehen von Projektdokumentation, unabhängig von `edit`: Bring eine Aussage mit der kleinsten nötigen
 Änderung am bestehenden Ort auf den Stand, den der Task hergestellt hat. Eine Regel, Policy oder Entscheidung
 des Nutzers änderst du damit nicht, dafür gilt der Punkt zum Widerspruch unten. Protokolliere jede Änderung an
@@ -119,26 +120,23 @@ Abschlussblock unter `Angenommen` gezielt prüfen kann. Dabei gilt:
 - Behandle eine erklärte Dokumentationswirkung `Ändern` oder `Prüfen` als Abnahmekriterium. Lass `Keine` nur
   gelten, wenn der tatsächliche Diff keine verwandte Aussage entwertet.
 
-## Integrieren und abschließen
+## Landen und abschließen
 
-Halte als Integrator nach der Landung den Abschlussbericht aus dem Bericht des Leads nach dem maßgeblichen
-Vertrag am Task fest. Das Ergebnis der Abnahme steht dort, der Pull Request trägt höchstens eine Zeile dazu.
-Setze `done` nur, wenn alle Pull Requests des Tasks gelandet und alle Kriterien auf `origin/<control-branch>`
-belegt sind, und gleiche dabei den tatsächlichen Diff und das entstandene Verhalten mit der
-Ausführungsgrundlage ab.
+Halte nach der Landung den Abschlussbericht nach dem maßgeblichen Vertrag am Task fest. Das Ergebnis der
+Abnahme steht dort, der Pull Request trägt höchstens eine Zeile dazu. Setze `done` nur, wenn alle Pull
+Requests des Tasks gelandet und alle Kriterien auf `origin/<control-branch>` belegt sind, und gleiche dabei
+den tatsächlichen Diff und das entstandene Verhalten mit der Ausführungsgrundlage ab.
 
 ## An den Nutzer übergeben
 
 Übergib einen Task erst an den Nutzer, wenn integriert ist, was geprüft und in sich stimmig ist:
 
-- **Nur die Erprobung fehlt:** Sind alle Kriterien belegt, die sich ohne ihn belegen lassen, übergib
-  den Task als Lead wie jeden anderen an den Integrator und nenne die offene Erprobung im Bericht. Setze ihn als
-  Integrator nach der Integration auf `review` statt auf `done`. Verlangt der Taskvertrag eine Prüfung durch den Nutzer vor der
-  Integration, bleibt der Stand integrationsreif auf dem Task-Branch.
-- **Ein Teil ist fertig:** Übergib als Lead jeden geprüften Meilenstein an den Integrator, als Übergabe, die
-  nicht die letzte ist, bevor der Task an den Nutzer geht. Nur ein unfertiger Rest bleibt als Checkpoint auf
-  dem Task-Branch.
+- **Nur die Erprobung fehlt:** Sind alle Kriterien belegt, die sich ohne ihn belegen lassen, lande den Task
+  wie jeden anderen und setze ihn danach auf `review` statt auf `done`. Verlangt der Taskvertrag eine Prüfung
+  durch den Nutzer vor der Integration, bleibt der Stand integrationsreif auf dem Task-Branch.
+- **Ein Teil ist fertig:** Lande jeden abgenommenen Meilenstein, bevor der Task an den Nutzer geht. Nur ein
+  unfertiger Rest bleibt als Checkpoint auf dem Task-Branch.
 
-Wähle den Status und schreibe die Übergabe nach „Übergabe an den Nutzer“ der Backlog-Norm. Frage als Lead vor
+Wähle den Status und schreibe die Übergabe nach „Übergabe an den Nutzer“ der Backlog-Norm. Frage vor
 `review` zuerst den Supervisor, außer der Taskvertrag selbst weist die Erprobung dem Nutzer zu. Schreibe den
 Status nur so, wie „Planungssystem“ im Git-Workflow es regelt.

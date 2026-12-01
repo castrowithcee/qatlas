@@ -47,9 +47,9 @@ const mentions = (text, word) => new RegExp('(?<![\\w-])' + word.replace(/[.*+?^
   assert.ok(counted, 'qatlas-run.js no longer declares the counted log types as the object literal counts.');
   const evaluated = [...script.matchAll(/\bcount\('([a-z][a-z0-9-]*)'\)/g)].map(match => match[1]);
   assert.ok(evaluated.length, 'qatlas-run.js no longer evaluates note types with count(\'<type>\').');
-  const texts = ['run.md', 'lead.md', 'integrator.md'].map(name => read(...run, name)).join('\n');
+  const texts = ['run.md', 'lead.md'].map(name => read(...run, name)).join('\n');
   for (const type of new Set([...Object.keys(evaluate(counted[1])), ...evaluated])) {
-    assert.ok(mentions(texts, type), `qatlas-run.js counts the event type ${type}, but run.md, lead.md and integrator.md never name it.`);
+    assert.ok(mentions(texts, type), `qatlas-run.js counts the event type ${type}, but run.md and lead.md never name it.`);
   }
 }
 

@@ -10,13 +10,14 @@ Führe die Plattformschritte der [Integration über Pull Requests](playbook-git-
 Helfern der Lauf-Werkzeuge `<tools>` aus.
 
 - **Zugang:** Prüfe mit `gh auth status`, dass das Login im Ziel-Repo pushen, Pull Requests öffnen und mergen
-  darf. Leads und Integrator nutzen dasselbe Login. Öffne den Pull Request mit `gh pr create`.
+  darf. Supervisor und Leads nutzen dasselbe Login. Öffne den Pull Request mit `gh pr create`.
 - **Landen:** `<tools> land --pr <n> --report <file>`, mit `--repo <code-repo>` für Code außerhalb des
-  Kontrollverzeichnisses. `land` prüft den Head, wartet auf den Status, mergt in der Form aus `merge-method`
-  des Berichts, belegt sie und löscht den Remote-Branch. Meldet keine Prüfung einen Status, endet `land` mit
-  `timeout` und mergt nicht. Nutze sein `proof`-Ergebnis als Nachweis für das Aufräumen lokaler Worktrees und
-  Branches. Hast du einen Konflikt selbst gelöst, ergänze `--resolved`, damit `land` deinen Merge-Commit der
-  Basis als Head annimmt.
+  Kontrollverzeichnisses. `<file>` liegt unter `<tmp>` und beginnt mit YAML-Frontmatter (`---` in der ersten
+  Zeile) mit den Feldern `branch`, `pr-title` (eine nicht leere Zeile), `pr-body` (nicht leer, meist ein
+  `|`-Blockskalar) und `merge-method` (die Form aus der `regel` des Laufs). `land` prüft den Head gegen die
+  Spitze des lokalen Branches, wartet auf den Status, mergt in dieser Form, belegt sie und löscht den
+  Remote-Branch. Meldet keine Prüfung einen Status, endet `land` mit `timeout` und mergt nicht. Nutze sein
+  `proof`-Ergebnis als Nachweis für das Aufräumen lokaler Worktrees und Branches.
 - **Auto-Merge:** `land` setzt keinen. Erlaubt das Projekt ihn, nutze nicht `land`, sondern `gh pr merge <n>
   --auto --<merge|squash|rebase> --match-head-commit <head>`, und belege die Landung nach dem Merge nach
   „Landen“ in der Integration über Pull Requests.

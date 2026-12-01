@@ -1,6 +1,6 @@
 'use strict';
 
-// Shared frontmatter parser for handover reports (run handover check, land).
+// Frontmatter parser for the report file that land reads.
 // parseFrontmatter(text) returns null without frontmatter, else {data}. Errors carry a kind:
 // "load" (YAML parser not loadable), "yaml" (invalid YAML), "mapping" (not a mapping).
 const path = require('path');
