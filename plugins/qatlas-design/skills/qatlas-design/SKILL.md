@@ -25,8 +25,8 @@ tells over an empty page without them.
 
 In the commands below `<skill>` is this skill's folder. Run them from the project's root, so the
 working files land in `.qatlas/local/qatlas-design/` there. In a git repository that folder must be
-ignored: if `git check-ignore .qatlas/local/x` prints nothing, add `/.qatlas/local/` to `.gitignore`
-first. The scripts need Node 22+ and an installed Chrome, Edge or Chromium (set `CHROME_PATH` to its
+ignored: if `git check-ignore .qatlas/local/x` prints nothing, add `/.qatlas/local/` to
+`.git/info/exclude` first, which stays local and leaves the user's `.gitignore` untouched. The scripts need Node 22+ and an installed Chrome, Edge or Chromium (set `CHROME_PATH` to its
 executable if they do not find it), and install nothing. `draw.mjs` also keeps a history in
 `~/.qatlas/state/qatlas-design/history.json`: the time, the sector or kind and the ids dealt in the
 last 24 draws, so consecutive projects do not look alike. Set `QATLAS_DESIGN_HISTORY` to another path

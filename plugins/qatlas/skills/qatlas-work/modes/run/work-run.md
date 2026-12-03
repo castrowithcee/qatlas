@@ -28,7 +28,7 @@ dem Aufruf oder einer geltenden Agentendatei. Fehlt sie, bereite das Ergebnis bi
    Planungssystems. Lies jede gewählte Aufgabe vollständig. Wähle keine Aufgabe in `deferred`, außer der
    Aufruf nennt sie.
 2. **Regeln des Projekts:** Verlangen sie für eine Aufgabe einen Weg, den dieser Lauf nicht hat, etwa eine
-   Freigabe vor jeder Änderung oder einen eigenen Ablauf für bestimmte Dateien, lass diese Aufgabe
+   Zustimmung vor jeder Änderung oder einen eigenen Ablauf für bestimmte Dateien, lass diese Aufgabe
    unberührt und nenne sie mit Grund im Abschluss.
 3. **Sichern:** Prüfe, ob der Ordner in einem Git-Repo liegt. Wenn ja, lies
    [die Git-Norm](../../../qatlas-core-git/SKILL.md) und beginne nur von einem Stand, dessen offene

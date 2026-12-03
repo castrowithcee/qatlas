@@ -37,7 +37,7 @@ Zeilen messen, gilt hier: Eine Aufgabe hat ein Ergebnis, das für sich abgenomme
   Reihenfolge ist keine Abhängigkeit und steht nur in der Reihenfolge des Planungssystems.
 - **Ort des Ergebnisses nennen:** Jede Aufgabe sagt, wo ihr Ergebnis liegt. Zwei Aufgaben, die dieselbe Datei
   ändern, sind eine Abfolge oder eine Aufgabe.
-- **Abnahme durch den Nutzer nur mit Grund:** Schreibe in „Erledigt, wenn“ nur dort, dass der Nutzer
+- **Durchsicht durch den Nutzer nur mit Grund:** Schreibe in „Erledigt, wenn“ nur dort, dass der Nutzer
   beurteilt, wo das Vorhaben, eine Regel des Projekts oder eine Außenwirkung es verlangt. Der Rest wird ohne
   ihn fertig.
 - **Außenwirkung ausdrücklich:** Eine Aufgabe, die etwas versendet, veröffentlicht oder in einem fremden
