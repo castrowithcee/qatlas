@@ -1,36 +1,27 @@
 # Qatlas
 
-Qatlas ist ein Arbeitsfundament für Coding-Agents wie Claude Code und Codex. Es gibt Agent, Mensch und Projekt
-eine gemeinsame Ordnung, damit Arbeit über Sitzungen, Agenten und Geräte hinweg nachvollziehbar, sparsam und
-sicher bleibt.
+Qatlas gibt Coding-Agents wie Claude Code und Codex ein Gedächtnis und eine Ordnung, die im Repo liegen. So
+weiß die nächste Sitzung, der andere Agent und das zweite Gerät, was im Projekt gilt.
 
-| Problem | Antwort von Qatlas |
+| Ohne Qatlas | Mit Qatlas |
 |---|---|
-| Wissen geht zwischen Sitzungen verloren | Projektwissen, Entscheidungen und Merkzettel liegen im Repo und werden beim Start jeder Sitzung als kurzer Einstieg geladen |
-| Agenten suchen blind und verbrauchen dabei viel | Ein Wegweiser führt vom Einstieg zur passenden Datei, statt ganze Ordner zu lesen |
-| Die Ablage wuchert | Jede Datei hat einen festen Ort, Namen und Steckbrief |
-| Planung franst aus | Je Projekt gibt es genau ein maßgebliches Planungssystem, im Repo oder extern, ohne Kopie |
-| Parallele Agenten stören einander | Jede Aufgabe bekommt einen eigenen Arbeitsbaum, und nur eine Rolle führt Ergebnisse zusammen |
-| Sensible Daten landen im Repo | Eine Schutzprüfung sucht vor jedem Commit nach Zugangsdaten und personenbezogenen Daten |
+| Jede Sitzung beginnt bei null | Projektwissen, Entscheidungen und Memory liegen im Repo und werden beim Start geladen |
+| Der Agent liest ganze Ordner, um etwas zu finden | Ein Einstieg nennt, welche Datei vor welcher Arbeit zu lesen ist |
+| Dateien landen irgendwo | Jede Datei hat einen festen Ort und einen festen Namen |
+| Aufgaben stehen in Chats und Notizen | Je Projekt gibt es genau ein Planungssystem, im Repo oder extern |
+| Parallele Agenten überschreiben sich | Jede Aufgabe bekommt einen eigenen Arbeitsbaum und einen eigenen Pull Request |
+| Zugangsdaten rutschen in einen Commit | Eine Prüfung sucht vor jedem Commit nach Zugangsdaten und personenbezogenen Daten |
 
-Drei Grundsätze gelten überall:
+Drei Dinge gelten immer:
 
-- Was im Repo steht, gilt. Anweisungen des Nutzers und des Projekts haben immer Vorrang vor Qatlas.
-- Von selbst wirkt nur Kontext. Werkzeuge und Arbeitsschleifen starten nur auf deinen Aufruf.
-- Qatlas erklärt und ordnet. Es entscheidet nicht für dich.
-
-## Voraussetzungen
-
-- Claude Code oder Codex
-- Git
-- Node.js ab Version 18.15 im Suchpfad. Ohne Node laden die Hooks weder Regeln noch Projektzustand. Der Start
-  einer Sitzung nennt das in einer Zeile.
-- Windows ist nicht am Gerät geprüft. Claude Code braucht dort Git for Windows, weil die Hooks in Git Bash
-  laufen. Unter Codex auf Windows ist offen, ob die Hooks laufen.
-- Für das Pack `qatlas-design` Node.js ab Version 22, ein installiertes Chrome, Edge oder Chromium und
-  Internetzugang.
+- Deine Anweisungen und die des Projekts gehen vor.
+- Von selbst wirkt nur Kontext. Werkzeuge und Arbeitsschleifen startest du.
+- Qatlas ordnet und erklärt. Es entscheidet nicht für dich.
 
 ## Installation
+
+Du brauchst Claude Code oder Codex, Git und Node.js ab Version 18.15. Fehlt Node, sagt der Start einer Sitzung
+das in einer Zeile, und Qatlas lädt nichts.
 
 **Claude Code**
 
@@ -39,8 +30,8 @@ Drei Grundsätze gelten überall:
 /plugin install qatlas@qatlas
 ```
 
-Dasselbe in der Kommandozeile: `claude plugin marketplace add castrowithcee/qatlas` und
-`claude plugin install qatlas@qatlas`. Ein Update holst du mit `claude plugin marketplace update qatlas` und
+In der Kommandozeile heißt dasselbe `claude plugin marketplace add castrowithcee/qatlas` und
+`claude plugin install qatlas@qatlas`. Ein Update holen `claude plugin marketplace update qatlas` und
 `claude plugin update qatlas@qatlas`.
 
 **Codex**
@@ -50,63 +41,71 @@ codex plugin marketplace add castrowithcee/qatlas
 codex plugin add qatlas@qatlas
 ```
 
-Starte danach eine neue Sitzung. In der Sitzung zeigt `/plugins` alle Plugins des Marketplaces. Ein Update
-holst du mit `codex plugin marketplace upgrade qatlas`.
+Starte danach eine neue Sitzung. Ein Update holt `codex plugin marketplace upgrade qatlas`.
+
+Auf Windows ist Qatlas nicht am Gerät geprüft. Claude Code braucht dort Git for Windows, weil die Hooks in Git
+Bash laufen. Ob sie unter Codex auf Windows laufen, ist offen.
 
 ## Erste Schritte
 
 Einen Skill rufst du in Claude Code mit `/<name>` auf, in Codex mit `$<name>` oder über das Menü `/skills`.
 
-1. `qatlas-core init` richtet ein Projekt ein, ohne Rückfrage und ohne etwas Vorhandenes zu ersetzen: Git-Repo,
-   `AGENTS.md`, `CLAUDE.md`, `README.md`, den Wissensraum `.qatlas-brain/` und deine persönliche Bibliothek
-   `~/qatlas/`.
-2. `qatlas-help` führt dich wie ein Handbuch durch alles Weitere.
-3. `qatlas-core doctor` prüft jederzeit den Zustand, ohne etwas zu ändern.
+1. `qatlas-core init` richtet das Projekt ein und ersetzt nichts Vorhandenes: Git-Repo, `AGENTS.md`,
+   `CLAUDE.md`, `README.md`, den Wissensraum `.qatlas-brain/` und deine Bibliothek `~/qatlas/`.
+2. `qatlas-help` führt dich durch alles Weitere.
+3. `qatlas-core doctor` prüft den Zustand und ändert nichts.
 
 ## Die Arbeitsschleife
 
-Vier Schritte, jeder mit eigenem Aufruf. Keiner startet von selbst den nächsten.
+Vier Schritte, jeder mit eigenem Aufruf. Keiner startet den nächsten.
 
 | Schritt | Aufruf | Was passiert |
 |---|---|---|
-| Ziel klären | `qatlas goal [Idee, Task oder Datei] [--check]` | Ein Gespräch macht aus einer Idee einen bestätigten Plan. Es ändert nichts |
+| Ziel klären | `qatlas goal [Idee, Task oder Datei] [--check]` | Im Gespräch wird aus einer Idee ein bestätigter Plan |
 | Zuschneiden | `qatlas shape [Datei, Task oder backlog]` | Aus dem Plan werden kleine, ausführungsreife Aufgaben im Planungssystem |
-| Ausführen | `qatlas run [Scope] [--limit <n\|0>]` | Unteragenten arbeiten die reifen Aufgaben parallel ab, ohne dass du dabei sein musst |
-| Übergaben abschließen | `qatlas review [Scope]` | Du bekommst einzeln vorgelegt, was nur du entscheiden, prüfen oder tun kannst |
+| Ausführen | `qatlas run [Scope] [--limit <n\|0>]` | Agenten arbeiten die Aufgaben parallel ab, ohne dass du dabei bist |
+| Abschließen | `qatlas review [Scope]` | Du bekommst einzeln vorgelegt, was nur du entscheiden, ausprobieren oder tun kannst |
 
-`goal` ist freiwillig. Wer schon weiß, was er will, beginnt mit `shape`.
+`goal` ist freiwillig. Wer weiß, was er will, beginnt mit `shape`.
 
-Der Lauf bringt jede Aufgabe über einen Pull Request auf den Hauptbranch, belegt durch den Status, den eine
-Prüfung deines Projekts am Commit meldet. Er startet nur mit Code-Plattform, einer Erlaubnis für Push, Pull
-Request und Merge aus deinen Anweisungen oder denen des Projekts und einem Planungssystem außer dem lokalen
-Backlog. Er veröffentlicht nichts, liefert nichts aus und tut nichts Unumkehrbares.
+Ein Lauf bringt jede Aufgabe über einen Pull Request auf den Branch, den dein Projekt dafür nennt, sonst auf
+den Hauptbranch. Als Nachweis zählt der Status, den eine Prüfung deines Projekts am Commit meldet. Der Lauf
+braucht deshalb eine Code-Plattform, ein Planungssystem außerhalb des Repos und deine Erlaubnis für Push, Pull
+Request und Merge. Er veröffentlicht nichts und liefert nichts aus.
 
-### Arbeit ohne Code-Plattform
+Was dein Projekt anders macht als der Standard, etwa das Ziel der Integration oder die Form des Merges, steht
+in seinen eigenen Dateien. Qatlas fragt danach, bevor es darauf aufbaut, und trägt deine Antwort dort ein.
 
-`qatlas-work` ist eine zweite Schleife mit denselben vier Schritten: `qatlas-work goal`, `shape`, `run` und
-`review`. Sie ist für Arbeit gedacht, die keinen Pull Request braucht, etwa Texte, Konzepte, Vorlagen oder
-Büroarbeit. Der Lauf führt Aufgaben, die aufeinander aufbauen, der Reihe nach aus und Unabhängiges parallel,
-sichert in einem Git-Repo jede Aufgabe als eigenen Commit und pusht nichts. Der lokale Backlog genügt. Du
-wählst mit dem Aufruf, welche Schleife zu deiner Arbeit passt.
+### Arbeit ohne Pull Request
+
+`qatlas-work` ist eine zweite Schleife mit denselben vier Schritten, für Texte, Konzepte, Vorlagen oder
+Büroarbeit. Der Lauf arbeitet Aufgaben, die aufeinander aufbauen, der Reihe nach ab und Unabhängiges parallel.
+In einem Git-Repo sichert er jede Aufgabe als eigenen Commit und pusht nichts. Die mitgelieferte Aufgabenliste
+im Repo genügt dafür.
 
 ## Was von selbst geschieht
 
-Nach der Installation verändert Qatlas nichts in deinem Projekt. Es gibt dem Agenten beim Start einer Sitzung
-Kontext mit und erinnert ihn nach Dateiänderungen an Regeln des Wissensraums. Kein Hook blockiert, ändert oder
-verwirft eine deiner Dateien.
+- Beim Start einer Sitzung bekommt der Agent die Regeln von Qatlas, den Einstieg ins Projektwissen und die
+  Übersicht von Memory und Planung.
+- Nach einer Dateiänderung erinnert ein Hook an Regeln des Wissensraums, etwa wenn eine Datei zu lang wird.
+- Was du ausdrücklich als dauerhaft sagst, trägt der Agent ins Projektwissen ein und nennt es dir in einer
+  Zeile. Was er nur ableitet, schlägt er vor.
+- Sein Memory führt der Agent im Repo. In Claude Code lehnt ein Hook Schreibversuche ins lokale Memory des
+  Hosts ab und nennt das Repo als Ziel. Das lässt sich abschalten.
+- Während eines Laufs setzen Hooks in Claude Code die eingestellte Modellwahl durch und halten die Sitzung
+  offen, solange der Lauf nicht beendet ist.
 
-Der Agent lädt fünf Kern-Skills selbst, sobald der Anlass eintritt: Wissen finden, Dateien ablegen, im
-Planungssystem arbeiten, Git sicher bedienen und Einstellungen ändern.
+Sonst schreibt Qatlas nur auf deinen Aufruf in dein Projekt.
 
 ## Wo Qatlas etwas ablegt
 
 | Ort | Inhalt |
 |---|---|
-| `.qatlas-brain/` im Repo | Der Wissensraum: Absicht, Regeln, Wissen, Merkzettel und der Wegweiser zur Planung |
+| `.qatlas-brain/` im Repo | Der Wissensraum: Absicht, Regeln, Wissen, Memory und die Bindung an die Planung |
 | `.qatlas/plugins/config.json` im Repo | Einstellungen des Projekts |
 | `.qatlas/local/` im Repo | Arbeitsdateien dieses Checkouts, nie versioniert |
-| Zweig `qatlas-backlog` im Repo | Die mitgelieferte Aufgabenliste, getrennt von der Geschichte des Codes |
-| `~/qatlas/` | Deine persönliche Bibliothek mit der globalen Arbeitsvereinbarung `AGENTS.qatlas.md` |
+| Branch `qatlas-backlog` im Repo | Die mitgelieferte Aufgabenliste, getrennt von der Historie des Codes |
+| `~/qatlas/` | Deine Bibliothek mit der Arbeitsvereinbarung `AGENTS.qatlas.md`, die für alle Projekte gilt |
 | `~/.qatlas/` | Technischer Zustand: persönliche Einstellungen, Statuszeile, Laufprotokolle, Arbeitsbäume |
 
 ## Plugins
@@ -115,16 +114,21 @@ Planungssystem arbeiten, Git sicher bedienen und Einstellungen ändern.
 |---|---|
 | `qatlas` | Das Fundament und die einzige Standardinstallation |
 | `qatlas-dev` | Optional. Methode für Codearbeit: die kleinste Änderung, die eine Aufgabe vollständig löst, dazu Review einer Änderung und Audit eines Repos |
-| `qatlas-design` | Optional. Art Direction für Webseiten und App-Screens, geprüft in einem echten Browser. Es lädt Bilder aus offenen Sammlungen, und die fertige Seite bindet Schriften und Skripte fremder Server ein, solange sie nicht lokal abgelegt sind |
-Die optionalen Packs brauchen `qatlas`.
+| `qatlas-design` | Optional. Art Direction für Webseiten und App-Screens, geprüft in einem echten Browser |
+
+Die optionalen Packs brauchen `qatlas`. `qatlas-design` braucht zusätzlich Node.js ab Version 22, Chrome, Edge
+oder Chromium und Internetzugang. Es lädt Bilder aus offenen Sammlungen, und die fertige Seite bindet
+Schriften und Skripte fremder Server ein, solange du sie nicht lokal ablegst.
 
 ## Unterschiede zwischen den Hosts
 
 | Thema | Claude Code | Codex |
 |---|---|---|
-| Rollen im Lauf | eigene Agententypen für Lead und Worker | allgemeiner Unteragent, der die Rollendatei liest |
-| Modellwahl im Lauf | wird erzwungen | setzt allein der Agent |
+| Rollen im Lauf | eigene Agententypen für Lead und Worker | allgemeiner Subagent, der die Rollendatei liest |
+| Modellwahl im Lauf | wird durchgesetzt | setzt allein der Agent |
+| Lokales Memory des Hosts | Schreibversuche werden abgelehnt | nur per Anweisung, kein Hook erreicht es |
 | Statuszeile | eigene Zeile mit 13 Bausteinen | Auswahl aus den eingebauten Feldern |
+
 ## Fehler melden
 
 Unter https://github.com/castrowithcee/qatlas/issues mit der Vorlage für Fehlermeldungen. Trage dort keine
