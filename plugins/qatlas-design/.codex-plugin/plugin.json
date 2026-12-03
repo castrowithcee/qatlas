@@ -1,6 +1,6 @@
 {
   "name": "qatlas-design",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Design pack: researched art direction, a strict no-ornament house style checked in a real browser, and a look-and-fix loop for web pages and app screens. Needs Node 22, Chrome and internet access. Requires qatlas.",
   "author": { "name": "Qatlas" },
   "homepage": "https://github.com/castrowithcee/qatlas",
