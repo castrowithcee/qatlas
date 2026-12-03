@@ -1,9 +1,9 @@
-# Test scripts of every pull request on main, reported as the status "checks".
+# Test scripts of every pull request on main or dev, reported as the status "checks".
 name: PR checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 permissions:
   contents: read
