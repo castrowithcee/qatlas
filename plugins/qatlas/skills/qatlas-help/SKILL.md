@@ -26,7 +26,7 @@ Was möchtest du wissen? Wähle ein Thema oder stelle einfach deine Frage.
 | Thema | Inhalt |
 |---|---|
 | `intro` | Was Qatlas ist, welche Probleme es löst und wo es Dinge ablegt |
-| `flow` | Wie die Arbeit mit Qatlas von der Einrichtung bis zur Abnahme abläuft |
+| `flow` | Wie die Arbeit mit Qatlas von der Einrichtung bis zum Abschluss abläuft |
 | `skills` | Welche Skills es gibt und wann sie greifen |
 | `config` | Was sich einstellen lässt und was die Einstellungen bewirken |
 | `card` | Alle Befehle auf einen Blick |

@@ -41,7 +41,7 @@ Kläre nur, was noch offen ist, schrittweise und mit eigener Empfehlung, wo eine
   und wer liefert es?
 - **Vorgaben:** Was gilt für Ton, Sprache, Länge, Marke, Recht oder Form?
 - **Frist:** Bis wann wird was gebraucht und was hängt daran?
-- **Abnahme:** Was will der Nutzer selbst sehen, bevor es als fertig gilt, und was darf ohne ihn fertig
+- **Durchsicht:** Was will der Nutzer selbst sehen, bevor es als fertig gilt, und was darf ohne ihn fertig
   werden?
 - **Außenwirkung:** Soll etwas versendet, veröffentlicht oder in einem fremden System geändert werden, und
   darf der Agent das tun?
@@ -55,6 +55,6 @@ keine Zeitpläne mit Scheingenauigkeit.
 Erkläre den Plan nicht eigenmächtig für fertig. Zeige ihn vollständig und bitte um Bestätigung oder Korrektur,
 sobald jede klärbare Frage beantwortet oder ausdrücklich zurückgestellt ist. Gib nach der Bestätigung ein
 kompaktes Briefing nur im Chat aus: das Vorhaben in einem Satz, Empfänger und Zweck, Ergebnis mit Form und
-Ort, Umfang und Abgrenzung, Material, Vorgaben und Frist, was der Nutzer selbst abnimmt, getroffene
+Ort, Umfang und Abgrenzung, Material, Vorgaben und Frist, was der Nutzer selbst durchsieht, getroffene
 Entscheidungen, Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, mit Zieldatei und zurückgestellte Fragen
 mit Grund. Schließe danach und führe nichts aus.
