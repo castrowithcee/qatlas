@@ -262,7 +262,7 @@ finish.
 ### 8. Look
 
 Passing the gate means nothing banned was measured. It does not mean the page is good. Open the
-screenshots the inspector lists (every viewport, with your image viewer or Read tool) and critique them
+screenshots the inspector lists (every viewport, with your image viewer) and critique them
 with `references/critique.md`: the fourteen passes, the Awwwards-weighted score, the caps. Write the critique
 down in its format, fix the top three problems, run the inspector again the same way, look again.
 Three rounds at most.

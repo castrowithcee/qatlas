@@ -80,8 +80,8 @@ mit Tests verkettet, und einen Befehl, den die Projektvorgaben einer exklusiven 
 dem Kopfkommentar des Skripts. Führe solche längeren Läufe selbst aus, im Vordergrund oder über die
 Hintergrundausführung des Hosts mit ihrer Abschlussmeldung, und warte auf diese Meldung, nie mit `sleep`,
 Schleifen, Monitoren oder Abfragen von Prozessen, Lock-Ordnern oder Ausgabedateien. Gib einem Worker nur
-Prüfungen, die absehbar in unter zwei Minuten enden, etwa Formatierung, statische Analyse oder einen gezielten
-Test seiner Änderung, und trage ihm kein höheres Befehls-Timeout auf.
+Prüfungen innerhalb seiner Zeitgrenze, etwa Formatierung, statische Analyse oder einen gezielten Test seiner
+Änderung, und trage ihm kein höheres Befehls-Timeout auf.
 
 Weicht ein Worker belegt von Modell oder Effort seines Profils ab, halte an und protokolliere die Abweichung
 als `abweichung`.

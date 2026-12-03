@@ -13,8 +13,9 @@ ohne das Ziel erneut zu klären.
 
 Der Aufruf erlaubt nur Gespräch und lesende Untersuchung. Ändere keine Datei, kein Planungssystem, keinen
 Status und keinen externen Zustand, und beginne keine Umsetzung. Zerlege nicht in Aufgaben. Starte keinen
-weiteren Modus selbst. Einzige Ausnahme: Verlangt der Nutzer das bestätigte Ergebnis als Datei, schreibe es
-nach `.qatlas-brain/zone-export/goal-<slug>.md`, ohne `.qatlas-brain/` an den Ort, den er nennt.
+weiteren Modus selbst. Zwei Ausnahmen: Verlangt der Nutzer das bestätigte Ergebnis als Datei, schreibe es
+nach `.qatlas-brain/zone-export/goal-<slug>.md`, ohne `.qatlas-brain/` an den Ort, den er nennt. Und halte
+fest, was nach dem gemeinsamen Vertrag keine Bestätigung braucht.
 
 ## Eingang
 
@@ -55,5 +56,5 @@ Erkläre den Plan nicht eigenmächtig für fertig. Zeige ihn vollständig und bi
 sobald jede klärbare Frage beantwortet oder ausdrücklich zurückgestellt ist. Gib nach der Bestätigung ein
 kompaktes Briefing nur im Chat aus: das Vorhaben in einem Satz, Empfänger und Zweck, Ergebnis mit Form und
 Ort, Umfang und Abgrenzung, Material, Vorgaben und Frist, was der Nutzer selbst abnimmt, getroffene
-Entscheidungen, Dauerhaftes fürs Projekt nach dem gemeinsamen Vertrag mit Zieldatei und zurückgestellte Fragen
+Entscheidungen, Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, mit Zieldatei und zurückgestellte Fragen
 mit Grund. Schließe danach und führe nichts aus.

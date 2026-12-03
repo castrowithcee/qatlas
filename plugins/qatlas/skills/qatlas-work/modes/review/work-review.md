@@ -37,6 +37,6 @@ löse keine Außenwirkung aus und lass keine Entwürfe reifen.
 
 ## Abschluss
 
-Lege, sobald jede Übergabe beantwortet oder übersprungen ist, das Dauerhafte fürs Projekt nach dem gemeinsamen
-Vertrag als letzte Karte mit nummerierten Punkten vor. Hat der Lauf Dateien in einem Git-Repo geändert, lege
+Lege, sobald jede Übergabe beantwortet oder übersprungen ist, das Dauerhafte fürs Projekt, das noch eine
+Bestätigung braucht, als letzte Karte mit nummerierten Punkten vor. Hat der Lauf Dateien in einem Git-Repo geändert, lege
 nach [der Git-Norm](../../../qatlas-core-git/SKILL.md) genau einen lokalen Commit darüber an. Pushe nichts.

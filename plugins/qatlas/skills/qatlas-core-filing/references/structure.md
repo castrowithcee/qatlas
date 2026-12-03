@@ -98,9 +98,7 @@ Lege im Wissensraum nie einen weiteren Ordner oder Unterordner an, außer der Nu
 ausdrücklich. Einzige Ausnahme ist `zone-import/processed/<yyyy-mm>/`. Inhalt, der in keinen Ordner und keine reservierte Datei passt, ist eine
 Frage an den Nutzer, kein Grund für einen neuen Ordner.
 
-- Aktualisiere bestehende Memories, statt sie zu duplizieren. Neue Memories entstehen auch auf ausdrückliche
-  Bitte des Nutzers und bekommen genau eine Indexzeile. Mit `memory.enable: false` lege keine Memory-Dateien
-  an.
+- Memories führst du nach „Memory“ in [Projektwissen aktuell halten](playbook-keep-current.md).
 - Nur erfolgreich verarbeitete Originale ziehen von `zone-import/` nach `processed/<yyyy-mm>/`. Ein Original
   zu archivieren ist Routine, eine Zone zu leeren ist ein Löschen. Lege nie von dir aus etwas in
   `zone-export/` ab.

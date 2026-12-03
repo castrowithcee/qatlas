@@ -62,8 +62,23 @@ Fundstelle. Schreibe es, sobald es anfällt, nicht erst am Ende.
   Memory als solche Regel, schlage den Umzug vor und entferne es danach.
 - Schreibe nie in das lokale Memory des Hosts, solange das Projekt ein Repo-Memory hat: Es zieht nicht mit dem
   Repo um, und kein anderer Agent sieht es.
-- Halte den Index klein, weil er in jeder Session geladen wird: Entferne ein Memory, das nicht mehr stimmt.
-- Ohne Repo-Memory entfällt dieser Abschnitt.
+- Aktualisiere ein bestehendes Memory, statt ein zweites anzulegen. Ein neues bekommt genau eine Zeile im
+  Index `MEMORY.md`. Halte den Index klein, weil er in jeder Session geladen wird: Entferne ein Memory, das
+  nicht mehr stimmt.
+- Ein Memory entsteht auch auf ausdrückliche Bitte des Nutzers.
+- Ohne Repo-Memory, also mit `memory.enable: false` oder ohne `.qatlas-brain/`, entfällt dieser Abschnitt.
+
+### Sichern
+
+Sichere in einem Git-Repo, was du nach „Sofort festhalten“ oder „Memory“ geschrieben hast, als eigenen lokalen
+Commit nach der Git-Norm, nur mit diesen Dateien und ohne Push. Dieses Verfahren ist der Auftrag dafür. So
+bleibt der Arbeitsbaum sauber, und der Eintrag überlebt die Session.
+
+- Endet der laufende Modus mit einem eigenen Sammelcommit, nimmt dieser die Dateien auf.
+- Verbietet eine Vorgabe des Projekts einen Commit ohne Zustimmung, committe nicht und nenne die Dateien in
+  deiner Meldung.
+- Als Subagent schreibst du weder Projektwissen noch Memory: Nenne den Punkt in deiner Rückgabe. Es trägt
+  ihn ein, wer mit dem Nutzer spricht.
 
 ## Geänderte Grundlage
 

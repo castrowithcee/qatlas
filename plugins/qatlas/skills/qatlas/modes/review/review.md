@@ -13,7 +13,7 @@ jede Karte so, dass er dafür keinen Task suchen oder lesen muss.
 ## Aufruf
 
 Nimm bei `review [Scope]` einen Task, ein Projekt oder ohne Scope alle offenen Übergaben des maßgeblichen
-Planungssystems. `review` kennt keine Flags und ändert gesperrte Projektdokumentation nur nach „Abschluss“.
+Planungssystems. `review` kennt keine Flags und ändert gesperrte Projektdokumentation nur nach dem gemeinsamen Vertrag.
 Lies den aktuellen Stand, ändere Status und Entscheidungen im maßgeblichen Planungssystem und lege am
 vollständigen Ende einen lokalen Sammelcommit an. Setze nichts um, starte keine Worker und keine technischen
 Tests, integriere nichts, löse keine externe Wirkung aus und pushe nichts.

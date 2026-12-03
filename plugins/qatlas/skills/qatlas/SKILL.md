@@ -17,7 +17,7 @@ Ein Modus autorisiert nie stillschweigend den nächsten.
 
 Arbeite nach diesem Skill, soweit das Projekt nichts anderes vorgibt. Eine Vorgabe des Projekts hat Vorrang.
 Einzige Ausnahme: Im Lauf führt nur ein Pull Request auf das Integrationsziel des Projekts, auch in einem
-Projekt, das sonst direkt dorthin pusht. Welcher Branch das Ziel ist, wer mergt, in welcher Form, welche
+Projekt, das sonst direkt dorthin pusht. Welcher Branch das Ziel ist, in welcher Form gemergt wird, welche
 Prüfungen laufen und wie Tags entstehen, bestimmt weiter das Projekt.
 
 ## Modus wählen

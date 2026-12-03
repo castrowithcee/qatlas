@@ -43,7 +43,8 @@ aus, schreibe das bestätigte Goal-Briefing in eine Datei: nach `.qatlas-brain/z
 `.qatlas-brain/` an den Ort, den er nennt. Zweitens: Hat der Nutzer den Inhalt einer fehlenden `PROJECT.md`
 ausdrücklich bestätigt, schreibe diese Datei und ihre Zeile in `AGENTS.md`, sonst nichts. Drittens: Halte
 fest, was „Sofort festhalten“ und „Memory“ in [Projektwissen aktuell
-halten](../../../qatlas-core-filing/references/playbook-keep-current.md) verlangen.
+halten](../../../qatlas-core-filing/references/playbook-keep-current.md) verlangen, samt dem Commit nach
+„Sichern“ dort.
 
 ## Eingang verstehen
 
@@ -111,7 +112,7 @@ Nach der Bestätigung gib ein kompaktes Goal-Briefing ausschließlich im Chat au
 - mögliche spätere Fähigkeiten mit ihren Einführungssignalen,
 - bestätigte Annahmen und akzeptierte Risiken,
 - Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, nach dem gemeinsamen Vertrag, verdichtet und
-  mit Zieldatei, ohne es einzutragen,
+  mit Zieldatei. Trage einen Punkt erst ein, wenn der Nutzer ihm ausdrücklich zustimmt,
 - nur ausdrücklich zurückgestellte oder erst beim Zuschnitt beantwortbare Fragen, jeweils mit Grund.
 
 Biete danach einmal an, das Briefing als Datei abzulegen, damit eine andere Session es mit `shape <Datei>`

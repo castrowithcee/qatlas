@@ -91,7 +91,8 @@ das Laufbudget.
 1. **Freier Platz:** Prüfe den freien Platz des Dateisystems mit dem Repo gegen den Schwellenwert der
    Projektanweisungen, sonst 5 GB. Liegt er darunter, führe den dort genannten Bereinigungsschritt aus. Reicht
    das nicht oder ist keiner genannt, starte nicht und nenne das Hindernis.
-2. **Vorbedingungen:** Fehlt eine davon, starte nicht und nenne das Hindernis:
+2. **Vorbedingungen:** Fehlt eine davon, starte nicht und nenne das Hindernis. Kann eine Antwort des Nutzers
+   es beheben, etwa eine fehlende Erlaubnis, frage danach in der gebündelten Rückfrage aus „Ohne Nutzer“:
    - **Remote:** Jedes Repo, in das der Lauf integriert, hat ein Remote mit dem Integrationsziel des
      Projekts: dem Branch, den eine Projektvorgabe dafür nennt, sonst dem Hauptbranch. Er ist der
      Kontroll-Branch `<control-branch>`.

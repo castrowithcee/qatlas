@@ -38,8 +38,8 @@ In einem eingerichteten Projekt altert nichts still, auch außerhalb jedes Arbei
 - Halte Aussagen des Nutzers, die das Projekt über die aktuelle Aufgabe hinaus formen, im Projektwissen
   fest, statt sie nur in der Aufgabe zu verarbeiten: sofort, was er ausdrücklich so gesagt hat, und als
   verdichteten Vorschlag, was du daraus ableitest.
-- Schreibe ohne Rückfrage ins Repo-Memory, was die Arbeit in späteren Sessions erleichtert, und nie ins
-  lokale Memory des Hosts, solange das Projekt ein Repo-Memory hat.
+- Schreibe ohne Rückfrage ins Repo-Memory, was die Arbeit in späteren Sessions erleichtert, statt ins lokale
+  Memory des Hosts.
 - Hat sich `.qatlas-brain/PROJECT.md` geändert, ohne dass du sie in dieser Session geändert hast, sage es dem
   Nutzer und prüfe, was von ihr abhängt, bevor du Arbeit fortsetzt, die sie bindet.
 

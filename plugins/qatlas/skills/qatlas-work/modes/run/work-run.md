@@ -77,5 +77,5 @@ Schließe mit der Ankerzeile und danach, je nur wenn vorhanden:
 - **Nicht begonnen:** je Aufgabe Thema und Grund.
 - **Neu:** Aufgaben, die der Lauf angelegt hat.
 
-Lege das Dauerhafte fürs Projekt nach dem gemeinsamen Vertrag als nummerierte Punkte vor und trage es erst
-nach der Bestätigung ein.
+Lege das Dauerhafte fürs Projekt, das noch eine Bestätigung braucht, als nummerierte Punkte vor und trage es
+erst nach der Bestätigung ein.
