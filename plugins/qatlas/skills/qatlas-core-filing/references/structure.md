@@ -94,6 +94,11 @@ Eine Datei im Ordner einer reservierten Datei entsteht aus zwei Gründen: Die re
 ihre [Umfangsgrenze](size-limits.md), oder ein Teil ihres Inhalts wird nur für eine engere Arbeit gebraucht
 und bekommt deshalb eine eigene Lesebedingung.
 
+Eine Aussage steht entweder in der reservierten Datei oder in einer Datei ihres Ordners, nie in beiden. Zu
+einem Gegenstand mit eigener Datei hält die reservierte Datei nur deren Lesebedingung und höchstens die
+Entscheidung mit ihrem Grund in einem Satz. Ausführung, Abläufe, Varianten und Reihenfolgen stehen nur in der
+Datei des Ordners, und diese wiederholt die Entscheidung nicht.
+
 Lege im Wissensraum nie einen weiteren Ordner oder Unterordner an, außer der Nutzer verlangt es
 ausdrücklich. Einzige Ausnahme ist `zone-import/processed/<yyyy-mm>/`. Inhalt, der in keinen Ordner und keine reservierte Datei passt, ist eine
 Frage an den Nutzer, kein Grund für einen neuen Ordner.

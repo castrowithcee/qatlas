@@ -22,7 +22,8 @@ Gehe in dieser Reihenfolge vor:
 
 1. **Prüfen:** Ist die Länge berechtigt, etwa durch eine einzelne Tabelle? Dann bleibt die Datei, und du
    meldest sie (siehe unten).
-2. **Straffen:** Kürze Erzählung, Wiederholung und Beispiele ohne eigenen Wert. Teile nicht vorher, sonst
+2. **Straffen:** Streiche zuerst, was eine Datei des Ordners schon festhält, und lass nur ihre Lesebedingung
+   stehen. Kürze dann Erzählung, Wiederholung und Beispiele ohne eigenen Wert. Teile nicht vorher, sonst
    entstehen aus einer aufgeblähten Datei mehrere aufgeblähte.
 3. **Teilen:** Schneide nach Gegenstand, nicht nach Datum:
    - Bei einer reservierten Datei verlagere Details in den gleichnamigen Ordner in Kleinschreibung, etwa
