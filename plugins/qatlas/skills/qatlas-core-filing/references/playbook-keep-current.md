@@ -20,7 +20,9 @@ mit einem Wissen anders zugeschnitten werden müssen und gilt es für künftige 
 Anweisung für `PLANNING.md`.
 
 Wähle die Zieldatei nach ihrer Aufgabe im [Projekt-Wissensraum](structure.md). Teile eine Aussage, die
-mehrere Dateien betrifft, in je einen Punkt. Lass weg, was das Projektwissen schon so festhält.
+mehrere Dateien betrifft, in je einen Punkt. Hat ihr Gegenstand eine Datei im Ordner einer reservierten Datei,
+trage sie dort ein und ändere die reservierte Datei nur, wenn sich die Entscheidung selbst ändert. Lass weg,
+was das Projektwissen schon so festhält.
 
 ### Sofort festhalten
 
