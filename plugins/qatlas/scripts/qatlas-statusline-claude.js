@@ -15,7 +15,7 @@ const rendererDst = path.join(pluginHome, 'statusline.js');
 const runtimeTarget = path.join(pluginHome, 'runtime');
 const versionFile = path.join(runtimeTarget, 'VERSION');
 const previousFile = path.join(home, '.qatlas', 'state', 'statusline', 'claude-previous.json');
-const settingsFile = path.join(home, '.claude', 'settings.json');
+const settingsFile = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(home, '.claude'), 'settings.json');
 const RUNTIME_FILES = ['config-loader.js'];
 
 function semver(value) {

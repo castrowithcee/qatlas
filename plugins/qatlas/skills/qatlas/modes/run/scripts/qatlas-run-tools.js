@@ -26,7 +26,7 @@
 //     commit stays head-mismatch, as does a merge whose tree is not the conflict-free merge of its two
 //     parents (needs git >= 2.38, else exit 3). The PR head is fetched via origin pull/<number>/head. Merge, proof and
 //     deletion then use the PR head.
-//     With --resolved the merger confirms that a merge in between carries its own resolution of a conflict
+//     With --resolved the lead confirms that a merge in between carries its own resolution of a conflict
 //     with the base: the tree of such a merge is not checked, and the local branch tip may be the PR head.
 //     A PR that reports no check counts as one still running: land keeps waiting and ends with "timeout" (reason
 //     says no check was reported). A PR without any check is never merged.

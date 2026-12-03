@@ -26,16 +26,21 @@ function projectRoot(start) {
 // <config dir>/projects/<project>/memory/..., the documented place of Claude Code auto memory.
 function isHostMemory(file) {
   const base = path.resolve(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'projects');
-  const parts = path.relative(base, path.resolve(file)).split(path.sep);
-  return parts.length >= 3 && parts[0] !== '..' && !path.isAbsolute(parts[0]) && parts[1] === 'memory';
+  const relative = path.relative(base, path.resolve(file));
+  // On Windows a file on another drive comes back absolute.
+  if (path.isAbsolute(relative)) return false;
+  const parts = relative.split(path.sep);
+  return parts.length >= 3 && parts[0] !== '..' && parts[1] === 'memory';
 }
 
 function main() {
   let payload;
-  try { payload = JSON.parse(fs.readFileSync(0, 'utf8').replace(/^﻿/, '')); } catch { return; }
+  try { payload = JSON.parse(fs.readFileSync(0, 'utf8').replace(/^\uFEFF/, '')); } catch { return; }
   const file = payload && payload.tool_input && payload.tool_input.file_path;
   if (typeof file !== 'string' || !file || !isHostMemory(file)) return;
-  const root = projectRoot(typeof payload.cwd === 'string' && payload.cwd ? payload.cwd : process.cwd());
+  // A session that moved into a nested repo without a knowledge space still belongs to its project.
+  const starts = [payload.cwd, process.env.CLAUDE_PROJECT_DIR, process.cwd()];
+  const root = starts.filter(dir => typeof dir === 'string' && dir).map(projectRoot).find(Boolean);
   if (!root) return;
   // A broken config means on, as at the session start.
   try { if (!require('../scripts/runtime/config-loader.js').readConfig(root).config.memory.enable) return; }

@@ -85,7 +85,7 @@ function locations(projectRoot = null) {
 }
 
 function parseConfigText(source) {
-  const value = JSON.parse(String(source).replace(/^﻿/, ''));
+  const value = JSON.parse(String(source).replace(/^\uFEFF/, ''));
   if (!isObject(value)) throw new Error('The root must be a JSON object.');
   if (value.format !== 1) throw new Error('The field format must be 1.');
   return value;

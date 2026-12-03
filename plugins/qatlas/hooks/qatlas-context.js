@@ -19,7 +19,7 @@ function startDir() {
   if (process.env.CLAUDE_PROJECT_DIR) return process.env.CLAUDE_PROJECT_DIR;
   if (!process.stdin.isTTY) {
     try {
-      const raw = fs.readFileSync(0, 'utf8').replace(/^﻿/, '');
+      const raw = fs.readFileSync(0, 'utf8').replace(/^\uFEFF/, '');
       const payload = raw ? JSON.parse(raw) : null;
       if (payload && typeof payload.cwd === 'string' && payload.cwd) return payload.cwd;
     } catch { /* fall back to cwd */ }
@@ -74,7 +74,7 @@ if (block === 'library') {
 }
 
 function bodyOf(file) {
-  let text = fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
+  let text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
   return text
     .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')
     .replace(/<!--[\s\S]*?-->/g, '')

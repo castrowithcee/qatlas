@@ -301,7 +301,7 @@ for (const [title, list] of [['FAIL — fix every one of these', fails], ['WARN 
   }
   line('');
 }
-line('LOOK AT THE RENDER — open these with your image viewer / Read tool before saying anything about quality:');
+line('LOOK AT THE RENDER — open these with your image viewer before saying anything about quality:');
 const rel = (p) => relative(process.cwd(), p).split('\\').join('/');
 for (const im of report.images) { line(`  ${(im.viewport + ' ' + im.width + 'px').padEnd(15)} ${rel(im.fold)}`); for (const p of im.pages) line(`  ${''.padEnd(15)} ${rel(p)}`); for (const p of im.film || []) line(`  ${'scroll film'.padEnd(15)} ${rel(p)}  (6 frames a row, a third of a screen apart)`); }
 line('');

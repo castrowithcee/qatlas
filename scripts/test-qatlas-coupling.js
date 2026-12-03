@@ -92,4 +92,4 @@ const mentions = (text, word) => new RegExp('(?<![\\w-])' + word.replace(/[.*+?^
   }
 }
 
-process.stdout.write('✓ Qatlas-Kopplung: Statuswege, Ereignistypen, Befehlskarte und Namensregel stimmen in Text und Code überein.\n');
+process.stdout.write('✓ Qatlas coupling: status ways, event types, command card and naming rule match in text and code.\n');

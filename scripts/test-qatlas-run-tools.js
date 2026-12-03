@@ -1242,7 +1242,7 @@ try {
     assert.strictEqual(low(), 2);
   }
 
-  process.stdout.write('✓ Qatlas-Run-Tools: land, Run-Ablage und Cut-Prüfung erfolgreich.\n');
+  process.stdout.write('✓ Qatlas run tools: land, run store and cut check passed.\n');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }

@@ -143,7 +143,7 @@ function resolveStatus(fields, value) {
 // ---------- issue files
 
 function parseIssue(text) {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text.replace(/^﻿/, ''));
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text.replace(/^\uFEFF/, ''));
   if (!match) return null;
   const meta = {};
   for (const line of match[1].split(/\r?\n/)) {

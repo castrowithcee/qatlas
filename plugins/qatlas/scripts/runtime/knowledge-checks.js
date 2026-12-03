@@ -123,7 +123,7 @@ function spaceFindings(space, shown, entry, library = false) {
     const size = sizeNote(name, text, shown);
     if (size) found.push({ kind: 'split', path: shown + name, target: null, note: size });
 
-    const head = /^﻿?---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+    const head = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/.exec(text);
     const type = head && (/^type:[ \t]*(\S+)/m.exec(head[1]) || [])[1];
     if (!head) add('frontmatter', name, ' has no frontmatter.');
     else if (TYPED_FOLDERS[folder]) {

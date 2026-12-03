@@ -5,7 +5,7 @@
       {
         "file": "plugins/qatlas/skills/qatlas/modes/run/scripts/vendor/yaml-license.txt",
         "rule": "email",
-        "hash": "88bd5c20f3b78fa8"
+        "hash": "5038df581a5a4659"
       },
       {
         "file": "scripts/test-qatlas-protection.js",

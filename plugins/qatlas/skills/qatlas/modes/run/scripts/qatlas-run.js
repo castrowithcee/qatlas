@@ -104,7 +104,7 @@ function record(repo, type, fields = {}) {
   const file = eventsFile(repo, true);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const entry = { at: new Date().toISOString(), type };
-  for (const key of ['sender', 'package', 'task', 'tasks', 'rest', 'text', 'report', 'session']) if (fields[key]) entry[key] = fields[key];
+  for (const key of ['sender', 'package', 'task', 'tasks', 'rest', 'text', 'session']) if (fields[key]) entry[key] = fields[key];
   fs.appendFileSync(file, JSON.stringify(entry) + '\n');
   beat(repo);
 }

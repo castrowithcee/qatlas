@@ -15,6 +15,9 @@ const stubBin = fs.mkdtempSync(path.join(os.tmpdir(), 'qatlas-stub-bin-'));
 temporary.push(stubBin);
 fs.writeFileSync(path.join(stubBin, 'gitleaks'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
 
+// A moved Claude config dir of the tester must never receive test writes.
+delete process.env.CLAUDE_CONFIG_DIR;
+
 function fixture(name) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qatlas-' + name + '-'));
   temporary.push(root);
@@ -1093,9 +1096,9 @@ function testMemoryGuard() {
   const script = path.join(pluginRoot, 'hooks', 'qatlas-memory-guard.js');
   const host = path.join(f.home, '.claude', 'projects', '-some-project', 'memory', 'feedback.md');
   const guard = (file, extra = {}) => {
-    const result = spawnSync(process.execPath, [script], { cwd: f.project, encoding: 'utf8',
-      env: { ...process.env, HOME: f.home, CLAUDE_CONFIG_DIR: '', ...extra.env },
-      input: JSON.stringify({ hook_event_name: 'PreToolUse', cwd: f.project, tool_name: 'Write',
+    const result = spawnSync(process.execPath, [script], { cwd: extra.cwd || f.project, encoding: 'utf8',
+      env: { ...process.env, HOME: f.home, CLAUDE_CONFIG_DIR: '', CLAUDE_PROJECT_DIR: '', ...extra.env },
+      input: JSON.stringify({ hook_event_name: 'PreToolUse', cwd: extra.cwd || f.project, tool_name: 'Write',
         tool_input: extra.input || { file_path: file } }) });
     assert.strictEqual(result.status, 0, result.stderr);
     return result.stdout ? JSON.parse(result.stdout).hookSpecificOutput : null;
@@ -1110,6 +1113,12 @@ function testMemoryGuard() {
   assert.strictEqual(guard(path.join(f.home, '.claude', 'projects', '-some-project', 'session.jsonl')), null, 'Other host files pass.');
   assert.strictEqual(guard(path.join(f.home, '.claude', 'projects', 'memory', 'x.md')), null, 'A project named memory is no memory folder.');
   assert.strictEqual(guard('', { input: { command: '*** Begin Patch' } }), null, 'A call without a path passes.');
+
+  const nested = path.join(f.project, 'nested');
+  fs.mkdirSync(path.join(nested, '.git'), { recursive: true });
+  assert.strictEqual(guard(host, { cwd: nested }), null, 'A nested repo alone is no project.');
+  assert.strictEqual(guard(host, { cwd: nested, env: { CLAUDE_PROJECT_DIR: f.project } }).permissionDecision, 'deny',
+    'A session that moved into a nested repo keeps its project.');
 
   const moved = path.join(f.root, 'config');
   assert.strictEqual(guard(host, { env: { CLAUDE_CONFIG_DIR: moved } }), null, 'A moved config dir moves the memory.');
