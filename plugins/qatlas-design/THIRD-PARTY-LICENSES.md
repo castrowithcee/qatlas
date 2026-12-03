@@ -1,7 +1,8 @@
 ---
 description: >
-  Original copyright and MIT license notice for content taken from Leonxlnx/taste-skill, and the
-  services and libraries the pack loads at run time without shipping them.
+  Original copyright and MIT license notice for content taken from Leonxlnx/taste-skill, the services and
+  libraries the pack loads at run time without shipping them, and the origin of the gallery sites listed
+  in the library.
 ---
 
 # Third-Party Licenses
@@ -52,3 +53,12 @@ servers, and each is used under its own terms and license.
   Internet Archive and the NASA Image and Video Library: the open collections `scripts/assets.mjs`
   searches and downloads pictures and footage from. Each downloaded file keeps the license its source
   states, recorded in the project's `assets/credits.json`.
+
+## Gallery sites in the library
+
+`skills/qatlas-design/library/sites.json` lists public websites that were featured by the galleries One Page
+Love (https://onepagelove.com) and Awwwards (https://www.awwwards.com), each with its name, its address and
+the gallery it was found in. The pack ships no images, text or code of these sites. Every description and
+every score in the library is this project's own assessment and no statement of the site's owner or of a
+gallery. The sites and galleries are not affiliated with this project. To have an entry removed, open an
+issue at https://github.com/castrowithcee/qatlas/issues.
