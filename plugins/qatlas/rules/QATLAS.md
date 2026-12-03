@@ -35,12 +35,15 @@ und führe ihn von dort aus.
 
 In einem eingerichteten Projekt altert nichts still, auch außerhalb jedes Arbeitsmodus:
 
-- Merke dir Aussagen des Nutzers, die das Projekt über die aktuelle Aufgabe hinaus formen, und lege sie
-  verdichtet zur Bestätigung vor, statt sie nur in der Aufgabe zu verarbeiten.
+- Halte Aussagen des Nutzers, die das Projekt über die aktuelle Aufgabe hinaus formen, im Projektwissen
+  fest, statt sie nur in der Aufgabe zu verarbeiten: sofort, was er ausdrücklich so gesagt hat, und als
+  verdichteten Vorschlag, was du daraus ableitest.
+- Schreibe ohne Rückfrage ins Repo-Memory, was die Arbeit in späteren Sessions erleichtert, und nie ins
+  lokale Memory des Hosts, solange das Projekt ein Repo-Memory hat.
 - Hat sich `.qatlas-brain/PROJECT.md` geändert, ohne dass du sie in dieser Session geändert hast, sage es dem
   Nutzer und prüfe, was von ihr abhängt, bevor du Arbeit fortsetzt, die sie bindet.
 
-Lies dafür vor dem Vorlegen oder Prüfen
+Lies dafür vor dem Festhalten, Vorlegen oder Prüfen
 `<plugin-root>/skills/qatlas-core-filing/references/playbook-keep-current.md` vollständig.
 
 ## Freigabe

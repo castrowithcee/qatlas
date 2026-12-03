@@ -1,37 +1,69 @@
 ---
 description: >
-  Projektwissen aktuell halten, in jeder Session und ohne Modus: dauerhafte Aussagen des Nutzers verdichtet
-  zur Bestätigung vorlegen und nach einer geänderten Grundlage wie PROJECT.md prüfen, was von ihr abhängt.
+  Projektwissen aktuell halten, in jeder Session und ohne Modus: dauerhafte Aussagen des Nutzers sofort
+  festhalten oder verdichtet zur Bestätigung vorlegen, das Repo-Memory führen und nach einer geänderten
+  Grundlage wie PROJECT.md prüfen, was von ihr abhängt.
 ---
 
 # Projektwissen aktuell halten
 
 ## Dauerhaftes aus dem Gespräch
 
-Merke dir jede Aussage des Nutzers, die das Projekt über die aktuelle Aufgabe hinaus formt: eine Regel, ein
-gewünschtes Verhalten, eine Grenze oder eine Entscheidung zu Produkt oder Architektur, jeweils mit ihrem
-Grund. Maßgeblich ist, ob sie noch gilt, wenn die Aufgabe erledigt ist. Was nur ein einzelnes Vorhaben
-betrifft, etwa ein Umzug oder eine Restrukturierung, gehört nicht ins Projektwissen.
+Ein Gespräch endet, und was nur in ihm steht, muss der Nutzer wiederholen. Halte deshalb jede Aussage des
+Nutzers fest, die das Projekt über die aktuelle Aufgabe hinaus formt: eine Regel, ein gewünschtes Verhalten,
+eine Grenze oder eine Entscheidung zu Produkt oder Architektur, jeweils mit ihrem Grund. Maßgeblich ist, ob
+sie noch gilt, wenn die Aufgabe erledigt ist. Was nur ein einzelnes Vorhaben betrifft, etwa ein Umzug oder
+eine Restrukturierung, gehört nicht ins Projektwissen.
 
 Dazu zählt, was eine Korrektur, eine Entscheidung oder eine Nacharbeit über die Planung zeigt: Hätte ein Task
 mit einem Wissen anders zugeschnitten werden müssen und gilt es für künftige Tasks ebenso, formuliere es als
 Anweisung für `PLANNING.md`.
 
-Lege das Gesammelte einmal gebündelt zur Bestätigung vor: in einem Arbeitsmodus an der Stelle, die er nennt,
-sonst am Ende der Aufgabe, in deren Gespräch es anfiel.
+Wähle die Zieldatei nach ihrer Aufgabe im [Projekt-Wissensraum](structure.md). Teile eine Aussage, die
+mehrere Dateien betrifft, in je einen Punkt. Lass weg, was das Projektwissen schon so festhält.
+
+### Sofort festhalten
+
+Trage einen Punkt ohne Rückfrage ein, sobald er feststeht, wenn alle drei Bedingungen gelten:
+
+- Der Nutzer hat ihn ausdrücklich als Regel, Grenze oder Entscheidung gesagt, die über die Aufgabe hinaus
+  gilt, oder einem solchen Vorschlag von dir ausdrücklich zugestimmt.
+- Genau eine Zieldatei und ein Abschnitt kommen dafür infrage.
+- Er widerspricht nichts Festgehaltenem und ersetzt nichts.
+
+Formuliere ihn in der Art seiner Zieldatei, verdichtet auf das, was gilt, mit dem Grund. Die ausdrückliche
+Aussage des Nutzers ist die Zustimmung, eine gesperrte Datei für genau diesen Punkt zu ändern. Nenne dem
+Nutzer danach in einer Zeile, was du wo eingetragen hast.
+
+### Vorschlagen
+
+Lege alles andere einmal gebündelt zur Bestätigung vor: was du nur ableitest, was mehrere Orte haben könnte
+und was Festgehaltenes ersetzt oder ihm widerspricht. Tu das in einem Arbeitsmodus an der Stelle, die er
+nennt, sonst am Ende der Aufgabe, in deren Gespräch es anfiel.
 
 - **Verdichtet:** Gib je Punkt in ein bis zwei Sätzen wieder, was du verstanden hast, mit dem Grund, und
   nicht, was der Nutzer gesagt hat. Das gilt gerade dann, wenn er lang ausgeführt hat. Fasse mehrere
   Ausführungen zum selben Gegenstand zu einem Punkt zusammen.
 - **Wie es stehen wird:** Formuliere jeden Punkt so, wie du ihn eintragen wirst, in der Art seiner Zieldatei,
-  etwa als Regel, Grenze, Prüfvorgabe oder Entscheidung. Wähle die Zieldatei nach ihrer Aufgabe im
-  [Projekt-Wissensraum](structure.md) und nenne sie mit dem Abschnitt. Teile eine Aussage, die mehrere
-  Dateien betrifft, in je einen Punkt.
-- **Nur Neues:** Lass weg, was das Projektwissen schon so festhält. Widerspricht eine Aussage dem
-  Festgehaltenen, nenne im Punkt, was sie ersetzt.
+  etwa als Regel, Grenze, Prüfvorgabe oder Entscheidung, und nenne die Zieldatei mit dem Abschnitt. Nenne im
+  Punkt, was er ersetzt, und gib eine Empfehlung.
 - **Eintragen:** Trage einen bestätigten Punkt an seinem Platz ein und ersetze Überholtes, statt anzuhängen.
-  Die Bestätigung ist die Zustimmung, die gesperrte Datei für genau diesen Punkt zu ändern. Ohne Bestätigung änderst du nichts
-  und fragst in derselben Session nicht erneut.
+  Die Bestätigung ist die Zustimmung, die gesperrte Datei für genau diesen Punkt zu ändern. Ohne Bestätigung
+  änderst du nichts und fragst in derselben Session nicht erneut.
+
+### Memory
+
+Das Repo-Memory unter `.qatlas-brain/memory/` gehört dir. Schreibe dort ohne Rückfrage und ohne Meldung, was
+dir oder einem anderen Agenten in einer späteren Session die Arbeit mit diesem Nutzer und diesem Projekt
+erleichtert und sich anderswo nicht ableiten lässt: eine Korrektur deines Vorgehens, eine Vorliebe, eine
+Fundstelle. Schreibe es, sobald es anfällt, nicht erst am Ende.
+
+- Was im Projekt gilt, gehört in die reservierte Datei seiner Aufgabe und nicht ins Memory. Zeigt sich ein
+  Memory als solche Regel, schlage den Umzug vor und entferne es danach.
+- Schreibe nie in das lokale Memory des Hosts, solange das Projekt ein Repo-Memory hat: Es zieht nicht mit dem
+  Repo um, und kein anderer Agent sieht es.
+- Halte den Index klein, weil er in jeder Session geladen wird: Entferne ein Memory, das nicht mehr stimmt.
+- Ohne Repo-Memory entfällt dieser Abschnitt.
 
 ## Geänderte Grundlage
 

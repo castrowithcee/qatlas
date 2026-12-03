@@ -8,7 +8,7 @@ description: >
 
 ## Zuständigkeit
 
-- **Kontroll-Branch:** der Hauptbranch, auf dem der Supervisor den Lauf beginnt. Jeder Pull Request des
+- **Kontroll-Branch:** das Integrationsziel des Projekts, auf dem der Supervisor den Lauf beginnt. Jeder Pull Request des
   Laufs landet auf seinem Stand im Remote, `origin/<control-branch>`. Niemand im Lauf committet lokal auf ihn
   oder pusht direkt auf ihn. Den Pull Request eines Tasks landet sein Lead.
 - **Task-Branch:** die Arbeitslinie genau eines Tasks in einem eigenen Worktree nach dem Worktree-Vertrag.

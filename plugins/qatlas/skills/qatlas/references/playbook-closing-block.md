@@ -7,7 +7,7 @@ description: >
 
 # Abschlussblock
 
-Beende den Modus mit genau diesem Block. Jeder Punkt steht nur hier, einmal, mit dem Thema zuerst und der
+Beende den Modus mit genau diesem Block, als normalem Text und nie in einem Code-Block. Jeder Punkt steht nur hier, einmal, mit dem Thema zuerst und der
 Task-ID danach. Nummeriere die Punkte von `Entscheiden`, `Prüfen`, `Angenommen` und `Festhalten` fortlaufend,
 damit der Nutzer mit der Nummer antworten kann. Lass leere Kategorien weg.
 
@@ -58,7 +58,8 @@ Weiter in einer neuen Session: <Modi>
   ausführungsreif macht. Formuliere protokollierte Einträge dafür neu. Herleitung und technische Details
   bleiben im Task.
 - **Angenommen:** nur Annahmen, deren Umkehr etwas ändern würde.
-- **Festhalten:** das Dauerhafte aus dem Gespräch nach dem gemeinsamen Vertrag. Der Nutzer bestätigt mit der
+- **Festhalten:** das Dauerhafte aus dem Gespräch, das noch eine Bestätigung braucht, nach dem gemeinsamen
+  Vertrag. Der Nutzer bestätigt mit der
   Nummer, korrigiert den Punkt oder lehnt ihn ab.
 - **Risiken:** nur Risiken, die nach dem Lauf noch offen sind, darunter ein unbehobenes Sicherheitsrisiko,
   das nicht öffentlich festgehalten werden darf. Was wie erwartet behandelt wurde, bleibt draußen.

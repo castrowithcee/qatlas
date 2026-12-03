@@ -18,7 +18,8 @@ Bei `goal <Task>` lies vor dem Task vollständig [die Backlog-Norm](../../../qat
 Lies in einem eingerichteten Projekt eine vorhandene `.qatlas-brain/PROJECT.md` vollständig als Grundlage,
 bevor du klärst. Fehlt sie, lege sie im Gespräch nach [PROJECT.md](../../../qatlas-core-filing/references/playbook-reserved-files.md#projectmd)
 an, bevor du klärst. Lies ebenso eine vorhandene `.qatlas-brain/PLANNING.md` und berücksichtige im Plan, was
-sie für den Gegenstand verlangt.
+sie für den Gegenstand verlangt. Lies [Fragen ans Projekt](../../references/project-questions.md) und kläre
+im Gespräch, was der Plan davon braucht.
 
 ## Grenze zu Shape
 
@@ -37,10 +38,12 @@ Lege auch keinen Entwurf oder Gesprächsmitschnitt ab. Das gilt ebenso für die 
 
 Halte das Ergebnis vollständig im Gespräch. Zustimmung zum Plan autorisiert weder dauerhafte
 Dokumentation noch Planung oder Umsetzung. Starte keinen weiteren Modus selbst.
-Es gibt zwei Ausnahmen. Erstens: Stimmt der Nutzer dem Angebot aus „Abschluss“ zu oder verlangt er es von sich
+Es gibt drei Ausnahmen. Erstens: Stimmt der Nutzer dem Angebot aus „Abschluss“ zu oder verlangt er es von sich
 aus, schreibe das bestätigte Goal-Briefing in eine Datei: nach `.qatlas-brain/zone-export/goal-<slug>.md`, ohne
 `.qatlas-brain/` an den Ort, den er nennt. Zweitens: Hat der Nutzer den Inhalt einer fehlenden `PROJECT.md`
-ausdrücklich bestätigt, schreibe diese Datei und ihre Zeile in `AGENTS.md`, sonst nichts.
+ausdrücklich bestätigt, schreibe diese Datei und ihre Zeile in `AGENTS.md`, sonst nichts. Drittens: Halte
+fest, was „Sofort festhalten“ und „Memory“ in [Projektwissen aktuell
+halten](../../../qatlas-core-filing/references/playbook-keep-current.md) verlangen.
 
 ## Eingang verstehen
 
@@ -107,7 +110,8 @@ Nach der Bestätigung gib ein kompaktes Goal-Briefing ausschließlich im Chat au
 - getroffene Entscheidungen mit knapper Begründung,
 - mögliche spätere Fähigkeiten mit ihren Einführungssignalen,
 - bestätigte Annahmen und akzeptierte Risiken,
-- Dauerhaftes fürs Projekt nach dem gemeinsamen Vertrag, verdichtet und mit Zieldatei, ohne es einzutragen,
+- Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, nach dem gemeinsamen Vertrag, verdichtet und
+  mit Zieldatei, ohne es einzutragen,
 - nur ausdrücklich zurückgestellte oder erst beim Zuschnitt beantwortbare Fragen, jeweils mit Grund.
 
 Biete danach einmal an, das Briefing als Datei abzulegen, damit eine andere Session es mit `shape <Datei>`

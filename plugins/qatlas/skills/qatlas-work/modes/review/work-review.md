@@ -22,11 +22,11 @@ löse keine Außenwirkung aus und lass keine Entwürfe reifen.
 2. Nenne die Zahl der Übergaben und lege dann eine Karte nach der anderen vor.
 3. Für eine **Durchsicht**, bei der der Nutzer ein Ergebnis ansehen muss, ersetzt diese Form die Optionen:
 
-   ```text
-   <Thema>, Durchsicht 1/3
+   ```markdown
+   **<Thema>, Durchsicht 1/3**
 
-   Wo: <vollständiger Pfad oder volle Adresse>
-   Ansehen: <worauf es ankommt, in einem Satz>
+   - **Wo:** <vollständiger Pfad oder volle Adresse>
+   - **Ansehen:** <worauf es ankommt, in einem Satz>
 
    Antwort: ok, die Änderung beschreiben oder überspringen.
    ```

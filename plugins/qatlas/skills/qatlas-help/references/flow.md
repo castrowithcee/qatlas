@@ -21,10 +21,10 @@ description: >
    Mehrere lässt sie parallel von je einem eigenen Lead als Subagent abarbeiten und setzt selbst nichts um.
    Wer ein Paket führt, verteilt Aufträge an Worker und nimmt deren Ergebnisse ab. Nur ein Lead mit einem
    einzelnen Task setzt selbst um und lässt einen frischen Worker abnehmen. Jeder Task landet über einen Pull
-   Request auf dem Hauptbranch im Remote, nachgewiesen allein durch den Status, den eine Prüfung des Projekts
+   Request auf dem Integrationsziel des Projekts im Remote, ohne eigene Vorgabe dem Hauptbranch, nachgewiesen allein durch den Status, den eine Prüfung des Projekts
    am Commit meldet. Wer ein Paket führt, landet seine Pull Requests selbst und schließt seine Tasks, auch
-   wenn mehrere Pakete dasselbe Repo ändern. Nach dem letzten Merge liest der Lauf einmal den Status des
-   Hauptbranches und nimmt eine Änderung, die ihn rot macht, per Revert zurück. Der Lauf arbeitet die Tasks
+   wenn mehrere Pakete dasselbe Repo ändern. Nach dem letzten Merge liest der Lauf einmal den Status dieses
+   Branches und nimmt eine Änderung, die ihn rot macht, per Revert zurück. Der Lauf arbeitet die Tasks
    ab, die zu Beginn in seine Pakete passen: Fällt einer aus, rückt keiner nach, und der Rest bleibt für den
    nächsten Lauf. Nennst du während des Laufs
    ausdrücklich weitere Tasks, nimmt er sie wie einen neuen Aufruf auf. Am Ende klärt er die Reife der im

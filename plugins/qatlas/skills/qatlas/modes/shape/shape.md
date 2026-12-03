@@ -34,7 +34,8 @@ Lauf. Lies jeden vollständig zum genannten Zeitpunkt:
    lege sie im Gespräch nach
    [PROJECT.md](../../../qatlas-core-filing/references/playbook-reserved-files.md#projectmd) an, bevor du
    zuschneidest. Lies ebenso eine vorhandene `.qatlas-brain/PLANNING.md` und wende jede ihrer Anweisungen
-   an, die den Gegenstand trifft.
+   an, die den Gegenstand trifft. Lies [Fragen ans Projekt](../../references/project-questions.md) und
+   beantworte, was die Tasks davon brauchen.
 2. **Vor der ersten Vorlage einer echten Nutzerentscheidung:** [Entscheidungen
    vorlegen](../../references/playbook-decision-card.md).
 3. **Vor dem Sammelcommit:** [die Git-Norm](../../../qatlas-core-git/SKILL.md) und ihre
@@ -60,7 +61,8 @@ Ausführungsgrundlage bleibt trotzdem Pflicht.
 Setze in diesem Modus nie `in-progress`, beginne keine Umsetzung und führe keinen Task aus. `done` setzt du
 nur, wenn der Nutzer entscheidet, einen Task als verworfen oder Duplikat zu schließen.
 
-Lege das Dauerhafte aus dem Gespräch nach dem gemeinsamen Vertrag unter `Festhalten` im Abschlussblock vor,
+Lege das Dauerhafte aus dem Gespräch, das noch eine Bestätigung braucht, nach dem gemeinsamen Vertrag unter
+`Festhalten` im Abschlussblock vor,
 auch die Punkte, die ein Goal-Briefing dafür nennt.
 
 In jeder Variante endet `shape` mit genau einem lokalen Sammelcommit pro betroffenem Repo über die in diesem

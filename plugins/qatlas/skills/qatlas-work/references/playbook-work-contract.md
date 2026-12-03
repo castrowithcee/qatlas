@@ -52,23 +52,21 @@ Der Nutzer führt vieles parallel, seine Aufmerksamkeit je Nachricht ist knapp.
 ## Entscheidung vorlegen
 
 Lege jede echte Entscheidung des Nutzers als Karte vor, im normalen Gespräch, eine nach der anderen. Nenne vor
-der ersten Karte einmal, wie viele folgen.
+der ersten Karte einmal, wie viele folgen. Gib jede Karte als normalen Text aus, nie in einem Code-Block,
+weil ein Code-Block nicht umbricht. Die Vorlage zeigt den Aufbau:
 
-```text
-<Thema in einfachen Worten>, Entscheidung 1/2
+```markdown
+**<Thema in einfachen Worten>, Entscheidung 1/2**
 
-Kontext:
-<Der belegte Stand und warum die Entscheidung nötig ist.>
+**Kontext:** <Der belegte Stand und warum die Entscheidung nötig ist.>
 
-Zu entscheiden:
-<Die konkrete Frage.>
+**Zu entscheiden:** <Die konkrete Frage.>
 
-Optionen:
+**Optionen:**
 1. <Option>: <entscheidende Folge>
 2. <Option>: <entscheidende Folge>
 
-Empfehlung:
-1, weil <Begründung.>
+**Empfehlung:** 1, weil <Begründung.>
 
 Antwort: 1, 2, eine eigene Richtung oder eine Rückfrage.
 ```
