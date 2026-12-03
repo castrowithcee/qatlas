@@ -16,9 +16,9 @@ Ein Modus autorisiert nie stillschweigend den nächsten.
 ## Vorrang des Projekts
 
 Arbeite nach diesem Skill, soweit das Projekt nichts anderes vorgibt. Eine Vorgabe des Projekts hat Vorrang.
-Einzige Ausnahme: Im Lauf führt nur ein Pull Request auf den Hauptbranch, auch in einem Projekt, das sonst
-direkt auf den Hauptbranch pusht. Wer mergt, in welcher Form, welche Prüfungen laufen und wie Tags entstehen,
-bestimmt weiter das Projekt.
+Einzige Ausnahme: Im Lauf führt nur ein Pull Request auf das Integrationsziel des Projekts, auch in einem
+Projekt, das sonst direkt dorthin pusht. Welcher Branch das Ziel ist, in welcher Form gemergt wird, welche
+Prüfungen laufen und wie Tags entstehen, bestimmt weiter das Projekt.
 
 ## Modus wählen
 
@@ -32,10 +32,10 @@ Modus, beide vollständig. Die Modusdatei nennt jeden weiteren Block und wann du
 
 ## Ohne Modus
 
-Antworte nur mit dieser Karte als gerendertes Markdown. Lies nichts, empfiehl keinen Modus und ändere
-nichts:
+Antworte nur mit dem Inhalt dieser Karte als normalem Text, nie in einem Code-Block. Lies nichts, empfiehl
+keinen Modus und ändere nichts:
 
-```card
+```markdown
 ### Qatlas
 
 Du musst einen Modus wählen. Einige Beispiele:  

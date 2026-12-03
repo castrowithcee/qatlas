@@ -17,22 +17,22 @@ Entscheidungen eines Tasks laufen als `Entscheidung 1/2`, `Entscheidung 2/2` vor
 
 ## Karte
 
-```text
-Task 2/5: <Thema in einfachen Worten> (#<Nummer>)
+Gib jede Karte als normalen Text aus, nie in einem Code-Block: Ein Code-Block bricht nicht um und zwingt auf
+einem schmalen Bildschirm zum seitlichen Scrollen. Die Vorlage zeigt den Aufbau:
 
-Kontext:
-<Der belegte Stand und warum die Entscheidung nötig ist, mit dem Inhalt jedes beteiligten Tasks, den die
-Antwort braucht.>
+```markdown
+**Task 2/5: <Thema in einfachen Worten> (#<Nummer>)**
 
-Zu entscheiden:
-<Die konkrete Frage.>
+**Kontext:** <Der belegte Stand und warum die Entscheidung nötig ist, mit dem Inhalt jedes beteiligten
+Tasks, den die Antwort braucht.>
 
-Optionen:
+**Zu entscheiden:** <Die konkrete Frage.>
+
+**Optionen:**
 1. <Option>: <entscheidende Folge>
 2. <Option>: <entscheidende Folge>
 
-Empfehlung:
-1, weil <Begründung aus Ziel, Risiko und Folgen.>
+**Empfehlung:** 1, weil <Begründung aus Ziel, Risiko und Folgen.>
 
 Antwort: 1, 2, eine eigene Richtung oder eine Rückfrage.
 ```

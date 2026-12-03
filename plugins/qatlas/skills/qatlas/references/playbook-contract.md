@@ -36,8 +36,9 @@ Status bleiben beim Modus.
 
 ## Dauerhaftes aus dem Gespräch
 
-Lege, was du nach [Projektwissen aktuell halten](../../qatlas-core-filing/references/playbook-keep-current.md)
-gesammelt hast, an der Stelle vor, die die Datei des Modus nennt, und nicht früher.
+Halte nach [Projektwissen aktuell halten](../../qatlas-core-filing/references/playbook-keep-current.md) sofort
+fest, was keine Bestätigung braucht. Lege, was eine braucht, an der Stelle vor, die die Datei des Modus nennt,
+und nicht früher.
 
 ## Mit dem Nutzer sprechen
 

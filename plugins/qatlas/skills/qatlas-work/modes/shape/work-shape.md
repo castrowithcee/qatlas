@@ -54,6 +54,5 @@ Setze nie `in-progress` und führe keine Aufgabe aus. `done` setzt du nur, wenn 
 verworfen oder Duplikat schließt.
 
 Schließe mit der Ankerzeile und einer Liste der angelegten oder geänderten Aufgaben, je mit Thema, Status und
-Adresse, danach das Dauerhafte fürs Projekt nach dem gemeinsamen Vertrag als nummerierte Punkte zur
-Bestätigung. Hat der Lauf Dateien in einem Git-Repo geändert, lege nach
+Adresse, danach das Dauerhafte fürs Projekt, das noch eine Bestätigung braucht, als nummerierte Punkte. Hat der Lauf Dateien in einem Git-Repo geändert, lege nach
 [der Git-Norm](../../../qatlas-core-git/SKILL.md) genau einen lokalen Commit darüber an.

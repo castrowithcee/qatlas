@@ -31,7 +31,7 @@ function projectRoot(start) {
 
 function readPayload() {
   try {
-    const payload = JSON.parse(fs.readFileSync(0, 'utf8').replace(/^﻿/, ''));
+    const payload = JSON.parse(fs.readFileSync(0, 'utf8').replace(/^\uFEFF/, ''));
     if (payload && typeof payload === 'object') return payload;
   } catch { /* fall back to the working directory */ }
   return {};

@@ -21,8 +21,8 @@ Task-Abschluss und `done` gehören während des Laufs allein dem, der das Paket 
 Projektanweisungen sie anders verteilen.
 
 Lass jeden Task im gewählten Scope über einen Pull Request auf `origin/<control-branch>` integrieren, ohne
-nachzufragen. Protokolliere vor dem ersten Paket einmal als `regel`, welche Vorgabe Push, Pull Request und
-Merge erlaubt, mit ihrem Ort, mit welchen Mitteln das Projekt sie ausführt, welche Prüfung den Status am
+nachzufragen. Protokolliere vor dem ersten Paket einmal als `regel`, welcher Branch der Kontroll-Branch ist,
+welche Vorgabe Push, Pull Request und Merge erlaubt, mit ihrem Ort, mit welchen Mitteln das Projekt sie ausführt, welche Prüfung den Status am
 Commit meldet und ob eine Projektvorgabe Auto-Merge ausdrücklich erlaubt. Bestimme die Merge-Form einmal je
 Lauf ohne Rückfrage: aus `.qatlas-brain/CONTRIBUTING.md` oder anderen Nutzer- oder Projektvorgaben, sonst aus
 dem, was das Ziel-Repo zulässt. Lässt es genau eine Form zu, gilt diese. Lässt es mehrere zu und nennt das
@@ -49,7 +49,8 @@ einem anderen Repo liegt, und ergänze den Teil der freien Anweisung zum Lauf, d
 
 ## Leseliste
 
-1. **Vor dem ersten Schritt:** [die Lauf-Konfiguration](playbook-run-config.md), [die
+1. **Vor dem ersten Schritt:** [Fragen ans Projekt](../../references/project-questions.md), [die
+   Lauf-Konfiguration](playbook-run-config.md), [die
    Backlog-Norm](../../../qatlas-core-backlog/SKILL.md), [Tasks auswählen](playbook-task-selection.md) und
    [Integration über Pull Requests](playbook-git-pr.md), bei einem GitHub-Repo mit `gh` außerdem [Pull
    Requests auf GitHub](playbook-git-pr-github.md).
@@ -72,9 +73,10 @@ das Laufbudget.
    und Schreibrecht des Planungssystems, benötigte Werkzeuge, Authentifizierungen und Subagents sowie
    absehbare Berechtigungsabfragen des Hosts. Bündle offene Punkte in einer einzigen Rückfrage und starte erst
    nach deren Klärung. Ohne offene Punkte starte direkt.
-2. **Aus Projektwissen entscheiden:** Belegen Taskvertrag, Entscheidungen, Anforderungen, Konventionen oder
-   anderes maßgebliches Projektwissen die Antwort auf eine Frage, antworte danach und nenne die Quelle.
-   Schließe eine fehlende Ausführungsreife nur so.
+2. **Aus Projektwissen entscheiden:** Suche die Antwort auf eine Frage nach „Quellen“ in der Navigation,
+   bevor du annimmst oder übergibst. Belegen Taskvertrag, Entscheidungen, Anforderungen, Konventionen oder
+   anderes maßgebliches Wissen sie, antworte danach und nenne die Quelle. Schließe eine fehlende
+   Ausführungsreife nur so.
 3. **Annehmen:** Ist die Antwort nicht belegt, die Entscheidung aber reversibel, lokal und ohne Änderung von
    Ziel, Scope oder Abnahmekriterien, gib die begründet beste Option als Antwort weiter und protokolliere sie mit
    `log --type annahme`.
@@ -89,8 +91,10 @@ das Laufbudget.
 1. **Freier Platz:** Prüfe den freien Platz des Dateisystems mit dem Repo gegen den Schwellenwert der
    Projektanweisungen, sonst 5 GB. Liegt er darunter, führe den dort genannten Bereinigungsschritt aus. Reicht
    das nicht oder ist keiner genannt, starte nicht und nenne das Hindernis.
-2. **Vorbedingungen:** Fehlt eine davon, starte nicht und nenne das Hindernis:
-   - **Remote:** Jedes Repo, in das der Lauf integriert, hat ein Remote mit seinem Hauptbranch. Er ist der
+2. **Vorbedingungen:** Fehlt eine davon, starte nicht und nenne das Hindernis. Kann eine Antwort des Nutzers
+   es beheben, etwa eine fehlende Erlaubnis, frage danach in der gebündelten Rückfrage aus „Ohne Nutzer“:
+   - **Remote:** Jedes Repo, in das der Lauf integriert, hat ein Remote mit dem Integrationsziel des
+     Projekts: dem Branch, den eine Projektvorgabe dafür nennt, sonst dem Hauptbranch. Er ist der
      Kontroll-Branch `<control-branch>`.
    - **Code-Plattform:** Die Mittel für Push, Pull Request und Merge sind verfügbar.
    - **Erlaubnis:** Eine Nutzer- oder Projektvorgabe erlaubt Push, Pull Request und Merge. Der Aufruf von

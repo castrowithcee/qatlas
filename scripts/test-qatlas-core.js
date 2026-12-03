@@ -15,6 +15,9 @@ const stubBin = fs.mkdtempSync(path.join(os.tmpdir(), 'qatlas-stub-bin-'));
 temporary.push(stubBin);
 fs.writeFileSync(path.join(stubBin, 'gitleaks'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
 
+// A moved Claude config dir of the tester must never receive test writes.
+delete process.env.CLAUDE_CONFIG_DIR;
+
 function fixture(name) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qatlas-' + name + '-'));
   temporary.push(root);
@@ -1088,6 +1091,43 @@ function testProjectWatch() {
   assert.ok(merged.includes(MARK) && merged.includes('certain: it arrived in this checkout with "merge elsewhere'), merged);
 }
 
+function testMemoryGuard() {
+  const f = fixture('memory-guard');
+  const script = path.join(pluginRoot, 'hooks', 'qatlas-memory-guard.js');
+  const host = path.join(f.home, '.claude', 'projects', '-some-project', 'memory', 'feedback.md');
+  const guard = (file, extra = {}) => {
+    const result = spawnSync(process.execPath, [script], { cwd: extra.cwd || f.project, encoding: 'utf8',
+      env: { ...process.env, HOME: f.home, CLAUDE_CONFIG_DIR: '', CLAUDE_PROJECT_DIR: '', ...extra.env },
+      input: JSON.stringify({ hook_event_name: 'PreToolUse', cwd: extra.cwd || f.project, tool_name: 'Write',
+        tool_input: extra.input || { file_path: file } }) });
+    assert.strictEqual(result.status, 0, result.stderr);
+    return result.stdout ? JSON.parse(result.stdout).hookSpecificOutput : null;
+  };
+
+  assert.strictEqual(guard(host), null, 'Without .qatlas-brain/ the host memory stays untouched.');
+  fs.mkdirSync(path.join(f.project, '.qatlas-brain'));
+  const denied = guard(host);
+  assert.strictEqual(denied.permissionDecision, 'deny');
+  assert.ok(denied.permissionDecisionReason.includes('.qatlas-brain/memory/MEMORY.md'), 'The reason names the repo memory.');
+  assert.strictEqual(guard(path.join(f.project, '.qatlas-brain', 'memory', 'memory-a.md')), null, 'The repo memory passes.');
+  assert.strictEqual(guard(path.join(f.home, '.claude', 'projects', '-some-project', 'session.jsonl')), null, 'Other host files pass.');
+  assert.strictEqual(guard(path.join(f.home, '.claude', 'projects', 'memory', 'x.md')), null, 'A project named memory is no memory folder.');
+  assert.strictEqual(guard('', { input: { command: '*** Begin Patch' } }), null, 'A call without a path passes.');
+
+  const nested = path.join(f.project, 'nested');
+  fs.mkdirSync(path.join(nested, '.git'), { recursive: true });
+  assert.strictEqual(guard(host, { cwd: nested }), null, 'A nested repo alone is no project.');
+  assert.strictEqual(guard(host, { cwd: nested, env: { CLAUDE_PROJECT_DIR: f.project } }).permissionDecision, 'deny',
+    'A session that moved into a nested repo keeps its project.');
+
+  const moved = path.join(f.root, 'config');
+  assert.strictEqual(guard(host, { env: { CLAUDE_CONFIG_DIR: moved } }), null, 'A moved config dir moves the memory.');
+  assert.strictEqual(guard(path.join(moved, 'projects', 'p', 'memory', 'MEMORY.md'), { env: { CLAUDE_CONFIG_DIR: moved } }).permissionDecision, 'deny');
+
+  write(path.join(f.project, '.qatlas', 'plugins', 'config.json'), { format: 1, memory: { enable: false } });
+  assert.strictEqual(guard(host), null, 'With repo memory disabled nothing is denied.');
+}
+
 function testWorktreePath() {
   const f = fixture('worktree');
   initProject(f);
@@ -1148,7 +1188,7 @@ function testHookRegisters() {
       if (first) assert.ok(hook.commandWindows.includes("Write-Output '" + notice.trim() + "'"), 'Windows prints the same line.');
     }
   }
-  assert.strictEqual(commands, 11);
+  assert.strictEqual(commands, 12);
 }
 
 try {
@@ -1168,8 +1208,9 @@ try {
   testSizeLimitsMatchReference();
   testKnowledgeHook();
   testProjectWatch();
+  testMemoryGuard();
   testWorktreePath();
-  process.stdout.write('✓ Qatlas init, doctor and context: 17 scenarios passed.\n');
+  process.stdout.write('✓ Qatlas init, doctor and context: 18 scenarios passed.\n');
 } finally {
   for (const directory of temporary) fs.rmSync(directory, { recursive: true, force: true });
 }

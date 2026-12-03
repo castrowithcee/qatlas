@@ -22,11 +22,11 @@ löse keine Außenwirkung aus und lass keine Entwürfe reifen.
 2. Nenne die Zahl der Übergaben und lege dann eine Karte nach der anderen vor.
 3. Für eine **Durchsicht**, bei der der Nutzer ein Ergebnis ansehen muss, ersetzt diese Form die Optionen:
 
-   ```text
-   <Thema>, Durchsicht 1/3
+   ```markdown
+   **<Thema>, Durchsicht 1/3**
 
-   Wo: <vollständiger Pfad oder volle Adresse>
-   Ansehen: <worauf es ankommt, in einem Satz>
+   - **Wo:** <vollständiger Pfad oder volle Adresse>
+   - **Ansehen:** <worauf es ankommt, in einem Satz>
 
    Antwort: ok, die Änderung beschreiben oder überspringen.
    ```
@@ -37,6 +37,6 @@ löse keine Außenwirkung aus und lass keine Entwürfe reifen.
 
 ## Abschluss
 
-Lege, sobald jede Übergabe beantwortet oder übersprungen ist, das Dauerhafte fürs Projekt nach dem gemeinsamen
-Vertrag als letzte Karte mit nummerierten Punkten vor. Hat der Lauf Dateien in einem Git-Repo geändert, lege
+Lege, sobald jede Übergabe beantwortet oder übersprungen ist, das Dauerhafte fürs Projekt, das noch eine
+Bestätigung braucht, als letzte Karte mit nummerierten Punkten vor. Hat der Lauf Dateien in einem Git-Repo geändert, lege
 nach [der Git-Norm](../../../qatlas-core-git/SKILL.md) genau einen lokalen Commit darüber an. Pushe nichts.

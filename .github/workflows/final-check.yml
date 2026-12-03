@@ -1,9 +1,9 @@
-# Test scripts of every commit on main, reported as the status "final-check".
+# Test scripts of every commit on main or dev, reported as the status "final-check".
 name: Final check
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
 
 # A newer push replaces a waiting run, a running one is never cancelled.
 concurrency:
-  group: final-check
+  group: final-check-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

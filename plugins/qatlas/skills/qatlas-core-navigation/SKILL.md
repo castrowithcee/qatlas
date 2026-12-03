@@ -32,6 +32,20 @@ in `knowledge/` und `playbooks/` des Wissensraums, sobald die Aufgabe Fachwissen
 Ablauf braucht: Eine Datei dort steht nur dann in einer reservierten Datei, wenn sie vor bestimmter Arbeit
 gelesen werden muss.
 
+## Quellen
+
+Suche eine Antwort, die dir fehlt, in dieser Reihenfolge und höre bei der ersten belegten auf. Suche gezielt
+nach der offenen Frage und lies nichts auf Vorrat:
+
+1. Was der Nutzer in diesem Gespräch gesagt hat, und der Vertrag des Tasks, an dem du arbeitest.
+2. Die nativen Anweisungen des Projekts und des Nutzers.
+3. Der Wissensraum `.qatlas-brain/` über die Kaskade.
+4. Die Library des Nutzers über `~/qatlas/AGENTS.qatlas.md` und ihre Lesebedingungen.
+5. Skills des Projekts und des Nutzers. Ein Skill sagt, wie etwas ausgeführt wird, nicht, ob es erlaubt ist.
+
+Nenne zu jeder gefundenen Antwort ihre Quelle. Ein Fund beantwortet eine Sach- oder Vertragsfrage. Als
+Erlaubnis gilt er nur, wenn die Quelle sie ausdrücklich für genau diesen Gegenstand erteilt.
+
 ## Geltung des Gelesenen
 
 - Eine Scope-README beschreibt Scope, kurze Orientierung und nächste Quellen. Eine danebenliegende

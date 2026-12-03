@@ -31,10 +31,10 @@ Modus, beide vollständig. Die Modusdatei nennt jeden weiteren Block und wann du
 
 ## Ohne Modus
 
-Antworte nur mit dieser Karte als gerendertes Markdown. Lies nichts, empfiehl keinen Modus und ändere
-nichts:
+Antworte nur mit dem Inhalt dieser Karte als normalem Text, nie in einem Code-Block. Lies nichts, empfiehl
+keinen Modus und ändere nichts:
 
-```card
+```markdown
 ### Qatlas Work
 
 Du musst einen Modus wählen. Einige Beispiele:  
