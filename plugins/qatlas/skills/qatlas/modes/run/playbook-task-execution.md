@@ -77,11 +77,11 @@ denn den Nachweis liefert der Status am Pull Request. Führe alles, was lokal Te
 geteilte Ressource braucht, über `<tools> slot -- <command>` aus, auch einen Befehl, der schnelle Prüfungen
 mit Tests verkettet, und einen Befehl, den die Projektvorgaben einer exklusiven Ressource zuweisen, über
 `slot --resource <name> -- <command>`. Entnimm Slot-Anzahl und Ressourcen den Projektvorgaben, die Optionen
-dem Kopfkommentar des Skripts. Führe solche längeren Läufe selbst aus, im Vordergrund oder über die
+dem Kopfkommentar des Skripts. Führst du solche längeren Läufe selbst aus, dann im Vordergrund oder über die
 Hintergrundausführung des Hosts mit ihrer Abschlussmeldung, und warte auf diese Meldung, nie mit `sleep`,
-Schleifen, Monitoren oder Abfragen von Prozessen, Lock-Ordnern oder Ausgabedateien. Gib einem Worker nur
-Prüfungen innerhalb seiner Zeitgrenze, etwa Formatierung, statische Analyse oder einen gezielten Test seiner
-Änderung, und trage ihm kein höheres Befehls-Timeout auf.
+Schleifen, Monitoren oder Abfragen von Prozessen, Lock-Ordnern oder Ausgabedateien. Gib einem Worker die
+Prüfungen seines Auftrags, lokale Tests über `slot` eingeschlossen. Wie er auf sie wartet, regelt seine
+Rollendatei.
 
 Weicht ein Worker belegt von Modell oder Effort seines Profils ab, halte an und protokolliere die Abweichung
 als `abweichung`.

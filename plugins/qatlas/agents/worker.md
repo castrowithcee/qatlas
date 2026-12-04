@@ -2,6 +2,8 @@
 name: worker
 description: >
   Führt genau einen abgegrenzten Worker-Auftrag aus einem ausdrücklich gestarteten Qatlas-Lauf aus.
+experimental:
+  cacheTtl: 1h
 ---
 
 # Qatlas-Worker
@@ -30,11 +32,13 @@ ist Pflicht, auch wenn der Auftrag ihn nicht nennt. Steht er nicht in der Liste,
 
 - Starte keine weiteren Subagents, verwalte keine Branches, ändere kein Planungssystem und erstelle keine
   Commits.
-- Starte nichts im Hintergrund und gib erst zurück, wenn jeder von dir gestartete Befehl beendet ist. Führe
-  keinen Befehl aus, der absehbar länger als zwei Minuten läuft, auch nicht mit höherem Befehls-Timeout: Der
-  Host kann ihn trotzdem in den Hintergrund verschieben, und beim Warten verfällt dein Kontext. Nenne ihn in
-  der Rückgabe als offen. Verschiebt der Host einen Befehl dennoch, warte nicht auf ihn, sondern beende ihn
-  und nenne ihn ebenso als offen.
+- Gib erst zurück, wenn jeder von dir gestartete Befehl beendet ist. Führe einen Befehl, der länger laufen
+  oder warten kann, etwa einen Test über `slot`, als Hintergrundbefehl aus, dessen Abschluss der Host meldet,
+  und warte auf diese Meldung, nie mit `sleep`, Schleifen, Monitoren oder Abfragen von Prozessen,
+  Lock-Ordnern oder Ausgabedateien. Kennt dein Host keine solchen Hintergrundbefehle, führe ihn im
+  Vordergrund aus, mit einem Timeout knapp unter dem höchsten Befehls-Timeout des Hosts, und nenne ihn in der
+  Rückgabe als offen, wenn er dabei abbricht.
+- Wird eine deiner Prüfungen rot, behebe die Ursache selbst, soweit sie im Scope liegt.
 - Lege temporäre Dateien nur in dem Verzeichnis an, das der Auftrag nennt.
 - Behebe nichts außerhalb des Scopes.
 - Lässt der Vertrag eine Ziel- oder Berechtigungsgrenze offen, wähle die engere Lesart und nenne sie in der
