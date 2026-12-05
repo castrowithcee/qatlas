@@ -90,7 +90,9 @@ function handle(payload) {
 
   const prompt = String(payload.prompt || '').trim().toLowerCase();
   const command = prompt.match(/^[/@$](?:qatlas-dev:)?qatlas-dev(?![-\w:])\s*(\S*)/);
-  const argument = command ? command[1] : null;
+  // Without a host prefix only the whole message counts, so a sentence about the pack switches nothing.
+  const bare = prompt.match(/^qatlas-dev(?:\s+(lite|full|ultra|off))?$/);
+  const argument = command ? command[1] : bare ? bare[1] || '' : null;
 
   if (argument === 'off' || isDeactivation(prompt)) {
     clearLevel(sessionId);

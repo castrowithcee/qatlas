@@ -55,9 +55,16 @@ try {
   prompt(id, '/qatlas-dev lite');
   assert.strictEqual(prompt(id, '/qatlas-dev ultra'), active('ultra'), 'A new level replaces the old one.');
 
+  // Without a host prefix the name switches the mode only as the whole message.
+  id = session();
+  assert.strictEqual(prompt(id, 'qatlas-dev'), active('full'));
+  assert.strictEqual(prompt(id, 'qatlas-dev ultra'), active('ultra'));
+  assert.strictEqual(prompt(id, 'qatlas-dev off'), 'QATLAS-DEV MODE OFF');
+  assert.strictEqual(prompt(id, 'next task'), null);
+
   // Only the invocation at the start of the message switches the mode.
   id = session();
-  for (const text of ['qatlas-dev', 'please use /qatlas-dev', '/qatlas-dev-review', '$qatlas-dev-audit',
+  for (const text of ['qatlas-dev fix the bug', 'qatlas-dev is on?', 'please use /qatlas-dev', '/qatlas-dev-review', '$qatlas-dev-audit',
     '/qatlas-dev:qatlas-dev-review', '@qatlas-dev:qatlas-dev-audit ultra', '/qatlas-developer']) {
     assert.strictEqual(prompt(id, text), null, text);
   }
