@@ -63,7 +63,9 @@ function addedLines(diff) {
   return lines;
 }
 
-const diffLines = (...base) => addedLines(git(['diff', '--cached', '--no-color', '--no-ext-diff', '--unified=0', ...base]));
+// text: also diff files git holds for binary or that carry the attribute -diff, which else show no line.
+const diffLines = (text, ...base) => addedLines(git(['diff', '--cached', '--no-color', '--no-ext-diff', '--unified=0',
+  ...(text ? ['--text'] : []), ...base]));
 
 // The other parents of a pending merge commit; empty outside a merge.
 function mergeParents() {
@@ -73,10 +75,10 @@ function mergeParents() {
 
 // In a merge a line counts only if it is new against every parent: what a merged-in branch already holds
 // is not part of this change.
-function stagedLines(parents) {
-  let lines = diffLines();
+function stagedLines(parents, text = false) {
+  let lines = diffLines(text);
   for (const parent of parents) {
-    const added = new Set(diffLines(parent).map(entry => entry.file + '\0' + entry.text));
+    const added = new Set(diffLines(text, parent).map(entry => entry.file + '\0' + entry.text));
     lines = lines.filter(entry => added.has(entry.file + '\0' + entry.text));
   }
   return lines;
@@ -178,10 +180,14 @@ function main() {
   }
 
   let lines;
+  let secretLines;
   let parents;
   try {
     parents = mergeParents();
     lines = stagedLines(parents);
+    // Secrets are searched in every staged file; personal data only in what git diffs as text, as binary
+    // noise would match its looser patterns.
+    secretLines = stagedLines(parents, true);
   } catch {
     process.stdout.write('protection: check not possible, staged diff not readable.\n');
     process.exit(3);
@@ -230,7 +236,7 @@ function main() {
     }
     // The built-in rules always run: an allow comment or ignore file of gitleaks must not clear a finding.
     const seen = new Set((leaks || []).map(hit => hit.at));
-    const own = scan(lines, SECRET_RULES).filter(hit => !seen.has(hit.file + ':' + hit.line));
+    const own = scan(secretLines, SECRET_RULES).filter(hit => !seen.has(hit.file + ':' + hit.line));
     results.push(['secrets', protection.secrets, (leaks || []).concat(own)]);
   }
   if (protection['personal-data'] !== 'allow') {

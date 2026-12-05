@@ -111,6 +111,11 @@ try {
   assert.strictEqual(result.status, 3, 'Outside a repo nothing was checked.');
   assert.match(result.stdout, /not inside a git repository/);
 
+  // A file git does not diff as text is still searched for secrets.
+  result = run('no-text-diff', { staged: { '.gitattributes': 'app.env -diff\n', ...secret } });
+  assert.strictEqual(result.status, 1, result.stdout);
+  assert.match(result.stdout, /app\.env:1 github-token/);
+
   // A gitleaks run without findings does not replace the built-in rules.
   const quietBin = path.join(root, 'quiet-gitleaks-bin');
   write(path.join(quietBin, 'gitleaks'), [
@@ -218,7 +223,7 @@ try {
   assert.match(result.stdout, /secrets \(block\):\n- conflict\.txt:2 stub\n/);
   assert.doesNotMatch(result.stdout, /people\.md/);
 
-  process.stdout.write('✓ Qatlas protection: 23 scenarios passed.\n');
+  process.stdout.write('✓ Qatlas protection: 24 scenarios passed.\n');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }
