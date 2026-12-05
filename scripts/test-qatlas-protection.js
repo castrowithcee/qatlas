@@ -108,7 +108,21 @@ try {
   assert.strictEqual(result.status, 3);
 
   result = run('no-git', { git: false, staged: secret });
-  assert.strictEqual(result.status, 0);
+  assert.strictEqual(result.status, 3, 'Outside a repo nothing was checked.');
+  assert.match(result.stdout, /not inside a git repository/);
+
+  // A gitleaks run without findings does not replace the built-in rules.
+  const quietBin = path.join(root, 'quiet-gitleaks-bin');
+  write(path.join(quietBin, 'gitleaks'), [
+    '#!/bin/sh',
+    'while [ $# -gt 0 ]; do [ "$1" = --report-path ] && report="$2"; shift; done',
+    'echo \'[]\' > "$report"',
+    'exit 0',
+  ].join('\n') + '\n');
+  fs.chmodSync(path.join(quietBin, 'gitleaks'), 0o755);
+  result = run('quiet-gitleaks', { bin: quietBin, staged: secret });
+  assert.strictEqual(result.status, 1, result.stdout);
+  assert.match(result.stdout, /app\.env:1 github-token/);
 
   // gitleaks before 8.19 lacks `git`; used via `protect --staged`.
   const bin = path.join(root, 'old-gitleaks-bin');
@@ -204,7 +218,7 @@ try {
   assert.match(result.stdout, /secrets \(block\):\n- conflict\.txt:2 stub\n/);
   assert.doesNotMatch(result.stdout, /people\.md/);
 
-  process.stdout.write('✓ Qatlas protection: 22 scenarios passed.\n');
+  process.stdout.write('✓ Qatlas protection: 23 scenarios passed.\n');
 } finally {
   fs.rmSync(root, { recursive: true, force: true });
 }
