@@ -917,6 +917,7 @@ try {
     assert.ok(!fs.existsSync(path.join(repo, '.qatlas')), 'heartbeat creates no project state');
     refused(/--timeout must be positive/, 'heartbeat', '--timeout', '0');
     refused(/start one with begin/, 'plan', '--package', 'a', '--tasks', '1,2');
+    refused(/start one with begin/, 'log', '--type', 'regel', '--text', 'too early');
     assert.strictEqual(ok('begin').cursor, 1);
     ok('plan', '--package', 'a', '--tasks', '1,2');
     ok('plan', '--package', 'b', '--tasks', '3');
