@@ -39,7 +39,10 @@ mit dem Nutzer. Nimm nie einen Standard, wo eine Quelle etwas anderes sagt.
 - **`goal`:** Prüfe die Fragen, die das Ziel berührt, und kläre im Gespräch, wo es eine Antwort braucht, die
   fehlt oder vom Standard abweicht.
 - **`shape`:** Beantworte jede Frage, die die Tasks des Zuschnitts brauchen. Lege eine fehlende Antwort, ohne
-  die ein Lauf nicht startet, jetzt als Entscheidung vor, statt sie dem Lauf zu überlassen.
+  die ein Lauf nicht startet, jetzt als Entscheidung vor, statt sie dem Lauf zu überlassen. Bindet das
+  Projekt den lokalen Backlog, sage vor dem Zuschnitt, dass ein Lauf mit ihm nicht startet, und lege vor, ob
+  zuerst ein anderes Planungssystem nach [der Backlog-Norm](../../qatlas-core-backlog/SKILL.md) angebunden
+  wird.
 - **`run`:** Beantworte vor dem Start jede Frage zu Lauf, Prüfung und Auslieferung.
 - **`review`:** Beantwortet der Nutzer mit einer Übergabe eine dieser Fragen, halte die Antwort fest.
 

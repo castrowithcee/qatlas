@@ -10,11 +10,11 @@
 //     Exit: 0 clean, 1 conflict, 2 usage error, 3 check not possible.
 //   qatlas-run-tools.js land --pr <number> --report <file> [--resolved] [--timeout <s>] [--interval <s>]
 //       [--repo <path>]
-//     Integrates one pull request via gh: reads branch, pr-title and pr-body (and the optional head) from the
+//     Integrates one pull request via gh: reads branch, pr-title, pr-body and merge-method (and the optional head) from the
 //     report frontmatter, checks that the PR head is the head the report vouches for (frontmatter "head",
 //     else the local branch tip), waits until no check of the PR is running (transient gh errors are retried,
-//     at most 5 in a row), merges with --match-head-commit (one retry) in the form of the optional report field
-//     "merge-method" (merge | squash | rebase, default squash; anything else exits 2; --subject/--body not for
+//     at most 5 in a row), merges with --match-head-commit (one retry) in the form of the report field
+//     "merge-method" (merge | squash | rebase; missing or anything else exits 2; --subject/--body not for
 //     rebase), proves the merge and only then deletes the remote branch. Proof: squash (merge tree equals PR
 //     head tree, else equal patch-id, else equal to the conflict-free merge of its parent and the PR head);
 //     merge (merge commit on origin/<base> with the PR head as ancestor: "ancestor"); rebase (the same ways as
@@ -255,8 +255,9 @@ function land() {
   const field = key => typeof parsed.data[key] === 'string' && parsed.data[key].trim()
     ? parsed.data[key].trim() : fail(`Report frontmatter: "${key}" must be a non-empty string`, 2);
   const branch = field('branch'), title = field('pr-title'), body = field('pr-body');
-  const method = parsed.data['merge-method'] === undefined ? 'squash' : parsed.data['merge-method'];
-  if (!['merge', 'squash', 'rebase'].includes(method)) fail('Invalid: "merge-method" must be merge, squash or rebase', 2);
+  // No default: a merge in the wrong form cannot be taken back.
+  const method = parsed.data['merge-method'];
+  if (!['merge', 'squash', 'rebase'].includes(method)) fail('Report frontmatter: "merge-method" must be merge, squash or rebase', 2);
   // Refs come from an untrusted report: they reach git only as arguments and may not start with "-".
   const safeRef = (ref, what) => ref.startsWith('-') ? fail(`Invalid: ${what} must not start with "-"`, 2) : ref;
   safeRef(branch, 'branch');
