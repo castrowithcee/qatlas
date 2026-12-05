@@ -282,7 +282,7 @@ if (args.command === 'setup') {
     }
     let items = args.defaults ? [...DEFAULT_ITEMS] : [...(state.existingItems || DEFAULT_ITEMS)];
     items = unique(items.concat(args.enable)).filter(item => !args.disable.includes(item));
-    const colors = args.colors == null ? true : args.colors;
+    const colors = args.colors == null ? state.existingColors !== false : args.colors;
     const changed = writeConfig(configFile, raw, applyPreset(state, items, colors), state.eol);
     console.log(changed
         ? 'Qatlas status line for Codex set up:\n- native TUI preset written to ' + configFile

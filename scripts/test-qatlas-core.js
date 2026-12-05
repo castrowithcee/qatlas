@@ -112,6 +112,19 @@ function testConfig() {
   assert.strictEqual(state.protectionValid, true, 'A statusline problem leaves the protection check intact.');
   assert.deepStrictEqual(state.statusline.order, ['context']);
   assert.strictEqual(state.statusline.widgets.context.bar.thresholds[1].from, 30);
+
+  // A misspelt key or a wrong type below the top level is reported instead of silently ignored.
+  write(homeConfig, { format: 1, statusline: { separator: { text: 1, txt: '-' }, defaults: { lable: {} },
+    widgets: { cost: { valeu: { fg: 'red' }, on: 'false', value: { fg: 'green', colour: 'x' } } } } });
+  state = readConfigWithHome(f.home, f.project);
+  for (const end of ['unknown key statusline.separator.txt.', 'unknown key statusline.defaults.lable.',
+    'unknown key statusline.widgets.cost.valeu.', 'unknown key statusline.widgets.cost.value.colour.']) {
+    assert.ok(state.unknown.some(line => line.endsWith(end)), end);
+  }
+  for (const end of ['statusline.separator.text must be a string.', 'statusline.widgets.cost.on must be true or false.']) {
+    assert.ok(state.problems.some(line => line.endsWith(end)), end);
+  }
+  assert.strictEqual(typeof state.statusline.separator.text, 'string', 'The renderer never gets a separator of the wrong type.');
 }
 
 const VALID_RUN = {
@@ -754,6 +767,8 @@ function testStatuslineCodex() {
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(previous, 'utf8')).items, ['model', 'git-branch']);
   assert.strictEqual(run('setup', '--enable', 'no-such-item').status, 1);
   assert.strictEqual(fs.readFileSync(config, 'utf8'), text, 'A rejected call writes nothing.');
+  assert.strictEqual(run('setup', '--enable', 'thread-title').status, 0);
+  assert.strictEqual(fs.readFileSync(config, 'utf8'), text, 'A later setup keeps the colors the user turned off.');
 
   result = run('remove');
   assert.strictEqual(result.status, 0, result.stderr);

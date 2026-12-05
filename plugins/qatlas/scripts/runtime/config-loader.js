@@ -195,6 +195,8 @@ function configProblems(value, file, project) {
 }
 
 const STATUSLINE_KEYS = new Set(['layout', 'separator', 'defaults', 'widgets']);
+const STATUSLINE_PART_KEYS = ['fg', 'bg', 'bold'];
+const STATUSLINE_WIDGET_PARTS = ['label', 'value', 'add', 'del', 'sync', 'bar', 'suffix'];
 
 function statuslineProblems(value, file) {
   const invalid = [];
@@ -206,10 +208,38 @@ function statuslineProblems(value, file) {
   for (const key of ['separator', 'defaults', 'widgets']) {
     if (key in value && !isObject(value[key])) invalid.push(file + ': statusline.' + key + ' must be an object.');
   }
+  // A misspelt key below the top level would silently fall back to a default.
+  const part = (at, entry, extra = []) => {
+    if (!isObject(entry)) return invalid.push(file + ': ' + at + ' must be an object.');
+    for (const key of Object.keys(entry)) {
+      if (![...STATUSLINE_PART_KEYS, ...extra].includes(key)) unknown.push(file + ': unknown key ' + at + '.' + key + '.');
+    }
+    if ('on' in entry && typeof entry.on !== 'boolean') invalid.push(file + ': ' + at + '.on must be true or false.');
+  };
+  if (isObject(value.separator)) {
+    part('statusline.separator', value.separator, ['text']);
+    if ('text' in value.separator && typeof value.separator.text !== 'string') {
+      invalid.push(file + ': statusline.separator.text must be a string.');
+    }
+  }
+  if (isObject(value.defaults)) {
+    for (const [key, entry] of Object.entries(value.defaults)) {
+      if (key !== 'label' && key !== 'value') unknown.push(file + ': unknown key statusline.defaults.' + key + '.');
+      else part('statusline.defaults.' + key, entry, key === 'label' ? ['on'] : []);
+    }
+  }
   if (isObject(value.widgets)) {
     for (const [name, widget] of Object.entries(value.widgets)) {
-      if (!WIDGETS.includes(name)) unknown.push(file + ': unknown widget statusline.widgets.' + name + '.');
-      else if (!isObject(widget)) invalid.push(file + ': statusline.widgets.' + name + ' must be an object.');
+      const at = 'statusline.widgets.' + name;
+      if (!WIDGETS.includes(name)) unknown.push(file + ': unknown widget ' + at + '.');
+      else if (!isObject(widget)) invalid.push(file + ': ' + at + ' must be an object.');
+      else {
+        for (const [key, entry] of Object.entries(widget)) {
+          if (key === 'on') { if (typeof entry !== 'boolean') invalid.push(file + ': ' + at + '.on must be true or false.'); }
+          else if (!STATUSLINE_WIDGET_PARTS.includes(key)) unknown.push(file + ': unknown key ' + at + '.' + key + '.');
+          else part(at + '.' + key, entry, key === 'label' ? ['on'] : key === 'bar' ? ['thresholds'] : []);
+        }
+      }
     }
   }
   return { invalid, unknown };
@@ -230,7 +260,7 @@ function normalizeStatusline(value) {
   for (const name of WIDGETS) if (!(name in widgets)) widgets[name] = { ...clone(DEFAULT_STATUSLINE.widgets[name]), on: false };
   return {
     layout: own.layout === 'fixed' ? 'fixed' : 'wrap',
-    separator: merge(DEFAULT_STATUSLINE.separator, isObject(own.separator) ? own.separator : null),
+    separator: merge(DEFAULT_STATUSLINE.separator, isObject(own.separator) && typeof (own.separator.text ?? '') === 'string' ? own.separator : null),
     defaults: merge(DEFAULT_STATUSLINE.defaults, isObject(own.defaults) ? own.defaults : null),
     widgets,
     order: Object.keys(widgets).filter(name => widgets[name].on),
