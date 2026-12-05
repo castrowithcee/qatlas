@@ -16,7 +16,7 @@ body:
     id: version
     attributes:
       label: Version
-      placeholder: 3.3.0
+      placeholder: x.y.z
     validations:
       required: true
   - type: input

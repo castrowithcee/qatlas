@@ -75,7 +75,7 @@ Antwort: ok, die Abweichung beschreiben oder überspringen.
 
 Halte jede Antwort und jedes Erprobungsergebnis so fest, wie es das Vorlegen von Entscheidungen beschreibt. Was du
 im Planungssystem festhältst, gilt sofort. Für geänderte Dateien des Repos legst du keinen Zwischencommit an
-und prüfst nach jeder Antwort, dass der Steuerungs-Branch nicht von jemand anderem geändert wurde. Erst wenn
+und prüfst nach jeder Antwort, dass der ausgecheckte Branch nicht von jemand anderem geändert wurde. Erst wenn
 jede Übergabe der Ausgangs-Queue abgeschlossen oder übersprungen ist, lege das Dauerhafte aus dem Gespräch,
 das noch eine Bestätigung braucht, nach dem gemeinsamen Vertrag als eine letzte Karte vor. Prüfe dafür auch
 [Fragen ans Projekt](../../references/project-questions.md) gegen die Antworten des Nutzers. Die Karte hat

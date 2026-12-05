@@ -51,7 +51,7 @@ Setze erst nach der Zustimmung um und nur, wozu der Nutzer zugestimmt hat. Es gi
   führe zusammen, statt zu überschreiben.
 - **`frontmatter`:** Entferne einen `type`, den der Ort ersetzt, und ergänze fehlendes Frontmatter nach dem
   [Frontmatter-Schema](../../qatlas-core-filing/references/frontmatter.md). Ein bestehendes `edit` bleibt.
-- **`sort`:** Verschiebe den Inhalt Aussage für Aussage an das freigegebene Ziel. Was zu keiner Aufgabe passt,
+- **`sort`:** Verschiebe den Inhalt Aussage für Aussage an das bestätigte Ziel. Was zu keiner Aufgabe passt,
   bleibt, wo es ist, und steht im Abschluss. In der Library gehen die Lesebedingungen einer `README.md` in
   `AGENTS.qatlas.md` über.
 - **`split`:** Gehe nach den

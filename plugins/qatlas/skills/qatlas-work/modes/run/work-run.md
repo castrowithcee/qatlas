@@ -55,8 +55,9 @@ dem Aufruf oder einer geltenden Agentendatei. Fehlt sie, bereite das Ergebnis bi
    übergib an den Nutzer.
 5. Setze danach den Status:
    - `done`, wenn jedes Kriterium erfüllt ist und nichts beim Nutzer liegt.
-   - `review`, wenn die Aufgabe eine Beurteilung, Entscheidung oder Handlung des Nutzers verlangt, mit der
-     vollständigen Übergabe nach der Backlog-Norm in der Aufgabe. Setze `review` nie vorsorglich.
+   - `review`, wenn die Aufgabe eine Durchsicht, Entscheidung oder Handlung des Nutzers verlangt, mit der
+     vollständigen Übergabe nach der Backlog-Norm in der Aufgabe, bei einer Durchsicht mit dem Ort des
+     Ergebnisses und dem, worauf es beim Ansehen ankommt. Setze `review` nie vorsorglich.
    - `waiting`, wenn Material oder ein Zugang fehlt, mit Grund und Signal zur Wiederaufnahme.
    - `ready`, wenn die Aufgabe nicht begonnen wurde.
 6. Liegt der Ordner in einem Git-Repo, sichere jede abgeschlossene Aufgabe als eigenen Commit mit ihren

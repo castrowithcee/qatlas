@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// File mailbox of a Qatlas run whose supervisor and leads run as subagents of one host session.
+// File mailbox of a Qatlas run whose leads run as subagents of the supervisor's host session.
 // They talk only through the JSON-lines log run/events.jsonl in the project state folder under
 // ~/.qatlas/projects; `seq` is the line index, derived on read. A sender is a lead (--package) and has at most
 // one open question until it picks up the answer by repeating the same call or logs done after the answer arrived.
@@ -285,6 +285,8 @@ function logEvent() {
   const [type] = need('--type');
   if (!/^[a-z][a-z0-9-]*$/.test(type)) fail('--type must match [a-z][a-z0-9-]*', 2);
   if (RESERVED.has(type)) fail('Reserved event type: ' + type, 2);
+  // An entry without a run would make the next begin take the log for a run to resume.
+  if (!events(repo).some(e => e.type === 'begin')) fail('No run: start one with begin', 2);
   record(repo, type, { package: flag('--package'), task: flag('--task'), text: flag('--text') });
   // No cursor: continuing a wait from it would skip events that arrived since that wait.
   out({ logged: type });

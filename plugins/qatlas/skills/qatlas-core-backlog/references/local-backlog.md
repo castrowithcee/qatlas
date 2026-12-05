@@ -21,7 +21,8 @@ Arbeitsverzeichnis außerhalb des Projekts liegt.
 - Ändere Titel, Typ, Status und jedes andere Feld nur über `set`. In der Datei eines Issues bearbeitest du
   allein den Text unter dem Frontmatter.
 - Jeder schreibende Befehl committet im Backlog, auch offene Textänderungen an anderen Issues. Lehnt er ab,
-  bleibt alles, wie es war.
+  bleibt alles, wie es war. Nur `sync` behält bei einem gescheiterten Push, was es lokal gesichert und
+  zusammengeführt hat, und holt den Push beim nächsten Aufruf nach.
 
 ## Lesen
 

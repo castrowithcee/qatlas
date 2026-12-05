@@ -129,7 +129,7 @@ function setup(name, { checks = green, mode = 'same', failFirst = false, failAft
   if (failFirst) write(path.join(stubDir, 'merge-fail-first'), '');
   if (failAfter) write(path.join(stubDir, 'merge-fail-after'), '');
   write(path.join(base, 'report.md'),
-    '---\nbranch: task\nbase: main\npr-title: "feat: add b"\npr-body: |\n  Body line\nlast: true\n---\nReport text\n');
+    '---\nbranch: task\nbase: main\npr-title: "feat: add b"\npr-body: |\n  Body line\nmerge-method: squash\nlast: true\n---\nReport text\n');
   return { bare, repo, stubDir, sha, report: path.join(base, 'report.md') };
 }
 
@@ -627,8 +627,13 @@ try {
   assert.strictEqual(json(r).result, 'unproven');
 
   // Merge forms: report field "merge-method" picks the gh flag and the proof.
-  const withMethod = (cc, method) => write(cc.report, fs.readFileSync(cc.report, 'utf8').replace('last: true', 'last: true\nmerge-method: ' + method));
+  const withMethod = (cc, method) => write(cc.report, fs.readFileSync(cc.report, 'utf8').replace('merge-method: squash', 'merge-method: ' + method));
   const callOf = cc => JSON.parse(mergeCalls(cc)[0]);
+  c = setup('method-missing', { extra: ['d.txt'] });
+  write(c.report, fs.readFileSync(c.report, 'utf8').replace('merge-method: squash\n', ''));
+  r = land(c);
+  assert.strictEqual(r.status, 2, 'A report without a merge form merges nothing.');
+  assert.strictEqual(mergeCalls(c).length, 0);
   c = setup('method-merge', { extra: ['d.txt'] });
   withMethod(c, 'merge');
   r = land(c);
@@ -912,6 +917,7 @@ try {
     assert.ok(!fs.existsSync(path.join(repo, '.qatlas')), 'heartbeat creates no project state');
     refused(/--timeout must be positive/, 'heartbeat', '--timeout', '0');
     refused(/start one with begin/, 'plan', '--package', 'a', '--tasks', '1,2');
+    refused(/start one with begin/, 'log', '--type', 'regel', '--text', 'too early');
     assert.strictEqual(ok('begin').cursor, 1);
     ok('plan', '--package', 'a', '--tasks', '1,2');
     ok('plan', '--package', 'b', '--tasks', '3');

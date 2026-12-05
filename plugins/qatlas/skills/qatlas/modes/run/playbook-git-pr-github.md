@@ -11,8 +11,8 @@ Helfern der Lauf-Werkzeuge `<tools>` aus.
 
 - **Zugang:** Prüfe mit `gh auth status`, dass das Login im Ziel-Repo pushen, Pull Requests öffnen und mergen
   darf. Supervisor und Leads nutzen dasselbe Login. Öffne den Pull Request mit `gh pr create`.
-- **Landen:** `<tools> land --pr <n> --report <file>`, mit `--repo <code-repo>` für Code außerhalb des
-  Kontrollverzeichnisses. `<file>` liegt unter `<tmp>` und beginnt mit YAML-Frontmatter (`---` in der ersten
+- **Landen:** `<tools> land --pr <n> --report <file>`, mit `--repo <code-repo>` für Code außerhalb der
+  Steuerwurzel. `<file>` liegt unter `<tmp>` und beginnt mit YAML-Frontmatter (`---` in der ersten
   Zeile) mit den Feldern `branch`, `pr-title` (eine nicht leere Zeile), `pr-body` (nicht leer, meist ein
   `|`-Blockskalar) und `merge-method` (die Form aus der `regel` des Laufs). `land` prüft den Head gegen die
   Spitze des lokalen Branches, wartet auf den Status, mergt in dieser Form, belegt sie und löscht den

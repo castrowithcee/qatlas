@@ -1,56 +1,62 @@
 ---
 description: >
-  Gemeinsamer Abschluss von run und shape im Chat: Ergebnis, nummerierte, im Chat beantwortbare
-  Nutzerpunkte, Dauerhaftes fürs Projektwissen, neue Tasks, offene Risiken, überlange Dateien und Tasks,
-  Prozessverbesserungen, Kennzahlen und ungepushte Commits.
+  Gemeinsamer Abschluss von run und shape im Chat als Antworten auf feste Fragen: was sich geändert hat,
+  was der Nutzer entscheiden, ausprobieren, bestätigen oder tun muss, was neu, riskant oder zu lang ist und
+  was sich verbessern lässt, dazu Kennzahlen und ungepushte Commits.
 ---
 
 # Abschlussblock
 
-Beende den Modus mit genau diesem Block, als normalem Text und nie in einem Code-Block. Jeder Punkt steht nur hier, einmal, mit dem Thema zuerst und der
-Task-ID danach. Nummeriere die Punkte von `Entscheiden`, `Prüfen`, `Angenommen` und `Festhalten` fortlaufend,
-damit der Nutzer mit der Nummer antworten kann. Lass leere Kategorien weg.
+Beende den Modus mit genau einem Block, als normalem Text und nie in einem Code-Block. Der Block beantwortet
+dem Nutzer die Fragen der Vorlage in ihrer Reihenfolge. Stelle eine Frage nur, wenn du aus diesem Lauf eine
+belegte Antwort hast. Fülle keine Frage, um sie zu zeigen, und schreibe zu keiner „nichts“. Jeder Punkt steht
+nur hier, einmal, mit dem Thema zuerst und der Task-ID danach. Nummeriere die Punkte der ersten vier Fragen
+fortlaufend, damit der Nutzer mit der Nummer antworten kann.
 
 ```markdown
 <Projekt> · <Modus> · <Stand, z. B. fertig, 2 Entscheidungen offen>
 
-<Ergebnis: zwei bis vier Sätze dazu, was für den Nutzer jetzt anders ist.>
+<Was ist jetzt anders? Zwei bis vier Sätze.>
 
-**Entscheiden**
+**Was musst du entscheiden?**
 1. <Thema> (#<ID>)
    <Funktion, Feature oder Fehler>: <was es im Produkt bewirkt und warum es gerade hängt>.
    <Frage>? Empfehlung: <Option>, weil <Grund>.
 
-**Prüfen**
+**Was solltest du ausprobieren?**
 2. <Thema> (#<ID>): <was, wo, woran sich Erfolg zeigt und wann, falls nicht jetzt>.
 
-**Angenommen**
+**Was wurde angenommen?**
 3. <Thema> (#<ID>): <Annahme>, weil <Grund>. Sie zurückzunehmen hätte <Folge>.
 
-**Festhalten**
+**Was soll dauerhaft gelten?**
 4. <Thema>: <Aussage, wie sie in der Datei stehen wird>, weil <Grund>. Ziel: <Datei>, Abschnitt <Abschnitt>.
 
-**Handeln**
+**Was musst du selbst tun?**
 - <Thema> (#<ID>): <Aktion mit genauem Ort oder Befehl>.
 
-**Neu**
+**Was ist neu im Planungssystem?**
 - <Thema> (#<ID>): <was>. <Warum es nötig ist>.
 
-**Risiken**
+**Was ist noch riskant?**
 - <Risiko>: <Folge>. <Nötige Aktion oder Entscheidung>.
 
-**Umfang**
+**Was ist länger als vorgesehen?**
 - <Datei oder Task (#<ID>)>: <n> Wörter, weil <Grund>.
 
-**Verbesserungen**
+**Was lässt sich verbessern?**
 - <Schwäche mit ihrem Nachweis aus diesem Lauf> (#<Entwurf-ID>): <Datei>: „<Textvorschlag>“.
 - <Werkzeug> <Version>: Beobachtung: <…>. Erwartung: <…>. Nachweis: <…>. Melden: <Adresse, die das Werkzeug nennt>.
 
-**Kennzahlen:** Dauer <Zeit> · <n> Rückfragen · <n> Nacharbeiten · <n> Konflikte · <n> Wiederholungen · summiert über parallele Arbeit: Prüfungen <Zeit> in <n> Durchläufen, <n> rot · Warten auf Test-Slots <Zeit> · Warten auf Integration <Zeit>
+**Kennzahlen:** Dauer <Zeit> · <n> Rückfragen · <n> Konflikte · <n> Wiederholungen · summiert über parallele Arbeit: Prüfungen <Zeit> in <n> Durchläufen, <n> rot · Warten auf Test-Slots <Zeit>
 **Nicht gepusht:** <Repo>: <Commit-ID> <Betreff>
 
 Weiter in einer neuen Session: <Modi>
 ```
+
+Die Anweisungen der Modi nennen eine Frage mit ihrem Kennwort, in der Reihenfolge der Vorlage: `Ergebnis`,
+`Entscheiden`, `Prüfen`, `Angenommen`, `Festhalten`, `Handeln`, `Neu`, `Risiken`, `Umfang` und
+`Verbesserungen`.
 
 - **Ergebnis:** was jetzt funktioniert oder sich geändert hat, in den Begriffen des Nutzers, keine Liste von
   Paketen oder Tasks.

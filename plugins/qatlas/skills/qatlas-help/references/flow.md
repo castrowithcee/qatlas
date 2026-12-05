@@ -8,11 +8,12 @@ description: >
 
 1. **Einrichten:** `qatlas-core init` legt Git-Repo, Projektzustand, Projektanweisungen und die Nutzer-Library
    an, ohne etwas Vorhandenes zu ersetzen. `qatlas-core doctor` prüft den Zustand jederzeit.
-2. **Plan klären:** `qatlas goal <Idee>` macht aus einer Idee im Gespräch einen Plan mit beantworteten Fragen,
-   den `shape` in Tasks zerlegt. Der Plan bleibt im Gespräch. Eine Datei entsteht nur mit deiner Zustimmung.
-   Mit `--check` bewerten vorab mehrere unabhängige Subagents die Idee, bevor ein Plan entsteht.
+2. **Ziel klären:** `qatlas goal <Idee>` macht aus einer Idee im Gespräch ein Ziel mit beantworteten Fragen,
+   aus dem `shape` Tasks schneidet. Das Ziel bleibt im Gespräch. Eine Datei entsteht nur mit deiner Zustimmung.
+   Mit `--check` bewerten vorab mehrere unabhängige Subagents die Idee, bevor ein Ziel geklärt wird.
 3. **Shape:** `qatlas shape` hält bestätigtes Wissen aus dem geklärten Gesprächskontext fest und schneidet
-   kleine, ausführungsreife Tasks zu. `qatlas shape <Datei>` tut das für eine Datei. Trägt ein Vorhaben
+   kleine, ausführungsreife Tasks zu. Vor dem Anlegen legt es dir einmal vor, was dazugehört und was nicht.
+   `qatlas shape <Datei>` tut das für eine Datei. Trägt ein Vorhaben
    mehrere Bereiche, schneidet es über mehrere zugleich, damit parallel gearbeitet werden kann, und hält den
    noch nicht geschnittenen Umfang je Bereich als Epic im Planungssystem fest. `qatlas shape <Task>` schärft
    einen bestehenden Task, `qatlas shape backlog` lässt Entwürfe reifen und schneidet offene Epics weiter.

@@ -15,7 +15,7 @@ sparsam und sicher bleibt.
   Repo und werden beim Sessionstart als schlanker Einstieg geladen.
 - **Agents suchen blind und verbrennen Kontext.** Eine abgestufte Navigation führt von `AGENTS.md` zum
   benötigten Wissen, statt ganze Bäume zu lesen.
-- **Die Ablage wuchert.** Dateien erhalten Ort, Name, ID und Frontmatter nach festen Regeln, und der eigene
+- **Die Ablage wuchert.** Dateien erhalten Ort, Name und Frontmatter nach festen Regeln, und der eigene
   Zustand des Projekts liegt in reservierten Dateien mit je einer Aufgabe statt in erfundenen Ordnern.
 - **Planung franst aus.** Es gibt genau ein maßgebliches Planungssystem, lokal oder extern, ohne Spiegel.
 - **Parallele Agents kommen sich in die Quere.** Git-Arbeit läuft mit geprüftem Zustand, eigenen Worktrees und

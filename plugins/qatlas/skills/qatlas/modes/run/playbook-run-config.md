@@ -67,12 +67,12 @@ diesem Profil und weiche nicht auf eine andere Effort-Stufe aus.
 Als Supervisor erledige das vor dem ersten Paket. Als Lead frage bei einem Problem mit dem Block den
 Supervisor.
 
-- **Block oder `hosts` fehlt:** Ermittle die Modell-IDs oder nativen Aliase und Effort-Stufen, die für den
-  aktuellen Host verfügbar sind. Zeige `profiles` und `hosts` konkret ausgefüllt nur mit diesem Host,
+- **Block oder `hosts` fehlt:** Ermittle die Modellwerte, die der Startaufruf des aktuellen Hosts nach „Subagents starten“
+  annimmt, und die verfügbaren Effort-Stufen. Zeige `profiles` und `hosts` konkret ausgefüllt nur mit diesem Host,
   einschließlich `lead`, und frage, ob sie angelegt werden sollen. Schreibe keine
   Platzhalter. Lassen sich Werte nicht verifizieren, frage danach.
 - **`hosts` vorhanden:** Prüfe Host, die drei Profile, `lead` und alle gewählten
-  `worker`-Profile. Akzeptiere als Modellwerte nur IDs oder native Aliase, die der Host unterstützt. Deute bloße
+  `worker`-Profile. Akzeptiere als Modellwerte nur, was der Startaufruf des Hosts annimmt. Deute bloße
   Familiennamen nicht selbst als Alias. Steht bei `lead` `effort: null` für ein Modell mit
   Effort-Unterstützung, schlage einen konkreten Effort vor. Prüfe die Einträge gegen die Auswahl, die im Host aktuell verfügbar
   ist, und verifiziere zweifelhafte oder neue Modelle anhand aktueller offizieller Host-Informationen. Ist ein

@@ -1,12 +1,12 @@
 ---
 description: >
   Unabhängige Bewertung eines offenen Eingangs von `goal` durch zwei bis vier Subagents mit je einer
-  Perspektive, Rückgabevertrag und Synthese mit Empfehlung, ohne Datei und ohne Plan.
+  Perspektive, Rückgabevertrag und Synthese mit Empfehlung, ohne Datei und ohne Ziel.
 ---
 
 # Idee unabhängig bewerten
 
-Bewerte den Eingang, bevor ein Plan entsteht. Ziel ist die Entscheidung des Nutzers, ob er die Idee
+Bewerte den Eingang, bevor ein Ziel geklärt wird. Ergebnis ist die Entscheidung des Nutzers, ob er die Idee
 weiterverfolgt. Die Subagents lesen nur und schreiben nichts.
 
 ## Ohne Subagents

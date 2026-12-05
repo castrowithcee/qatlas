@@ -11,10 +11,13 @@ description: >
 <!-- Welches beobachtbare Ergebnis soll nach dieser Aufgabe vorliegen? -->
 
 ## Scope-in
-<!-- Welche Ergebnisse, Systeme, Pfade und Arbeiten gehören zu dieser Aufgabe? -->
+<!-- Welche Ergebnisse, Systeme, Pfade und Arbeiten gehören zu dieser Aufgabe? Nur, was Gespräch,
+Projektwissen oder der belegte Bestand tragen. -->
 
 ## Scope-out
-<!-- Welche benachbarten Ziele, Systeme, Pfade und Arbeiten bleiben ausdrücklich ausgeschlossen? -->
+<!-- Nur belegte Ausschlüsse, je mit ihrer Herkunft in einem Halbsatz: vom Nutzer ausgeschlossen, Nicht-Ziel
+des Projekts oder Arbeit eines anderen, hier genannten Tasks. Keine Nachbarschaft zur Abgrenzung ergänzen.
+`- Keine.` eintragen, wenn es keinen gibt. -->
 
 ## Kontext und Leitplanken
 <!-- Erforderlicher Projektkontext, geltende Architektur- und Qualitätsgrenzen sowie relevante Daten-,
@@ -43,7 +46,8 @@ den nicht anwendbaren Punkt mit Begründung kennzeichnen. -->
 Integrationsgrenzen. `- Keine.` eintragen, wenn unabhängig. -->
 
 ## Entscheidungsspielraum
-<!-- Was darf der ausführende Agent selbst entscheiden? Welche Entscheidung bleibt ausdrücklich beim Nutzer? -->
+<!-- Was darf der ausführende Agent selbst entscheiden? Beim Nutzer bleibt nur, was er sich vorbehalten hat
+oder was eine Regel des Projekts verlangt. -->
 
 ## Vorgehen
 <!-- Aktuelles Vorgehen, Einschränkungen und begründet ausgeschlossene Wege. Überholte Ablaufvarianten und

@@ -4,7 +4,7 @@
 // Scans the staged diff for secrets and personal data per the effective protection config. The project file
 // <repo>/.qatlas/plugins/config.json counts in its staged version, the user file from disk.
 // Usage: node qatlas-protection-check.js [--target <repo>] [--print-config] [--allow <id> [--local]]
-// Exit: 0 proceed (output only for warn findings), 1 block, 2 ask, 3 check not possible.
+// Exit: 0 proceed (output only for warn findings), 1 block, 2 ask, 3 check not possible (also outside a repo).
 //
 // Allowlist: a confirmed personal-data false positive lives in protection.allow (list of objects with file,
 // rule, hash) of <repo>/.qatlas/plugins/config.json, read in its staged version, or of the user file
@@ -63,7 +63,9 @@ function addedLines(diff) {
   return lines;
 }
 
-const diffLines = (...base) => addedLines(git(['diff', '--cached', '--no-color', '--no-ext-diff', '--unified=0', ...base]));
+// text: also diff files git holds for binary or that carry the attribute -diff, which else show no line.
+const diffLines = (text, ...base) => addedLines(git(['diff', '--cached', '--no-color', '--no-ext-diff', '--unified=0',
+  ...(text ? ['--text'] : []), ...base]));
 
 // The other parents of a pending merge commit; empty outside a merge.
 function mergeParents() {
@@ -73,10 +75,10 @@ function mergeParents() {
 
 // In a merge a line counts only if it is new against every parent: what a merged-in branch already holds
 // is not part of this change.
-function stagedLines(parents) {
-  let lines = diffLines();
+function stagedLines(parents, text = false) {
+  let lines = diffLines(text);
   for (const parent of parents) {
-    const added = new Set(diffLines(parent).map(entry => entry.file + '\0' + entry.text));
+    const added = new Set(diffLines(text, parent).map(entry => entry.file + '\0' + entry.text));
     lines = lines.filter(entry => added.has(entry.file + '\0' + entry.text));
   }
   return lines;
@@ -89,7 +91,7 @@ function scan(lines, rules) {
       if (!pattern.test(entry.text)) continue;
       const hash = crypto.createHash('sha256').update(entry.file + '\0' + rule + '\0' + entry.text)
         .digest('hex').slice(0, 16);
-      found.push({ item: entry.file + ':' + entry.line + ' ' + rule, file: entry.file, rule, hash });
+      found.push({ item: entry.file + ':' + entry.line + ' ' + rule, file: entry.file, line: entry.line, rule, hash });
     }
   }
   return found;
@@ -131,8 +133,7 @@ function readAllow(file, staged) {
   return { entries, problems: [], value };
 }
 
-// gitleaks if installed: `git --staged` from 8.19, `protect --staged` before.
-// null: built-in pattern set applies.
+// gitleaks if installed: `git --staged` from 8.19, `protect --staged` before. null: not usable.
 function gitleaks() {
   const report = path.join(os.tmpdir(), 'qatlas-gitleaks-' + process.pid + '.json');
   const options = ['--redact', '--no-banner', '--report-format', 'json', '--report-path', report];
@@ -173,13 +174,20 @@ function main() {
     process.stdout.write(JSON.stringify(protection) + '\n');
     process.exit(0);
   }
-  if (!root) process.exit(0);
+  if (!root) {
+    process.stdout.write('protection: check not possible, ' + target + ' is not inside a git repository.\n');
+    process.exit(3);
+  }
 
   let lines;
+  let secretLines;
   let parents;
   try {
     parents = mergeParents();
     lines = stagedLines(parents);
+    // Secrets are searched in every staged file; personal data only in what git diffs as text, as binary
+    // noise would match its looser patterns.
+    secretLines = stagedLines(parents, true);
   } catch {
     process.stdout.write('protection: check not possible, staged diff not readable.\n');
     process.exit(3);
@@ -226,7 +234,10 @@ function main() {
       const fresh = new Set(lines.map(entry => entry.file + ':' + entry.line));
       leaks = leaks.filter(hit => fresh.has(hit.at));
     }
-    results.push(['secrets', protection.secrets, leaks || scan(lines, SECRET_RULES)]);
+    // The built-in rules always run: an allow comment or ignore file of gitleaks must not clear a finding.
+    const seen = new Set((leaks || []).map(hit => hit.at));
+    const own = scan(secretLines, SECRET_RULES).filter(hit => !seen.has(hit.file + ':' + hit.line));
+    results.push(['secrets', protection.secrets, (leaks || []).concat(own)]);
   }
   if (protection['personal-data'] !== 'allow') {
     const found = scan(lines, PERSONAL_RULES)

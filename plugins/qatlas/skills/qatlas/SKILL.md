@@ -25,7 +25,7 @@ Prüfungen laufen und wie Tags entstehen, bestimmt weiter das Projekt.
 Lies zuerst [den gemeinsamen Vertrag](references/playbook-contract.md) und dann die Datei des gewählten
 Modus, beide vollständig. Die Modusdatei nennt jeden weiteren Block und wann du ihn liest.
 
-- **`goal`:** [Plan klären](modes/goal/goal.md).
+- **`goal`:** [Ziel klären](modes/goal/goal.md).
 - **`shape`:** [Zuschneiden](modes/shape/shape.md).
 - **`run`:** [Run](modes/run/run.md).
 - **`review`:** [Übergaben abschließen](modes/review/review.md).

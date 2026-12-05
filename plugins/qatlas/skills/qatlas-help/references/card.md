@@ -7,8 +7,8 @@ description: >
 
 | Aufruf | Zweck |
 |---|---|
-| **qatlas goal [Idee, Task oder Datei] [--check]** | Erarbeitet im Gespräch einen Plan mit beantworteten Fragen, als Grundlage für Shape. Mit `--check` bewerten vorab mehrere unabhängige Subagents die Idee aus verschiedenen Blickwinkeln, und du entscheidest, ob sie weiterverfolgt wird. |
-| **qatlas shape [Datei, Task oder Backlog]** | Hält bestätigtes Wissen aus dem Gesprächskontext oder einer Datei fest und schneidet kleine, ausführungsreife Tasks zu. Mit einem Task oder `backlog [Scope]` schärft es bestehende Arbeit, schneidet offene Epics weiter und repariert die Queue. |
+| **qatlas goal [Idee, Task oder Datei] [--check]** | Klärt im Gespräch ein Ziel mit beantworteten Fragen, als Grundlage für Shape. Mit `--check` bewerten vorab mehrere unabhängige Subagents die Idee aus verschiedenen Blickwinkeln, und du entscheidest, ob sie weiterverfolgt wird. |
+| **qatlas shape [Datei, Task oder Backlog]** | Hält bestätigtes Wissen aus dem Gesprächskontext oder einer Datei fest, legt dir vor dem Anlegen einmal vor, was dazugehört und was nicht, und schneidet kleine, ausführungsreife Tasks zu. Mit einem Task oder `backlog [Scope]` schärft es bestehende Arbeit, schneidet offene Epics weiter und repariert die Queue. |
 | **qatlas run [Scope] [--limit <n\|0>]** | Arbeitet bis zu vier unabhängige Pakete parallel als Subagents ab. `--limit <n>` erlaubt bis zu `n` Pakete, `--limit 0` hebt die Grenze auf. |
 | **qatlas review [Scope]** | Geht konkrete Erprobungen Schritt für Schritt durch und klärt Entscheidungen einzeln. |
 | **qatlas-work goal [Idee, Aufgabe oder Datei]** | Klärt im Gespräch ein Vorhaben ohne Code-Plattform: Ergebnis, Empfänger, Material, Vorgaben und Frist. |

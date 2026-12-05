@@ -50,6 +50,25 @@ jeden neuen Vertrag und hinterlasse keinen leeren Resttask.
   Standardtest sie nicht stillschweigend ersetzt.
 - Beginne einen neuen Task ohne Planungsprotokoll und ohne frühere Übergaben.
 
+## Herkunft
+
+Ein Task bindet die Ausführung: Was er als Ziel nennt, wird umgesetzt, und was er ausschließt, unterbleibt.
+Schreibe deshalb als Ergebnis, Umfang, Ausschluss, Abnahmekriterium oder Vorbehalt des Nutzers nur, was das
+Gespräch, das Projektwissen oder der belegte Bestand tragen.
+
+- Du entscheidest, was aus diesen Quellen in den Task gehört, wie du es formulierst und was daraus folgt,
+  etwa eine Stelle, die nach einer Vorgabe des Projekts mitgeändert wird. Du ergänzt kein Ziel, keinen
+  Ausschluss und keinen Vorbehalt, dessen Quelle du nicht nennen kannst.
+- Ein Ausschluss ist nur, was der Nutzer ausgeschlossen hat, ein Nicht-Ziel des Projekts, das den Gegenstand
+  trifft, oder Arbeit, die ein anderer, genannter Task trägt. Nenne seine Herkunft in einem Halbsatz. Ergänze
+  keine benachbarten Themen, um den Task abzugrenzen: Was er nicht als Umfang nennt, ist ohnehin nicht sein
+  Auftrag. Gibt es keinen Ausschluss, steht dort `- Keine.`.
+- Was eine Quelle nicht erwähnt, ist offen und nicht ausgeschlossen. Das gilt auch für ein Briefing oder eine
+  Datei, die du zuschneidest.
+- Hältst du ein Ziel, einen Ausschluss oder einen Vorbehalt für richtig, den keine Quelle trägt, lege ihn dem
+  Nutzer als deine Lesart vor. Erst seine Zustimmung macht ihn zum Inhalt des Tasks. Ist kein Nutzer
+  erreichbar, bleibt er weg.
+
 ## Bereiche und Breite
 
 Trägt ein Vorhaben mehr als einen Bereich, schneide so, dass mehrere Agents oder Menschen parallel arbeiten

@@ -112,6 +112,19 @@ function testConfig() {
   assert.strictEqual(state.protectionValid, true, 'A statusline problem leaves the protection check intact.');
   assert.deepStrictEqual(state.statusline.order, ['context']);
   assert.strictEqual(state.statusline.widgets.context.bar.thresholds[1].from, 30);
+
+  // A misspelt key or a wrong type below the top level is reported instead of silently ignored.
+  write(homeConfig, { format: 1, statusline: { separator: { text: 1, txt: '-' }, defaults: { lable: {} },
+    widgets: { cost: { valeu: { fg: 'red' }, on: 'false', value: { fg: 'green', colour: 'x' } } } } });
+  state = readConfigWithHome(f.home, f.project);
+  for (const end of ['unknown key statusline.separator.txt.', 'unknown key statusline.defaults.lable.',
+    'unknown key statusline.widgets.cost.valeu.', 'unknown key statusline.widgets.cost.value.colour.']) {
+    assert.ok(state.unknown.some(line => line.endsWith(end)), end);
+  }
+  for (const end of ['statusline.separator.text must be a string.', 'statusline.widgets.cost.on must be true or false.']) {
+    assert.ok(state.problems.some(line => line.endsWith(end)), end);
+  }
+  assert.strictEqual(typeof state.statusline.separator.text, 'string', 'The renderer never gets a separator of the wrong type.');
 }
 
 const VALID_RUN = {
@@ -754,6 +767,8 @@ function testStatuslineCodex() {
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(previous, 'utf8')).items, ['model', 'git-branch']);
   assert.strictEqual(run('setup', '--enable', 'no-such-item').status, 1);
   assert.strictEqual(fs.readFileSync(config, 'utf8'), text, 'A rejected call writes nothing.');
+  assert.strictEqual(run('setup', '--enable', 'thread-title').status, 0);
+  assert.strictEqual(fs.readFileSync(config, 'utf8'), text, 'A later setup keeps the colors the user turned off.');
 
   result = run('remove');
   assert.strictEqual(result.status, 0, result.stderr);
@@ -968,7 +983,7 @@ function testKnowledgeHook() {
   const hook = (input, codex = false, cwd = f.project) => {
     const env = codex ? { PLUGIN_ROOT: pluginRoot, CLAUDE_PLUGIN_ROOT: '' } : {};
     const result = spawnSync(process.execPath, [script], { cwd, encoding: 'utf8',
-      env: { ...process.env, HOME: f.home, ...env }, input });
+      env: { ...process.env, HOME: f.home, CLAUDE_PROJECT_DIR: '', ...env }, input });
     assert.strictEqual(result.status, 0, result.stderr);
     return result.stdout;
   };
@@ -1020,11 +1035,20 @@ function testKnowledgeHook() {
   assert.strictEqual(hook(''), '', 'Empty input ends silently with 0.');
   assert.strictEqual(hook(claude(), false, path.join(f.project, 'src')), '', 'A subfolder finds the project.');
 
+  // A session that moved into a nested repo without a knowledge space keeps its project.
+  const inner = path.join(f.project, 'inner');
+  fs.mkdirSync(path.join(inner, '.git'), { recursive: true });
+  write(path.join(brain, 'knowledge', 'knowledge-b.md'), 'word '.repeat(3501));
+  const fromInner = env => spawnSync(process.execPath, [script], { cwd: inner, encoding: 'utf8',
+    env: { ...process.env, HOME: f.home, CLAUDE_PROJECT_DIR: '', ...env }, input: JSON.stringify({ cwd: inner }) }).stdout;
+  assert.strictEqual(fromInner({}), '', 'A nested repo alone is no project.');
+  assert.ok(notes(fromInner({ CLAUDE_PROJECT_DIR: f.project })).includes('knowledge-b.md has 3501 words'));
+
   const plain = fixture('knowledge-hook-plain');
   initProject(plain);
   write(path.join(plain.project, 'AGENTS.md'), '# Own\n');
   const quiet = spawnSync(process.execPath, [script], { cwd: plain.project, encoding: 'utf8', input: JSON.stringify({ cwd: plain.project }),
-    env: { ...process.env, HOME: plain.home } });
+    env: { ...process.env, HOME: plain.home, CLAUDE_PROJECT_DIR: '' } });
   assert.strictEqual(quiet.status, 0);
   assert.strictEqual(quiet.stdout, '');
   assert.strictEqual(fs.existsSync(path.join(plain.project, '.qatlas')), false, 'No state without a knowledge space.');
@@ -1039,7 +1063,7 @@ function testProjectWatch() {
   const other = path.join(f.project, 'src', 'code.js');
   const hook = input => {
     const result = spawnSync(process.execPath, [script], { cwd: f.project, encoding: 'utf8',
-      env: { ...process.env, HOME: f.home }, input: JSON.stringify({ hook_event_name: 'PostToolUse', cwd: f.project, ...input }) });
+      env: { ...process.env, HOME: f.home, CLAUDE_PROJECT_DIR: '' }, input: JSON.stringify({ hook_event_name: 'PostToolUse', cwd: f.project, ...input }) });
     assert.strictEqual(result.status, 0, result.stderr);
     return result.stdout ? JSON.parse(result.stdout).hookSpecificOutput.additionalContext : '';
   };
