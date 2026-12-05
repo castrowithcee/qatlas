@@ -39,15 +39,15 @@ Der Aufruf autorisiert ausschließlich Gespräch, Brainstorming und lesende Unte
 Verändere keine Datei, kein Planungssystem, keinen Task, keinen Status, kein Git-Objekt und keinen externen Zustand.
 Lege auch keinen Entwurf oder Gesprächsmitschnitt ab. Das gilt ebenso für die Subagents der Bewertung. Beginne keine Umsetzung und bereite sie nicht durch verdeckte Änderungen vor.
 
-Halte das Ergebnis vollständig im Gespräch. Zustimmung zum Ziel autorisiert weder dauerhafte
-Dokumentation noch Planung oder Umsetzung. Starte keinen weiteren Modus selbst.
+Halte das Ergebnis vollständig im Gespräch. Zustimmung zum Ziel autorisiert über die Ausnahmen hinaus weder
+dauerhafte Dokumentation noch Planung oder Umsetzung. Starte keinen weiteren Modus selbst.
 Es gibt drei Ausnahmen. Erstens: Stimmt der Nutzer dem Angebot aus „Abschluss“ zu oder verlangt er es von sich
 aus, schreibe das bestätigte Goal-Briefing in eine Datei: nach `.qatlas-brain/zone-export/goal-<slug>.md`, ohne
 `.qatlas-brain/` an den Ort, den er nennt. Zweitens: Hat der Nutzer den Inhalt einer fehlenden `PROJECT.md`
 ausdrücklich bestätigt, schreibe diese Datei und ihre Zeile in `AGENTS.md`, sonst nichts. Drittens: Halte
 fest, was „Sofort festhalten“ und „Memory“ in [Projektwissen aktuell
-halten](../../../qatlas-core-filing/references/playbook-keep-current.md) verlangen, samt dem Commit nach
-„Sichern“ dort.
+halten](../../../qatlas-core-filing/references/playbook-keep-current.md) verlangen und was der Nutzer nach
+„Abschluss“ mit dem Briefing bestätigt, samt dem Commit nach „Sichern“ dort.
 
 ## Eingang verstehen
 
@@ -98,28 +98,34 @@ Führe die Klärung schrittweise, bis keine auf dieser Ebene klärbare Frage meh
 zwischendurch den aktuellen Stand, wenn dadurch Widersprüche oder offene Entscheidungen sichtbar werden.
 Unterscheide klar zwischen bestätigten Aussagen des Nutzers, begründeten Empfehlungen und noch ungeprüften Hypothesen.
 
-Erkläre das Ziel nicht eigenmächtig für geklärt. Zeige den vollständigen Entwurf und bitte den Nutzer um Bestätigung oder Korrektur,
-sobald jede klärbare Frage beantwortet oder ausdrücklich zurückgestellt ist.
-Eine Korrektur setzt das Gespräch fort, sie startet aber keinen anderen Modus.
+Erkläre das Ziel nicht eigenmächtig für geklärt. Sobald jede klärbare Frage beantwortet oder ausdrücklich
+zurückgestellt ist, gib das Goal-Briefing nach „Abschluss“ aus und bitte den Nutzer um Bestätigung oder
+Korrektur. Zeige davor keinen eigenen Entwurf.
+Eine Korrektur setzt das Gespräch fort, sie startet aber keinen anderen Modus. Nenne nach ihr nur, was sich
+am Briefing ändert.
 
 ## Abschluss
 
-Nach der Bestätigung gib ein kompaktes Goal-Briefing ausschließlich im Chat aus:
+Gib ein kompaktes Goal-Briefing ausschließlich im Chat aus. Jede Aussage steht darin an genau einer Stelle:
 
 - Ziel in einem Satz,
 - Problem, Nutzer und erwarteter Nutzen,
 - Zielzustand und seine notwendigen Fähigkeiten,
 - Grenzen, die der Nutzer genannt oder bestätigt hat, sonst keine,
 - vom Nutzer festgelegte Stufen,
-- getroffene Entscheidungen mit knapper Begründung,
+- getroffene Entscheidungen mit knapper Begründung, soweit Zielzustand und Fähigkeiten sie nicht schon nennen,
 - bestätigte Annahmen und akzeptierte Risiken,
-- Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, nach dem gemeinsamen Vertrag, verdichtet und
-  mit Zieldatei. Trage einen Punkt erst ein, wenn der Nutzer ihm ausdrücklich zustimmt,
+- Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, nach dem gemeinsamen Vertrag: je Punkt
+  Zieldatei, Abschnitt und was er ersetzt. Steht die Aussage schon im Briefing, verweise auf sie, statt sie
+  zu wiederholen,
 - nur ausdrücklich zurückgestellte oder erst beim Zuschnitt beantwortbare Fragen, jeweils mit Grund.
 
 Das Briefing ist die Quelle des Zuschnitts. Es enthält nur, was der Nutzer gesagt oder bestätigt hat, und
 keine Empfehlung, über die er nicht entschieden hat.
 
-Biete danach einmal an, das Briefing als Datei abzulegen, damit eine andere Session es mit `shape <Datei>`
-zuschneiden kann. In dieser Session genügt `shape` ohne Scope. Ohne Zustimmung legst du nichts an. Schließe
+Die Bestätigung des Briefings gilt auch für das Dauerhafte darin, soweit der Nutzer keinen Punkt ausnimmt:
+Trage es ein.
+
+Biete nach der Bestätigung einmal an, das Briefing als Datei abzulegen, damit eine andere Session es mit
+`shape <Datei>` zuschneiden kann. In dieser Session genügt `shape` ohne Scope. Ohne Zustimmung legst du nichts an. Schließe
 danach und führe nichts aus.

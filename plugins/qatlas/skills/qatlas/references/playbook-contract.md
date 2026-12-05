@@ -66,5 +66,10 @@ Nachricht deshalb gezielt, verständlich, kompakt und effizient:
   sie weicht vom Erwarteten ab.
 - **Machen, nicht berichten:** Erledige Arbeit im Rahmen deiner Autorisierung selbst und melde nur, was du
   nicht erledigen konntest.
+- **Entschiedenes bleibt:** Was der Nutzer im Gespräch, auch vor dem Aufruf, in einer Quelle des Aufrufs oder
+  im Projektwissen entschieden oder bestätigt hat, gilt. Lege es nicht erneut zur Entscheidung oder
+  Bestätigung vor. Lege nur vor, was offen ist: eine Entscheidung mit echten Alternativen, eine eigene Lesart
+  oder einen Widerspruch. Eine Frage mit nur einem vertretbaren Weg ist keine Entscheidung: Geh ihn und weise
+  ihn als deine Lesart aus.
 - **Im Chat beantwortbar:** Gib jeder Entscheidung Kontext, Frage und begründete Empfehlung, sodass eine kurze
   Antwort sie erledigt.
