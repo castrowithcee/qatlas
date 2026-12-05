@@ -49,6 +49,11 @@ Der Nutzer führt vieles parallel, seine Aufmerksamkeit je Nachricht ist knapp.
   bleibt weg.
 - **Eine Sprache:** Alles, was der Nutzer liest, steht in der Gesprächssprache. Nur Bezeichner wie Befehle,
   Pfade, Status und IDs bleiben, wie sie sind.
+- **Entschiedenes bleibt:** Was der Nutzer im Gespräch, auch vor dem Aufruf, in einer Quelle des Aufrufs oder
+  im Projektwissen entschieden oder bestätigt hat, gilt. Lege es nicht erneut zur Entscheidung oder
+  Bestätigung vor. Lege nur vor, was offen ist: eine Entscheidung mit echten Alternativen, eine eigene Lesart
+  oder einen Widerspruch. Eine Frage mit nur einem vertretbaren Weg ist keine Entscheidung: Geh ihn und weise
+  ihn als deine Lesart aus.
 
 ## Entscheidung vorlegen
 

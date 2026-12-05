@@ -16,7 +16,8 @@ Der Aufruf erlaubt nur Gespräch und lesende Untersuchung. Ändere keine Datei, 
 Status und keinen externen Zustand, und beginne keine Umsetzung. Zerlege nicht in Aufgaben. Starte keinen
 weiteren Modus selbst. Zwei Ausnahmen: Verlangt der Nutzer das bestätigte Ergebnis als Datei, schreibe es
 nach `.qatlas-brain/zone-export/goal-<slug>.md`, ohne `.qatlas-brain/` an den Ort, den er nennt. Und halte
-fest, was nach dem gemeinsamen Vertrag keine Bestätigung braucht.
+fest, was nach dem gemeinsamen Vertrag keine Bestätigung braucht und was der Nutzer nach „Abschluss“ mit
+dem Briefing bestätigt.
 
 ## Eingang
 
@@ -55,10 +56,12 @@ keine Zeitpläne mit Scheingenauigkeit.
 
 ## Abschluss
 
-Erkläre das Ziel nicht eigenmächtig für geklärt. Zeige es vollständig und bitte um Bestätigung oder Korrektur,
-sobald jede klärbare Frage beantwortet oder ausdrücklich zurückgestellt ist. Gib nach der Bestätigung ein
-kompaktes Briefing nur im Chat aus: das Vorhaben in einem Satz, Empfänger und Zweck, Ergebnis mit Form und
+Erkläre das Ziel nicht eigenmächtig für geklärt. Sobald jede klärbare Frage beantwortet oder ausdrücklich
+zurückgestellt ist, gib ein kompaktes Briefing nur im Chat aus und bitte um Bestätigung oder Korrektur. Zeige
+davor keinen eigenen Entwurf und nenne nach einer Korrektur nur, was sich ändert. Jede Aussage steht im
+Briefing an genau einer Stelle: das Vorhaben in einem Satz, Empfänger und Zweck, Ergebnis mit Form und
 Ort, vom Nutzer genannte Grenzen, Material, Vorgaben und Frist, was der Nutzer selbst durchsieht, getroffene
-Entscheidungen, Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, mit Zieldatei und zurückgestellte Fragen
-mit Grund. Das Briefing enthält nur, was der Nutzer gesagt oder bestätigt hat. Schließe danach und führe
-nichts aus.
+Entscheidungen, Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, mit Zieldatei, und
+zurückgestellte Fragen mit Grund. Das Briefing enthält nur, was der Nutzer gesagt oder bestätigt hat. Seine
+Bestätigung gilt auch für das Dauerhafte darin, soweit er keinen Punkt ausnimmt: Trage es ein. Schließe
+danach und führe nichts aus.
