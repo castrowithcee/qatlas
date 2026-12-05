@@ -54,7 +54,7 @@ und überholter Inhalt wird ersetzt, nicht archiviert.
 
 `PROJECT.md` ist die Grundlage des Wissensraums: Die übrigen reservierten Dateien führen aus, was sie will.
 Widerspricht eine von ihnen oder ein Task der `PROJECT.md`, gilt `PROJECT.md`, bis der Nutzer sie ändert oder
-Änderungen freigibt.
+einer Änderung zustimmt.
 
 `PROJECT.md` hält die Absicht fest, nie den Bestand: keine Funktionsliste, keinen Umsetzungsstand und nichts,
 was der Code selbst zeigt. Ändere sie nur, wenn eine Entscheidung des Nutzers Zweck, Zielbild, Nicht-Ziele
