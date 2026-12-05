@@ -19,8 +19,8 @@
     "defaultPrompt": [
       "Richte dieses Projekt mit $qatlas-core init ein.",
       "Prüfe dieses Projekt mit $qatlas-core doctor.",
-      "Kläre Plan und offene Fragen dieser Idee mit $qatlas goal.",
-      "Schneide den geklärten Plan mit $qatlas shape zu.",
+      "Kläre Ziel und offene Fragen dieser Idee mit $qatlas goal.",
+      "Schneide das geklärte Ziel mit $qatlas shape zu.",
       "Plane die nächste Arbeitsqueue mit $qatlas shape backlog.",
       "Arbeite die ausführbaren Tasks dieses Projekts parallel mit $qatlas run ab.",
       "Kläre die offenen Übergaben an den Menschen mit $qatlas review.",

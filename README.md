@@ -61,8 +61,8 @@ Vier Schritte, jeder mit eigenem Aufruf. Keiner startet den nächsten.
 
 | Schritt | Aufruf | Was passiert |
 |---|---|---|
-| Ziel klären | `qatlas goal [Idee, Task oder Datei] [--check]` | Im Gespräch wird aus einer Idee ein bestätigter Plan |
-| Zuschneiden | `qatlas shape [Datei, Task oder backlog]` | Aus dem Plan werden kleine, ausführungsreife Aufgaben im Planungssystem |
+| Ziel klären | `qatlas goal [Idee, Task oder Datei] [--check]` | Im Gespräch wird aus einer Idee ein bestätigtes Ziel |
+| Zuschneiden | `qatlas shape [Datei, Task oder backlog]` | Aus dem Ziel werden kleine, ausführungsreife Aufgaben im Planungssystem |
 | Ausführen | `qatlas run [Scope] [--limit <n\|0>]` | Agenten arbeiten die Aufgaben parallel ab, ohne dass du dabei bist |
 | Abschließen | `qatlas review [Scope]` | Du bekommst einzeln vorgelegt, was nur du entscheiden, ausprobieren oder tun kannst |
 

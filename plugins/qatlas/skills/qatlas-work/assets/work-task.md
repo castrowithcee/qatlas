@@ -11,7 +11,8 @@ description: >
 System oder eine versandfertige Nachricht. Für wen es gedacht ist, wenn das den Inhalt bestimmt. -->
 
 ## Umfang
-<!-- Was dazugehört und was ausdrücklich nicht. -->
+<!-- Was dazugehört. Was nicht dazugehört, nur mit Herkunft: vom Nutzer ausgeschlossen, Nicht-Ziel des
+Projekts oder Gegenstand einer anderen, hier genannten Aufgabe. Sonst kein Ausschluss. -->
 
 ## Material und Vorgaben
 <!-- Quellen, Vorlagen, Zahlen und Zugänge, die die Ausführung braucht, je mit Pfad oder Ort. Geltende

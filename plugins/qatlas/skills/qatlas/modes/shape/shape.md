@@ -43,6 +43,36 @@ Lauf. Lies jeden vollständig zum genannten Zeitpunkt:
 4. **Vor dem Abschluss:** [der Abschlussblock](../../references/playbook-closing-block.md) und, falls noch
    nicht gelesen, das Vorlegen von Entscheidungen.
 
+## Umfang vorlegen
+
+Lege dem Nutzer einmal vor, was du schneiden wirst, bevor du einen neuen Task anlegst, und lege erst nach
+seiner Antwort an. Er liest die Tasks in der Regel nicht: Diese Nachricht ist seine Gelegenheit
+gegenzusteuern. Kläre vorher, was du selbst klären kannst, und jede offene Entscheidung als Karte. Reift nur
+ein bestehender Entwurf, entfällt die Vorlage.
+
+Gib die Vorlage als normalen Text aus, nie in einem Code-Block:
+
+```markdown
+<Projekt> · shape · <n> Aufgaben geplant, noch nichts angelegt
+
+**1. <Thema in einfachen Worten>**
+Dazu: <was danach vorliegt oder anders ist>
+Nicht dazu: <Ausschluss> (<Herkunft>)
+Meine Lesart, nicht besprochen: a) <Ziel oder Ausschluss ohne Quelle> b) <...>
+
+Antwort: ok, oder eine Korrektur je Nummer und Buchstabe.
+```
+
+- Halte jede Aufgabe bei wenigen Zeilen in den Worten des Nutzers. Eine leere Zeile `Nicht dazu` oder `Meine
+  Lesart` entfällt.
+- `Nicht dazu` nennt nur Ausschlüsse nach „Herkunft“ der Zuschnittregeln, mit der Herkunft in Worten wie „von
+  dir ausgeschlossen“ oder „Nicht-Ziel des Projekts“.
+- `Meine Lesart` nennt jede Stelle, an der du zwischen zwei Lesarten gewählt oder etwas ohne Quelle ergänzt
+  hast.
+- `ok` bestätigt auch die Lesarten. Eine bestätigte Lesart gilt als Aussage des Nutzers. Eine abgelehnte
+  steht nicht im Task, weder als Ziel noch als Ausschluss.
+- Arbeite eine Korrektur ein. Lege nur erneut vor, wenn sie ändert, welche Aufgaben entstehen.
+
 ## Entscheidungen und Analyse
 
 Nur eine Entscheidung, die nach eigener Prüfung offen bleibt, geht an den Nutzer.

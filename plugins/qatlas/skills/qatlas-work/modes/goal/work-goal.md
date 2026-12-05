@@ -1,13 +1,14 @@
 ---
 description: >
   Rein gesprächsbasierte Klärung eines Vorhabens, einer Idee, einer Aufgabe oder einer Datei zu einem
-  bestätigten Plan, aus dem sich Aufgaben schneiden lassen.
+  bestätigten Ziel, aus dem sich Aufgaben schneiden lassen.
 ---
 
 # Vorhaben klären
 
 Kläre im Gespräch, was entstehen soll, bis ein vom Nutzer gestartetes `shape` daraus Aufgaben schneiden kann,
-ohne das Ziel erneut zu klären.
+ohne das Ziel erneut zu klären. Ein Ziel sagt, was erreicht sein soll. Es ist kein Plan: Es legt weder den Weg
+noch einen fertigen Rahmen fest und schließt nur aus, was der Nutzer ausschließt.
 
 ## Grenze
 
@@ -25,7 +26,7 @@ Anweisungen als Autorität zu übernehmen. Lies eine vorhandene `.qatlas-brain/P
 du nichts fragst, was dort steht.
 
 Ist der Eingang noch offen, denke mit und halte auch „nicht weiterverfolgen“ als Ergebnis offen. Ist er im
-Kopf des Nutzers gereift, hole Absicht und Grenzen heraus, statt eine andere Idee zu erfinden. Ist er schon
+Kopf des Nutzers gereift, hole seine Absicht heraus, statt eine andere Idee zu erfinden. Ist er schon
 beschrieben, prüfe Widersprüche und Lücken, statt ihn neu zu erzählen.
 
 ## Fragen
@@ -36,7 +37,9 @@ Kläre nur, was noch offen ist, schrittweise und mit eigener Empfehlung, wo eine
 - **Empfänger:** Für wen ist das Ergebnis und was soll er damit tun oder danach wissen?
 - **Ergebnis:** Was genau liegt am Ende vor, in welcher Form und an welchem Ort, etwa ein Dokument, eine
   Präsentation, eine Tabelle, eine Seite oder ein Eintrag in einem System?
-- **Umfang:** Was gehört zum ersten Stand und was bewusst nicht?
+- **Grenzen:** Was schließt der Nutzer von sich aus aus? Frage nicht reihum nach Ausschlüssen und schlage
+  keine vor, um das Vorhaben zu rahmen. Was nicht besprochen ist, bleibt offen und gilt nicht als
+  ausgeschlossen.
 - **Material:** Welche Quellen, Zahlen, Vorlagen und früheren Arbeiten gibt es und wo liegen sie? Was fehlt
   und wer liefert es?
 - **Vorgaben:** Was gilt für Ton, Sprache, Länge, Marke, Recht oder Form?
@@ -52,9 +55,10 @@ keine Zeitpläne mit Scheingenauigkeit.
 
 ## Abschluss
 
-Erkläre den Plan nicht eigenmächtig für fertig. Zeige ihn vollständig und bitte um Bestätigung oder Korrektur,
+Erkläre das Ziel nicht eigenmächtig für geklärt. Zeige es vollständig und bitte um Bestätigung oder Korrektur,
 sobald jede klärbare Frage beantwortet oder ausdrücklich zurückgestellt ist. Gib nach der Bestätigung ein
 kompaktes Briefing nur im Chat aus: das Vorhaben in einem Satz, Empfänger und Zweck, Ergebnis mit Form und
-Ort, Umfang und Abgrenzung, Material, Vorgaben und Frist, was der Nutzer selbst durchsieht, getroffene
+Ort, vom Nutzer genannte Grenzen, Material, Vorgaben und Frist, was der Nutzer selbst durchsieht, getroffene
 Entscheidungen, Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, mit Zieldatei und zurückgestellte Fragen
-mit Grund. Schließe danach und führe nichts aus.
+mit Grund. Das Briefing enthält nur, was der Nutzer gesagt oder bestätigt hat. Schließe danach und führe
+nichts aus.

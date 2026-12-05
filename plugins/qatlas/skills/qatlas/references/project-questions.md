@@ -36,7 +36,7 @@ mit dem Nutzer. Nimm nie einen Standard, wo eine Quelle etwas anderes sagt.
 
 ## Fehlende Antwort
 
-- **`goal`:** Prüfe die Fragen, die der Plan berührt, und kläre im Gespräch, wo er eine Antwort braucht, die
+- **`goal`:** Prüfe die Fragen, die das Ziel berührt, und kläre im Gespräch, wo es eine Antwort braucht, die
   fehlt oder vom Standard abweicht.
 - **`shape`:** Beantworte jede Frage, die die Tasks des Zuschnitts brauchen. Lege eine fehlende Antwort, ohne
   die ein Lauf nicht startet, jetzt als Entscheidung vor, statt sie dem Lauf zu überlassen.
