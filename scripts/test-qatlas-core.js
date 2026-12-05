@@ -968,7 +968,7 @@ function testKnowledgeHook() {
   const hook = (input, codex = false, cwd = f.project) => {
     const env = codex ? { PLUGIN_ROOT: pluginRoot, CLAUDE_PLUGIN_ROOT: '' } : {};
     const result = spawnSync(process.execPath, [script], { cwd, encoding: 'utf8',
-      env: { ...process.env, HOME: f.home, ...env }, input });
+      env: { ...process.env, HOME: f.home, CLAUDE_PROJECT_DIR: '', ...env }, input });
     assert.strictEqual(result.status, 0, result.stderr);
     return result.stdout;
   };
@@ -1020,11 +1020,20 @@ function testKnowledgeHook() {
   assert.strictEqual(hook(''), '', 'Empty input ends silently with 0.');
   assert.strictEqual(hook(claude(), false, path.join(f.project, 'src')), '', 'A subfolder finds the project.');
 
+  // A session that moved into a nested repo without a knowledge space keeps its project.
+  const inner = path.join(f.project, 'inner');
+  fs.mkdirSync(path.join(inner, '.git'), { recursive: true });
+  write(path.join(brain, 'knowledge', 'knowledge-b.md'), 'word '.repeat(3501));
+  const fromInner = env => spawnSync(process.execPath, [script], { cwd: inner, encoding: 'utf8',
+    env: { ...process.env, HOME: f.home, CLAUDE_PROJECT_DIR: '', ...env }, input: JSON.stringify({ cwd: inner }) }).stdout;
+  assert.strictEqual(fromInner({}), '', 'A nested repo alone is no project.');
+  assert.ok(notes(fromInner({ CLAUDE_PROJECT_DIR: f.project })).includes('knowledge-b.md has 3501 words'));
+
   const plain = fixture('knowledge-hook-plain');
   initProject(plain);
   write(path.join(plain.project, 'AGENTS.md'), '# Own\n');
   const quiet = spawnSync(process.execPath, [script], { cwd: plain.project, encoding: 'utf8', input: JSON.stringify({ cwd: plain.project }),
-    env: { ...process.env, HOME: plain.home } });
+    env: { ...process.env, HOME: plain.home, CLAUDE_PROJECT_DIR: '' } });
   assert.strictEqual(quiet.status, 0);
   assert.strictEqual(quiet.stdout, '');
   assert.strictEqual(fs.existsSync(path.join(plain.project, '.qatlas')), false, 'No state without a knowledge space.');
@@ -1039,7 +1048,7 @@ function testProjectWatch() {
   const other = path.join(f.project, 'src', 'code.js');
   const hook = input => {
     const result = spawnSync(process.execPath, [script], { cwd: f.project, encoding: 'utf8',
-      env: { ...process.env, HOME: f.home }, input: JSON.stringify({ hook_event_name: 'PostToolUse', cwd: f.project, ...input }) });
+      env: { ...process.env, HOME: f.home, CLAUDE_PROJECT_DIR: '' }, input: JSON.stringify({ hook_event_name: 'PostToolUse', cwd: f.project, ...input }) });
     assert.strictEqual(result.status, 0, result.stderr);
     return result.stdout ? JSON.parse(result.stdout).hookSpecificOutput.additionalContext : '';
   };

@@ -54,7 +54,9 @@ function readChecked(root) {
 
 function main() {
   const payload = readPayload();
-  const root = projectRoot(typeof payload.cwd === 'string' && payload.cwd ? payload.cwd : process.cwd());
+  // A session that moved into a nested repo without a knowledge space still belongs to its project.
+  const starts = [payload.cwd, process.env.CLAUDE_PROJECT_DIR, process.cwd()];
+  const root = starts.filter(dir => typeof dir === 'string' && dir).map(projectRoot).find(Boolean);
   if (!root) return;
   const state = ensureState(root);
   if (!state) return;
