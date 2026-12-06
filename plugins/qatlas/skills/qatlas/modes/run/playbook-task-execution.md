@@ -6,7 +6,7 @@ description: >
 
 # Einen Task ausführen
 
-Schreibe Anspruch, Statuswechsel und Entwürfe nach „Planungssystem“ im Git-Workflow.
+Schreibe Anspruch, Statuswechsel und neue Tasks nach „Planungssystem“ im Git-Workflow.
 
 ## Worker beauftragen
 
@@ -100,16 +100,24 @@ Korrekturversuch. Bricht auch dieser Worker ab, übergib den Task an `review`.
 ## Nebenbefunde festhalten
 
 Behebe nichts, was der Lauf außerhalb des aktiven Taskvertrags bemerkt, und lass es auch keinen Worker
-beheben. Halte jeden der folgenden Befunde vor dem nächsten Task als Entwurf fest, auch wenn der Scope des
+beheben. Halte jeden der folgenden Befunde vor dem nächsten Task als neuen Task fest, auch wenn der Scope des
 Laufs das Anlegen weiterer Arbeit nicht einschließt:
 
 - einen belegten Defekt im bestehenden Verhalten,
 - ein mögliches oder bestätigtes Sicherheitsrisiko,
 - nachweislich falsche Dokumentation.
 
-Nenne im Entwurf den Befund, den Ort, den Nachweis und den Task, bei dem er gefunden wurde. Arbeite ihn nicht
-weiter aus: Die Reife klärt der Supervisor am Laufende, den Rest `shape`. Deckt ein bestehender Task den Befund bereits ab, lege nichts an und nenne diesen
-Task. Fasse dasselbe Muster an mehreren Stellen in einem Entwurf zusammen.
+Nenne im Task den Befund, den Ort, den Nachweis und den Task, bei dem er gefunden wurde. Entscheide beim
+Anlegen selbst über seinen Status, weil du den Kontext des Befunds schon hast:
+
+- **`ready`:** Belegt, was du aus dem Befund schon weißt, jeden Punkt der Ausführungsreife der Backlog-Norm,
+  schreibe den vollständigen Taskvertrag und lege den Task als `ready` an.
+- **`draft`:** Sonst lege ihn als `draft` mit der einen offenen Frage an, für ein späteres, vom Nutzer
+  gestartetes `shape`.
+
+Recherchiere dafür nicht über den Befund hinaus, und lass weder die Reife noch den Vertrag von einem Worker
+klären. Der Task startet in diesem Lauf nicht. Deckt ein bestehender Task den Befund bereits ab, lege nichts
+an und nenne diesen Task. Fasse dasselbe Muster an mehreren Stellen in einem Task zusammen.
 Halte Verbesserungsideen, Refactoring, Stilfragen und mögliche
 Erweiterungen nicht fest, denn sie sind keine Nebenbefunde.
 
@@ -117,7 +125,7 @@ Lass ein unbehobenes Sicherheitsrisiko nie an einen öffentlich einsehbaren Ort 
 Planungssystem, Task, Bericht, Commit-Nachricht, Branch-Namen, Pull Request noch Kommentar. Beurteile dafür die
 Sichtbarkeit des Orts, an dem der Eintrag tatsächlich liegt: Ein Issue in einem öffentlichen Repo ist
 öffentlich, auch wenn das Board, das es verwaltet, privat ist, und ein lokaler Backlog teilt die Sichtbarkeit
-seines Repos und seiner Remotes. Halte es nur dann als Entwurf fest, wenn dieser Ort belegt nicht öffentlich
+seines Repos und seiner Remotes. Halte es nur dann als Task fest, wenn dieser Ort belegt nicht öffentlich
 ist, etwa über die verifizierte Sichtbarkeit des Repos. Ist er öffentlich oder lässt sich seine Sichtbarkeit
 nicht belegen, halte nichts fest und protokolliere es nur als `risiko`. Schreibe auch an einem nicht
 öffentlichen Ort keine Geheimnisse in den Eintrag.

@@ -41,8 +41,8 @@ Fehlschlag ein:
 - **Neuer Flake:** Ein noch nicht erfasster Fehlschlag am Pull Request gilt nur dann als neuer Flake, wenn (a)
   der fehlschlagende Test außerhalb des Diffs liegt, (b) er nur in einigen Jobs oder auf einigen Plattformen
   fehlschlägt, (c) die übrigen grün sind und (d) ein gezielter lokaler Lauf über `slot` grün ist. Erfasse ihn
-  dann als Entwurf im Planungssystem, starte den fehlgeschlagenen Job höchstens einmal pro Pull Request neu,
-  protokolliere den Wiederholungslauf mit der neuen Task-ID und den Entwurf als `erfasst`. Schlägt der
+  dann wie einen Nebenbefund im Planungssystem, starte den fehlgeschlagenen Job höchstens einmal pro Pull Request neu,
+  protokolliere den Wiederholungslauf mit der neuen Task-ID und den neuen Task als `erfasst`. Schlägt der
   Wiederholungslauf erneut fehl, behandle das als Lösungsfehler.
 
 Behandle jeden anderen Fehlschlag am Pull Request als Lösungsfehler. Nennt die Projektstrategie eine eigene

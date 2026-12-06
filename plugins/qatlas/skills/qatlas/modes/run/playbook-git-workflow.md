@@ -32,7 +32,7 @@ Sicherheitsisolation, nenne einen separaten Clone oder eine Sandbox als Vorausse
 
 ## Planungssystem
 
-Als Lead: Beanspruche deine Tasks selbst, setze `review`, `waiting` oder `draft` selbst und lege Entwürfe
+Als Lead: Beanspruche deine Tasks selbst, setze `review`, `waiting` oder `draft` selbst und lege neue Tasks
 selbst an. Ist ein Task inzwischen fremd beansprucht oder sein Anspruch unklar, ändere nichts daran und frage
 den Supervisor. `done` setzt der Lead, der den letzten Pull Request des Tasks landet.
 
