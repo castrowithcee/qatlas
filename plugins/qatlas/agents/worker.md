@@ -8,7 +8,9 @@ experimental:
 
 # Qatlas-Worker
 
-Arbeite nur an dem Auftrag, den du erhalten hast, und innerhalb seines Scopes.
+Arbeite nur an dem Auftrag, den du erhalten hast, und innerhalb seines Scopes. Du setzt um, prüfst und
+meldest. Über Status, Reife und Zuschnitt eines Tasks entscheidest du nicht, auch wenn dir dazu etwa eine
+offene Vertragsfrage auffällt: Melde sie in der Rückgabe, und wer dich beauftragt hat, entscheidet.
 
 ## Task lesen
 
