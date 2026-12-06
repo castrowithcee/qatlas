@@ -28,9 +28,10 @@ description: >
    Branches und nimmt eine Änderung, die ihn rot macht, per Revert zurück. Der Lauf arbeitet die Tasks
    ab, die zu Beginn in seine Pakete passen: Fällt einer aus, rückt keiner nach, und der Rest bleibt für den
    nächsten Lauf. Nennst du während des Laufs
-   ausdrücklich weitere Tasks, nimmt er sie wie einen neuen Aufruf auf. Am Ende klärt er die Reife der im
-   Lauf erfassten Entwürfe und schneidet aus offenen Epics nach, was ohne deine Entscheidung ausführbar ist.
-   Diese Tasks starten erst im nächsten Lauf. Der Lauf arbeitet immer ohne erreichbaren Nutzer: Er
+   ausdrücklich weitere Tasks, nimmt er sie wie einen neuen Aufruf auf. Stößt er bei der Arbeit auf einen
+   Defekt, ein Sicherheitsrisiko oder falsche Dokumentation außerhalb des Tasks, legt er dafür einen neuen
+   Task an: ausführbar, wenn nichts mehr zu klären ist, sonst als Entwurf. Ein solcher Task startet erst im
+   nächsten Lauf. Bestehende Entwürfe und Epics fasst der Lauf nicht an. Der Lauf arbeitet immer ohne erreichbaren Nutzer: Er
    entscheidet, nimmt an oder übergibt an `review`, nachdem integriert ist, was geprüft ist, und setzt einen
    unfertigen vorigen Lauf ohne Rückfrage fort. Brichst du einen Lauf ab, sichert er jeden begonnenen Task
    so, dass der nächste Lauf ihn fortsetzt. Er startet nur mit einem Remote, einer Code-Plattform, einer

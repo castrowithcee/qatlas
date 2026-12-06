@@ -182,7 +182,7 @@ aus, dessen Abschluss der Host meldet, ohne eigenes `--timeout`. Kennt dein Host
 Hintergrundbefehle, führe es im Vordergrund aus, mit `--timeout` knapp unter dem höchsten Befehls-Timeout des
 Hosts. Überwache sonst nur über die Abschlussmeldungen deines Hosts zu seinen Subagents, ohne eigene Monitore,
 Crons oder Warteschleifen.
-Wartest du ohne `wait`, etwa auf den lesenden Worker der Auswahl, den Worker für neue Entwürfe, den Status
+Wartest du ohne `wait`, etwa auf den lesenden Worker der Auswahl, den Status
 nach `end`, den Lead nach „Rote Schlussprüfung“ oder einen anderen Agenten, auf den du direkt wartest, starte
 parallel `<run> heartbeat` als Hintergrundbefehl ohne eigenes `--timeout`, damit dein Prompt-Cache nicht
 abläuft. Starte ihn nach jedem Ende erneut, solange du wartest, und beende ihn, sobald das Warten endet. Ohne
@@ -206,51 +206,18 @@ alle) und `werkzeug` (Defekt des Steuerskripts, der Lauf-Werkzeuge oder dieser A
   „Ohne Nutzer“. Fragt ein Lead danach zu einer Prüfung, die an der Umgebung scheiterte, lass sie ihn einmal
   wiederholen, nicht gleichzeitig mit einer anderen langen Prüfung dieses Laufs.
 
-## Neue Entwürfe
+## Neue Tasks
 
-Lege einen Entwurf, den du selbst erfasst, sofort nach der Bindung des Planungssystems als Entwurf an.
+Neue Tasks entstehen im Lauf nur aus Befunden der laufenden Arbeit. Lege einen Befund, den du selbst erfasst,
+sofort nach „Nebenbefunde festhalten“ in [Einen Task ausführen](playbook-task-execution.md) an und entscheide
+dabei selbst über `ready` oder `draft`. Der Status eines Tasks, den ein Lead anlegt, steht mit dem Anlegen
+fest: Prüfe ihn nicht nach und lass ihn von keinem Subagent prüfen.
 
-Kläre die Reife aller Entwürfe dieses Laufs nach `<run> end` und vor dem Abschlussblock, sobald jeder im
-Planungssystem steht, ohne sie selbst zu lesen oder zu recherchieren. Gib sie gemeinsam einem lesenden Worker
-mit dem Profil `standard` und diesem Auftrag:
+Lies, schneide, kürze und schließe im Lauf weder bestehende Entwürfe noch Epics. Sie bleiben, bis der Nutzer
+`shape` dafür startet.
 
-> Prüfe jeden dieser Entwürfe gegen „Ausführungsreife“ in
-> `<plugin-root>/skills/qatlas-core-backlog/SKILL.md`: <IDs oder Pfade>. Lies den Entwurf und genau die
-> Quellen, die er nennt. Suche einen fehlenden Fakt gezielt, im Wissensraum über Dateiname und `description`,
-> im Code über den konkreten Bezeichner, und folge einem Verweis nur, wenn er die offene Frage beantwortet.
-> Lies keine Ordner und nichts auf Vorrat, und höre auf, sobald jeder Punkt der Ausführungsreife belegt oder
-> als offen benannt ist. Ändere nichts außer Dateien unter `<tmp>`. Schreibe je Entwurf den vollständigen
-> Taskvertrag nach `<tmp>/<ID>.md` und gib je Entwurf genau eine Zeile zurück: `reif` mit der Quelle jedes
-> ergänzten Fakts oder `offen` mit der einen konkreten Vertragsfrage oder Nutzerentscheidung. Melde `offen`
-> nie für eine technische Schwierigkeit oder einen Fakt, den du nachlesen kannst.
-
-Setze `<tmp>` auf `<repo-root>/.qatlas/local/run/tmp/drafts/`. Übernimm bei `reif` den Vertrag unverändert aus
-der Datei ins Planungssystem und setze den Task auf `ready`. Bei `offen` bleibt er `draft`, bis der Nutzer
-`shape` dafür startet. Nenne unter `Neu` im Abschlussblock jeden Entwurf mit seinem Status, bei `draft` mit
-der offenen Frage. Ein reif gewordener Task startet in diesem Lauf nicht.
-
-Hat der Aufruf keine Tasks ausdrücklich genannt und zeigt die Übersicht des Planungssystems im Scope offene
-Epics, lass im selben Schritt aus ihnen nachschneiden. Gib sie demselben Worker mit und ergänze seinen
-Auftrag um den folgenden Absatz. Ohne Entwürfe ist der Absatz der ganze Auftrag eines Workers mit demselben
-Profil:
-
-> Schneide aus diesen offenen Epics nach: <IDs oder Pfade>. Lies
-> `<plugin-root>/skills/qatlas-core-backlog/SKILL.md` und
-> `<plugin-root>/skills/qatlas-core-backlog/references/task-cutting.md` vollständig. Schneide nur, was der
-> Text eines Epics als Umfang nennt und was im aktuellen Stand die Ausführungsreife ohne Nutzerentscheidung
-> erfüllt, über mehrere Bereiche und nicht nur den nächsten Schritt eines Bereichs. Ändere nichts außer
-> Dateien unter `<tmp>`. Schreibe je neuem Task den vollständigen Taskvertrag nach `<tmp>/<Epic-ID>-<n>.md` und
-> nenne darin einen anderen neuen Task über dessen Dateinamen. Bleibt nach deinem Schnitt ungeschnittener
-> Umfang im Epic, schreibe seinen Text ohne den geschnittenen Teil nach `<tmp>/<Epic-ID>.md`. Gib je
-> genanntem Epic genau eine Zeile zurück: `unverändert`, wenn du nichts schneidest, sonst die Dateinamen der
-> neuen Tasks in ihrer Reihenfolge und `gekürzt` oder `leer`.
-
-Lege jeden Vertrag unverändert aus seiner Datei als `ready`-Task an, ersetze dabei jeden Dateinamen eines
-anderen neuen Tasks durch dessen ID und protokolliere ihn als `erfasst`. Ersetze den Text eines gekürzten Epics und schließe ein
-leeres. Was der Worker nicht schneidet, bleibt im Epic, bis der Nutzer `shape` dafür startet. Auch diese
-Tasks starten in diesem Lauf nicht und stehen unter `Neu`.
-
-Hat der Lauf weder Entwürfe noch offene Epics im Scope, starte dafür keinen Worker.
+Nenne unter `Neu` im Abschlussblock jeden neuen Task mit seinem Status, bei `draft` mit der offenen Frage.
+Keiner von ihnen startet in diesem Lauf.
 
 ## Ende eines Subagents
 
