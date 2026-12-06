@@ -506,14 +506,14 @@ function testInit() {
   assert.strictEqual(fs.readFileSync(path.join(f.project, '.gitignore'), 'utf8'), ignore, 'Rules are added once.');
 
   const long = 'word '.repeat(3501);
-  write(path.join(f.project, '.qatlas-brain', 'TESTING.md'), 'word '.repeat(2501));
-  write(path.join(f.project, '.qatlas-brain', 'OPERATIONS.md'), 'word '.repeat(2500));
+  write(path.join(f.project, '.qatlas-brain', 'TESTING.md'), 'word '.repeat(3001));
+  write(path.join(f.project, '.qatlas-brain', 'OPERATIONS.md'), 'word '.repeat(3000));
   write(path.join(f.project, '.qatlas-brain', 'knowledge', 'knowledge-long.md'), long);
   write(path.join(f.project, '.qatlas-brain', 'knowledge', 'knowledge-short.md'), 'word\n'.repeat(3500));
   write(path.join(f.project, '.qatlas-brain', 'zone-import', 'raw.md'), long);
   write(path.join(f.project, '.qatlas-brain', 'templates', 'template.md'), long);
   const limits = run(doctor).stdout;
-  assert.ok(limits.includes('.qatlas-brain/TESTING.md has 2501 words, limit 2500. Move details into testing/'), limits);
+  assert.ok(limits.includes('.qatlas-brain/TESTING.md has 3001 words, limit 3000. Move details into testing/'), limits);
   assert.ok(limits.includes('Procedure: ' + path.join(pluginRoot, 'skills', 'qatlas-core-filing', 'references',
     'size-limits.md')), 'The note names the absolute path of the reference.\n' + limits);
   assert.ok(limits.includes('.qatlas-brain/knowledge/knowledge-long.md has 3501 words, limit 3500. Split it'), limits);
@@ -522,9 +522,9 @@ function testInit() {
     fs.rmSync(path.join(f.project, '.qatlas-brain', part), { recursive: true });
   }
 
-  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), 'word\n'.repeat(1001));
-  assert.ok(run(doctor).stdout.includes('.qatlas-brain/PROJECT.md has 1001 words, limit 1000. Move details into project/'));
-  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), 'word\n'.repeat(1000));
+  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), 'word\n'.repeat(1501));
+  assert.ok(run(doctor).stdout.includes('.qatlas-brain/PROJECT.md has 1501 words, limit 1500. Move details into project/'));
+  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), 'word\n'.repeat(1500));
   assert.ok(!/PROJECT\.md has \d/.test(run(doctor).stdout), 'PROJECT.md at its limit stays unreported.');
   fs.rmSync(path.join(f.project, '.qatlas-brain', 'PROJECT.md'));
 
@@ -1010,9 +1010,9 @@ function testKnowledgeHook() {
 
   write(path.join(brain, 'knowledge', 'knowledge-a.md'), 'word '.repeat(3500));
   assert.strictEqual(hook(claude()), '', 'A file at its limit stays silent.');
-  write(path.join(brain, 'PROJECT.md'), 'word\n'.repeat(1001));
+  write(path.join(brain, 'PROJECT.md'), 'word\n'.repeat(1501));
   const project = notes(hook(codex, true));
-  assert.ok(project.includes('.qatlas-brain/PROJECT.md has 1001 words, limit 1000. Move details into project/'), project);
+  assert.ok(project.includes('.qatlas-brain/PROJECT.md has 1501 words, limit 1500. Move details into project/'), project);
   assert.ok(project.includes('.qatlas-brain/PROJECT.md has no line with its reading condition in AGENTS.md.'), project);
 
   write(path.join(brain, 'PROJECT.md'), 'word\n'.repeat(5));

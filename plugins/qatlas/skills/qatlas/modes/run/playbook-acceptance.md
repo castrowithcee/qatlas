@@ -53,7 +53,7 @@ Flake-Regel, wende sie statt beider Flake-Regeln oben an. Zähle auch dann Rot n
 Wie das Projekt testet, steht in `.qatlas-brain/TESTING.md`. Fehlt sie, suche die Teststrategie in den
 übrigen Projektanweisungen und den Dateien, auf die sie verweisen, bevor du annimmst, dass es keine gibt.
 Findest du keine, gelten als schnelle Prüfungen die aus [Einen Task ausführen](playbook-task-execution.md).
-Melde in jedem Projekt Rot nie als Grün, und belege eine geteilte Ressource nie gleichzeitig mit anderen.
+Belege in jedem Projekt eine geteilte Ressource nie gleichzeitig mit anderen.
 
 Die Strategie beantwortet die Kernfragen zu `TESTING.md` aus [Reservierte Datei
 füllen](../../../qatlas-core-filing/references/playbook-reserved-files.md) und für einen Lauf zusätzlich

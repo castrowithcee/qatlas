@@ -34,6 +34,13 @@ oder seine Berechtigung, frage den Supervisor. Halte, gleich mit welchen Mitteln
 - **Aktueller Stand:** Verlangt der Branch-Schutz ihn ohne Merge Queue, ziehe die Basis konfliktfrei nach und
   warte erneut auf den Status.
 
+## Merge-Form
+
+Als Supervisor: Bestimme die Merge-Form einmal je Lauf ohne Rückfrage: aus `.qatlas-brain/CONTRIBUTING.md`
+oder anderen Nutzer- oder Projektvorgaben, sonst aus dem, was das Ziel-Repo zulässt. Lässt es genau eine Form
+zu, gilt diese. Lässt es mehrere zu und nennt das Projekt keine, gilt Merge-Commit. Sie gilt für den ganzen
+Lauf. Gleiche eine Warnung des Hosts zu einem Merge damit ab.
+
 ## Ablauf
 
 - **Zuschnitt:** Bei Merge-Commit und Rebase-Merge gib dem Task einen Pull Request mit seinem
@@ -46,6 +53,6 @@ oder seine Berechtigung, frage den Supervisor. Halte, gleich mit welchen Mitteln
   ihn vorher.
 - **Status:** Schreibe gepushte Historie nie um und rebase nie einen gepushten Branch. Behebe einen roten
   Status mit Folge-Commits, die nicht gegen den Zuschnitt zählen.
-- **Abhängige Arbeit:** Pushe einen vorgebauten Task erst, wenn du ihn nach der
-  [Lead-Rolle](lead.md#vorbauen) auf das `origin/<control-branch>` mit dem gelandeten Vorgänger umgesetzt
-  hast. Öffne nie einen Pull Request auf einem nicht integrierten Vorgänger-Branch.
+- **Abhängige Arbeit:** Pushe einen vorgebauten Task erst, wenn du ihn nach „Vorbauen“ in den
+  [Sonderfällen des Leads](playbook-lead-exceptions.md#vorbauen) auf das `origin/<control-branch>` mit dem
+  gelandeten Vorgänger umgesetzt hast. Öffne nie einen Pull Request auf einem nicht integrierten Vorgänger-Branch.

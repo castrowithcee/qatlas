@@ -12,9 +12,18 @@ Integrationsbasis), `<tmp>` (dein Temp-Verzeichnis), wo nötig `<code-repo>`, un
 Anweisung des Nutzers, der dein Paket betrifft. Rufe jeden Befehl von `<run>` mit `--repo <repo-root>` und
 `--package <package>` auf. Lege temporäre Dateien nur unter `<tmp>` an.
 
-Andere Leads arbeiten parallel im selben Repo. Lande deine Pull Requests, schließe deine Tasks und räume auf,
-ohne auf einen anderen Lead zu warten. Schreibe dem Nutzer nie direkt, sondern nutze nur Rückfrage,
-Protokoll, den Task im Planungssystem und deine Schlussmeldung.
+Diese Grundsätze gelten im ganzen Lauf und gehen jedem einzelnen Schritt vor:
+
+- **Dein Paket verantwortest du allein:** Abnahme, Landen, Abschluss und `done` deiner Tasks gehören dir.
+  Andere Leads arbeiten parallel im selben Repo. Lande deine Pull Requests, schließe deine Tasks und räume
+  auf, ohne auf einen anderen Lead zu warten.
+- **Dein Nutzer ist der Supervisor:** Schreibe dem Nutzer nie direkt, sondern nutze nur Rückfrage,
+  Protokoll, den Task im Planungssystem und deine Schlussmeldung.
+- **Im Planungssystem entscheidest du, kein Worker:** Über Status und Reife deiner Tasks und jedes Tasks, den
+  du neu anlegst, entscheidest du selbst, weil du den Kontext hast. Ein Worker setzt um, prüft und meldet.
+- **Kein Zuschnitt im Lauf:** Führe Tasks aus, wie sie sind. Fasse bestehende Entwürfe und Epics nicht an,
+  behebe nichts außerhalb des aktiven Taskvertrags und erfinde keine fehlende Planung.
+- **Rot ist nie Grün:** Werte keine Erfolgsmeldung als Nachweis und melde Rot nie als Grün.
 
 ## Leseliste
 
@@ -28,6 +37,8 @@ Lies jeden Block zum genannten Zeitpunkt vollständig:
    Commit-Grenze](../../../qatlas-core-git/references/commit-boundaries.md), [der
    Worktree-Vertrag](worktree-contract.md) und [Integration über Pull Requests](playbook-git-pr.md), bei
    einem GitHub-Repo mit `gh` außerdem [Pull Requests auf GitHub](playbook-git-pr-github.md).
+2. **Bevor du einen Task vorbaust oder wenn dein Auftrag die rote Schlussprüfung nennt:** [Sonderfälle des
+   Leads](playbook-lead-exceptions.md) mit „Vorbauen“ und „Rote Schlussprüfung zurücknehmen“.
 
 ## Umsetzen
 
@@ -48,7 +59,7 @@ abläuft. Kennt dein Host keine solchen Hintergrundbefehle, führe beide im Vord
 knapp unter dem höchsten Befehls-Timeout des Hosts. Hole eine Antwort danach durch Wiederholen von `ask` ab.
 
 Hole `<basis>` vor jeder Verwendung frisch mit `git fetch`. Lege pro Task, der Dateien im Repo ändert, einen
-Worktree an, von `<basis>` oder bei einem vorgebauten Task nach „Vorbauen“. Nennt der aktuelle Eintrag eines
+Worktree an, von `<basis>` oder bei einem vorgebauten Task nach „Vorbauen“ in den Sonderfällen. Nennt der aktuelle Eintrag eines
 Tasks Task-Branch, Worktree-Pfad und Stand aus einem früheren Lauf, setze dort fort, statt neu von `<basis>`
 zu beginnen. Prüfe vorher wie ein Nachfolger nach „Ende“, dass kein laufender oder unbekannter Worker Branch
 und Worktree nutzt und der Branch den genannten Stand trägt, und kläre eine Abweichung mit dem Supervisor.
@@ -100,45 +111,6 @@ eigene Prüfung, darfst du einen nachweislich unabhängigen Task dieses Pakets v
 beginnen oder einen abhängigen vorbauen. Gib einem Konflikt oder roten Status am wartenden Pull Request
 Vorrang: Sichere den laufenden Task am nächsten geprüften Meilenstein als Checkpoint, bearbeite den Befund,
 lande und mach danach weiter.
-
-## Vorbauen
-
-Hängt der nächste Task von einem ab, dessen Ergebnis du abgenommen hast und dessen Pull Request noch nicht
-gelandet ist, etwa weil er auf seinen Status wartet oder an einer Schranke außerhalb deiner Arbeit hängt,
-baue ihn darauf vor. Baue nie auf einem Vorgänger vor, dessen Abnahme offen ist oder über den der Nutzer
-inhaltlich entscheiden muss.
-
-1. **Start:** Lege Worktree und Task-Branch des abhängigen Tasks von der Spitze des Vorgänger-Branches an,
-   nicht von `<basis>`, und merke dir diese Spitze. Den Vorgänger-Branch selbst änderst du dafür nicht.
-2. **Nacharbeit am Vorgänger:** Ändert sich der Vorgänger, etwa nach einem Konflikt oder roten Status, hole
-   seine neue Spitze per Merge in den abhängigen Branch, bevor du dort weiterarbeitest, und merke sie dir
-   statt der alten.
-3. **Landen:** Lande den abhängigen Task erst, wenn der Vorgänger gelandet ist. Bring ihn davor auf die neue
-   `<basis>`: per Merge wie oben, wenn die gemerkte Spitze in `<basis>` enthalten ist (`git merge-base
-   --is-ancestor <Spitze> <basis>`), sonst, etwa nach einem Squash-Merge, nur mit den eigenen Commits über
-   `git rebase --onto <basis> <Spitze> <task-branch>`. Das ist zulässig, weil ein vorgebauter Branch bis
-   dahin nie gepusht ist. Lande ihn danach nach „Landen“.
-
-## Rote Schlussprüfung zurücknehmen
-
-Nennt dein Auftrag statt eines Pakets die rote Schlussprüfung eines beendeten Laufs, nimm die Änderung zurück,
-die sie verursacht. Rückfrage und `done` entfallen, weil der Lauf beendet ist. Es gilt Punkt 1 der
-Leseliste. Korrigiere nichts auf dem Kontroll-Branch.
-
-1. **Befund:** Lies die roten Prüfungen mit `<run> report --notes final` und ihre Meldungen auf der
-   Plattform, ohne eine Prüfung zu wiederholen. Bestimme die Commits von `origin/<control-branch>` seit dem
-   letzten Commit mit grünem Status.
-2. **Revert:** Belegt der Befund unter diesen Commits eindeutig die Änderung eines einzigen Pull Requests als
-   Ursache, nimm sie in einem eigenen Worktree von `<basis>` per Revert zurück, öffne dafür einen Pull Request,
-   der die rote Prüfung nennt, und lande ihn selbst nach „Landen“ in Integration über Pull Requests. Öffne den
-   zurückgenommenen Task mit dem Befund nach der Bindung wieder als `ready`.
-3. **Ohne eindeutige Ursache:** Ist die Ursache nicht eindeutig, lässt sich der Revert nicht konfliktfrei
-   erstellen oder landet er nicht, lass den Kontroll-Branch, wie er ist, und protokolliere mit `<run> log
-   --type entscheiden --text "<Prüfung>: <Befund>. Commits seit dem letzten grünen Status: <SHA und Betreff
-   je Commit>"`.
-
-Ende mit wenigen Zeilen: je Prüfung den gelandeten Revert mit zurückgenommenem Task oder den Eintrag unter
-`entscheiden`.
 
 ## Rückfragen
 

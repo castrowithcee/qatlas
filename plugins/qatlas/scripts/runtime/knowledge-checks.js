@@ -10,8 +10,8 @@ const RESERVED = ['PROJECT.md', 'PLANNING.md', 'CONVENTIONS.md', 'ARCHITECTURE.m
   'CONTRIBUTING.md', 'OPERATIONS.md'];
 // The user library holds only what can apply across projects.
 const LIBRARY_RESERVED = RESERVED.filter(name => name !== 'PROJECT.md' && name !== 'ARCHITECTURE.md');
-const PROJECT_LIMIT = 1000;
-const RESERVED_LIMIT = 2500;
+const PROJECT_LIMIT = 1500;
+const RESERVED_LIMIT = 3000;
 const FILE_LIMIT = 3500;
 // Derived from this file's place, so it resolves to an absolute path on every host.
 const SIZE_REFERENCE = path.resolve(__dirname, '..', '..', 'skills', 'qatlas-core-filing', 'references',

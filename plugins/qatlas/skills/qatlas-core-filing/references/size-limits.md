@@ -9,8 +9,8 @@ description: >
 
 ## Grenzen
 
-- `PROJECT.md`: höchstens 1.000 Wörter.
-- Jede andere reservierte Datei: höchstens 2.500 Wörter.
+- `PROJECT.md`: höchstens 1.500 Wörter.
+- Jede andere reservierte Datei: höchstens 3.000 Wörter.
 - Jede andere Markdown-Datei im Wissensraum: höchstens 3.500 Wörter.
 
 Zähle das Frontmatter mit. Ausgenommen sind die Zonen und `templates/`. Für Dokumentation, die du außerhalb
