@@ -1,8 +1,8 @@
 ---
 description: >
   Eine reservierte Datei des Wissensraums erstmals füllen: Antworten aus dem Vorhandenen belegen, nur das
-  Offene in einfachen Worten fragen, dazu die Kernfragen für PROJECT.md, PLANNING.md, CONTRIBUTING.md,
-  TESTING.md, CONVENTIONS.md, ARCHITECTURE.md und OPERATIONS.md.
+  Offene in einfachen Worten fragen, dazu die Kernfragen für PROJECT.md, ROADMAP.md, PLANNING.md,
+  CONTRIBUTING.md, TESTING.md, CONVENTIONS.md, ARCHITECTURE.md und OPERATIONS.md.
 ---
 
 # Reservierte Datei füllen
@@ -44,6 +44,16 @@ ein. Lehnt er das Anlegen ab, arbeite ohne sie weiter.
 2. Was soll es sein, wenn es fertig ist?
 3. Was soll es ausdrücklich nicht sein oder nicht können?
 4. Welche Produktentscheidungen sind bindend, und aus welchem Grund?
+
+## ROADMAP.md
+
+Diese Datei entsteht meist aus einer Entscheidung des Nutzers über die Reihenfolge. Der Bestand ist kein
+Beleg: Offene Tasks und Epics zeigen, was angelegt ist, nicht, was zuerst kommen soll. Belege eine Antwort
+nur aus Aussagen des Nutzers und aus `PROJECT.md`, und frage alles Übrige.
+
+1. Welches Ziel verfolgt jeder Bereich als Nächstes?
+2. In welcher Reihenfolge kommen die Bereiche und ihre Ziele dran, und warum?
+3. Was kommt bewusst später, und woran hängt der Zeitpunkt?
 
 ## PLANNING.md
 

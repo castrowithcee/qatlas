@@ -17,6 +17,8 @@ edit: shared
 - **Entwürfe:** <wo unausgereifte arbeit und ideen leben>
 - **Epics:** <merkmal am issue, an dem ein epic erkennbar ist, etwa typ, label oder titelpräfix, und wie es
   schließt>
+- **Bereiche:** <merkmal am issue, an dem der bereich eines tasks erkennbar und filterbar ist, etwa label
+  oder feld, sonst "keine">
 - **Art:** <merkmal am issue, an dem ein bug erkennbar ist, etwa typ oder label, sonst "keine">
 - **Status:** `draft` = <merkmal>, `ready` = <merkmal>, `in-progress` = <merkmal>, `review` = <merkmal>,
   `waiting` = <merkmal>, `deferred` = <merkmal>. <wie ein wechsel das bisherige merkmal ersetzt>

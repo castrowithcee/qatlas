@@ -78,7 +78,9 @@ im Planungssystem festhältst, gilt sofort. Für geänderte Dateien des Repos le
 und prüfst nach jeder Antwort, dass der ausgecheckte Branch nicht von jemand anderem geändert wurde. Erst wenn
 jede Übergabe der Ausgangs-Queue abgeschlossen oder übersprungen ist, lege das Dauerhafte aus dem Gespräch,
 das noch eine Bestätigung braucht, nach dem gemeinsamen Vertrag als eine letzte Karte vor. Prüfe dafür auch
-[Fragen ans Projekt](../../references/project-questions.md) gegen die Antworten des Nutzers. Die Karte hat
+[Fragen ans Projekt](../../references/project-questions.md) gegen die Antworten des Nutzers und nimm den
+Vorschlag auf, ein Ziel aus einer vorhandenen `.qatlas-brain/ROADMAP.md` zu streichen, dessen Bereich weder
+offene Tasks noch ein Epic hat. Die Karte hat
 nummerierte Punkte statt Optionen, beantwortbar mit den Nummern, einer Korrektur oder einer Ablehnung. Lies danach den vollständigen Diff und lege nach der
 Git-Norm genau einen lokalen Sammelcommit pro betroffenem Repo an. Der ausdrückliche Aufruf ersetzt
 die vorherige Zustimmung zu seiner Nachricht. Zeige danach Nachricht und ID. Bei offenem Rest oder vorzeitigem
