@@ -22,7 +22,8 @@ Mache aus dem, was geklärt ist, Aufgaben, die ohne weitere Rückfrage ausgefüh
 
 Lies vollständig [die Backlog-Norm](../../../qatlas-core-backlog/SKILL.md) und ihre
 [Zuschnittregeln](../../../qatlas-core-backlog/references/task-cutting.md) sowie eine vorhandene
-`.qatlas-brain/PROJECT.md` und `.qatlas-brain/PLANNING.md`. Wo die Zuschnittregeln Größe an Operationen oder
+`.qatlas-brain/PROJECT.md`, `.qatlas-brain/ROADMAP.md` und `.qatlas-brain/PLANNING.md`. Schneide zuerst, was
+die `ROADMAP.md` zuerst nennt. Wo die Zuschnittregeln Größe an Operationen oder
 Zeilen messen, gilt hier: Eine Aufgabe hat ein Ergebnis, das für sich abgenommen werden kann.
 
 ## Zuschnitt

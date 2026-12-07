@@ -13,7 +13,8 @@ Ein Gespräch endet, und was nur in ihm steht, muss der Nutzer wiederholen. Halt
 Nutzers fest, die das Projekt über die aktuelle Aufgabe hinaus formt: eine Regel, ein gewünschtes Verhalten,
 eine Grenze oder eine Entscheidung zu Produkt oder Architektur, jeweils mit ihrem Grund. Maßgeblich ist, ob
 sie noch gilt, wenn die Aufgabe erledigt ist. Was nur ein einzelnes Vorhaben betrifft, etwa ein Umzug oder
-eine Restrukturierung, gehört nicht ins Projektwissen.
+eine Restrukturierung, gehört nicht ins Projektwissen. Ausgenommen ist, welches Ziel als Nächstes drankommt
+und in welcher Reihenfolge: Das steht in `ROADMAP.md`.
 
 Dazu zählt, was eine Korrektur, eine Entscheidung oder eine Nacharbeit über die Planung zeigt: Hätte ein Task
 mit einem Wissen anders zugeschnitten werden müssen und gilt es für künftige Tasks ebenso, formuliere es als

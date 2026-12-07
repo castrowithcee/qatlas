@@ -79,7 +79,7 @@ können, ohne dieselben Stellen zu ändern. Ein Vorhaben mit einem Bereich über
   die Datei, lege sie nach [Reservierte Datei
   füllen](../../qatlas-core-filing/references/playbook-reserved-files.md) an. In einem Projekt ohne Code sind
   Bereiche Themen oder Ordner.
-- Nenne in jedem Task seinen Bereich.
+- Nenne in jedem Task seinen Bereich und setze das Merkmal, das die Bindung für Bereiche nennt.
 - Schneide in die Breite: Tasks aus mehreren Bereichen zugleich und nicht nur den nächsten Schritt eines
   Bereichs.
 - Lege eine Schnittstelle zwischen zwei Bereichen als Vertrag fest, wo nötig in einem eigenen frühen Task mit

@@ -12,8 +12,9 @@ nur, wo die Antwort steht.
 | Frage | Ort der Antwort |
 |---|---|
 | Was soll das Projekt sein, und was nicht? | `PROJECT.md` |
+| Welches Ziel kommt als Nächstes, in welcher Reihenfolge und warum? | `ROADMAP.md` |
 | Was muss ein Zuschnitt mitziehen? | `PLANNING.md` |
-| Wo liegt die Planung, und woran zeigt sie einen Status? | `backlog/BACKLOG.md` |
+| Wo liegt die Planung, und woran zeigt sie einen Status und den Bereich eines Tasks? | `backlog/BACKLOG.md` |
 | In welchem Repo liegt der Code, den ein Task ändert? | `AGENTS.md` oder `ARCHITECTURE.md` |
 | Auf welchem Branch im Remote landet die Arbeit eines Laufs? | `CONTRIBUTING.md` |
 | Darf ein Lauf pushen, Pull Requests öffnen und mergen, und mit welchen Mitteln? | `CONTRIBUTING.md` |

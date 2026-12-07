@@ -532,6 +532,8 @@ function testInit() {
   const typed = type => '---\ndescription: >\n  Test.\ntype: ' + type + '\nedit: shared\n---\n';
   write(path.join(brainDir, 'PROJECT.md'), typed('policy').replace('type: policy\n', ''));
   write(path.join(brainDir, 'CONVENTIONS.md'), typed('policy'));
+  write(path.join(brainDir, 'ROADMAP.md'), typed('policy').replace('type: policy\n', ''));
+  write(path.join(brainDir, 'roadmap', 'roadmap-fine.md'), typed('policy').replace('type: policy\n', ''));
   write(path.join(brainDir, 'conventions', 'policy-names.md'), typed('policy'));
   write(path.join(brainDir, 'conventions', 'conventions-fine.md'), typed('policy').replace('type: policy\n', ''));
   write(path.join(brainDir, 'playbooks', 'playbook-fine.md'), typed('playbook'));
@@ -560,13 +562,14 @@ function testInit() {
     '.qatlas-brain/memory/memory-lost.md has no line in MEMORY.md.',
     '.qatlas-brain/memory/MEMORY.md links memory-gone.md, which does not exist.',
     '.qatlas-brain/PROJECT.md has no line with its reading condition in AGENTS.md.',
+    '.qatlas-brain/ROADMAP.md has no line with its reading condition in AGENTS.md.',
     '.qatlas-brain/backlog/ holds more than BACKLOG.md.',
     path.join('.qatlas', 'state', 'worktrees') + ': worktrees from before',
     path.join('.qatlas', 'local', 'team') + ': run state',
     path.join('.qatlas', 'local', 'slots') + ': test results']) {
     assert.ok(structure.includes(note), note + '\n' + structure);
   }
-  assert.ok(!/knowledge-fine|conventions-fine|playbook-fine|plan-old|task-0001-old|PROJECT\.md (has (no|the)(?! line)|carries)/.test(structure), structure);
+  assert.ok(!/knowledge-fine|conventions-fine|roadmap|ROADMAP\.md is none|playbook-fine|plan-old|task-0001-old|PROJECT\.md (has (no|the)(?! line)|carries)/.test(structure), structure);
   assert.ok(!structure.includes('MISSING'), 'Structure findings are notes.');
 
   // qatlas-core migrate reads the same findings and changes nothing.
@@ -574,7 +577,7 @@ function testInit() {
   const tree = () => spawnSync('git', ['-C', f.project, 'status', '--porcelain', '-uall'], { encoding: 'utf8' }).stdout;
   const treeBefore = tree();
   const overview = run(migrate).stdout;
-  for (const line of ['MIGRATION ' + brainDir, '- rename: 2 ', '- frontmatter: 5 ', '- sort: 3 ', '- entry: 2 ']) {
+  for (const line of ['MIGRATION ' + brainDir, '- rename: 2 ', '- frontmatter: 5 ', '- sort: 3 ', '- entry: 3 ']) {
     assert.ok(overview.includes(line), line + '\n' + overview);
   }
   const listed = runNode(migrate, ['--target', f.project, '--list'], { cwd: f.project, home: f.home }).stdout;
@@ -595,6 +598,7 @@ function testInit() {
   const lib = path.join(f.home, 'qatlas');
   write(path.join(lib, 'policies', 'tmux.md'), '# Tmux\n');
   write(path.join(lib, 'PROJECT.md'), '# Project\n');
+  write(path.join(lib, 'ROADMAP.md'), '# Roadmap\n');
   write(path.join(lib, 'CONVENTIONS.md'), typed('policy').replace('type: policy\n', ''));
   write(path.join(lib, 'PLANNING.md'), typed('policy').replace('type: policy\n', ''));
   write(path.join(lib, 'planning', 'planning-fine.md'), typed('policy').replace('type: policy\n', ''));
@@ -602,14 +606,15 @@ function testInit() {
   const libraryList = runNode(migrate, ['--library', '--list'], { cwd: f.project, home: f.home }).stdout;
   for (const line of ['sort: ~/qatlas/policies/ is none of the fixed folders.',
     'sort: ~/qatlas/PROJECT.md is none of the reserved files.',
+    'sort: ~/qatlas/ROADMAP.md is none of the reserved files.',
     'rename: ~/qatlas/playbooks/git.md -> ~/qatlas/playbooks/playbook-git.md',
     'entry: ~/qatlas/CONVENTIONS.md has no line with its reading condition in AGENTS.qatlas.md.',
     'entry: ~/qatlas/PLANNING.md has no line with its reading condition in AGENTS.qatlas.md.']) {
     assert.ok(libraryList.includes(line), line + '\n' + libraryList);
   }
   assert.ok(!/AGENTS\.qatlas\.md is none|planning/.test(libraryList), libraryList);
-  for (const part of ['policies', 'PROJECT.md', 'CONVENTIONS.md', 'PLANNING.md', 'planning', 'playbooks']) fs.rmSync(path.join(lib, part), { recursive: true });
-  for (const part of ['PROJECT.md', 'CONVENTIONS.md', 'conventions', 'playbooks', 'NOTES.md', 'plans', 'docs', 'knowledge', path.join('backlog', 'task-0001-old.md')]) {
+  for (const part of ['policies', 'PROJECT.md', 'ROADMAP.md', 'CONVENTIONS.md', 'PLANNING.md', 'planning', 'playbooks']) fs.rmSync(path.join(lib, part), { recursive: true });
+  for (const part of ['PROJECT.md', 'ROADMAP.md', 'roadmap', 'CONVENTIONS.md', 'conventions', 'playbooks', 'NOTES.md', 'plans', 'docs', 'knowledge', path.join('backlog', 'task-0001-old.md')]) {
     fs.rmSync(path.join(brainDir, part), { recursive: true });
   }
   fs.rmSync(path.join(f.home, '.qatlas'), { recursive: true });

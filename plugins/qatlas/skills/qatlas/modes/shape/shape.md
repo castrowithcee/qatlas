@@ -37,7 +37,8 @@ Lauf. Lies jeden vollständig zum genannten Zeitpunkt:
    lege sie im Gespräch nach
    [PROJECT.md](../../../qatlas-core-filing/references/playbook-reserved-files.md#projectmd) an, bevor du
    zuschneidest. Lies ebenso eine vorhandene `.qatlas-brain/PLANNING.md` und wende jede ihrer Anweisungen
-   an, die den Gegenstand trifft. Lies [Fragen ans Projekt](../../references/project-questions.md) und
+   an, die den Gegenstand trifft. Lies eine vorhandene `.qatlas-brain/ROADMAP.md` und schneide zuerst, was
+   sie zuerst nennt. Lies [Fragen ans Projekt](../../references/project-questions.md) und
    beantworte, was die Tasks davon brauchen.
 2. **Vor der ersten Vorlage einer echten Nutzerentscheidung:** [Entscheidungen
    vorlegen](../../references/playbook-decision-card.md).
@@ -97,7 +98,8 @@ Setze in diesem Modus nie `in-progress`, beginne keine Umsetzung und führe kein
 nur, wenn der Nutzer entscheidet, einen Task als verworfen oder Duplikat zu schließen.
 
 Lege das Dauerhafte aus dem Gespräch, das noch eine Bestätigung braucht, nach dem gemeinsamen Vertrag unter
-`Festhalten` im Abschlussblock vor.
+`Festhalten` im Abschlussblock vor. Dazu gehört der Vorschlag, ein Ziel aus einer vorhandenen `ROADMAP.md`
+zu streichen, dessen Bereich weder offene Tasks noch ein Epic hat.
 
 In jeder Variante endet `shape` mit genau einem lokalen Sammelcommit pro betroffenem Repo über die in diesem
 Lauf geänderten Dateien, damit ein folgender `run` von einem sauberen Stand startet.

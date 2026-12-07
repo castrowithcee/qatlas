@@ -6,10 +6,10 @@
 const fs = require('fs');
 const path = require('path');
 
-const RESERVED = ['PROJECT.md', 'PLANNING.md', 'CONVENTIONS.md', 'ARCHITECTURE.md', 'TESTING.md',
+const RESERVED = ['PROJECT.md', 'ROADMAP.md', 'PLANNING.md', 'CONVENTIONS.md', 'ARCHITECTURE.md', 'TESTING.md',
   'CONTRIBUTING.md', 'OPERATIONS.md'];
 // The user library holds only what can apply across projects.
-const LIBRARY_RESERVED = RESERVED.filter(name => name !== 'PROJECT.md' && name !== 'ARCHITECTURE.md');
+const LIBRARY_RESERVED = RESERVED.filter(name => !['PROJECT.md', 'ROADMAP.md', 'ARCHITECTURE.md'].includes(name));
 const PROJECT_LIMIT = 1500;
 const RESERVED_LIMIT = 3000;
 const FILE_LIMIT = 3500;
