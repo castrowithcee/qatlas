@@ -5,8 +5,8 @@ description: >
   archivieren oder löschen, Markdown-Inhalte ändern, Verweise einfügen und Rohmaterial aus
   .qatlas-brain/zone-import/ verarbeiten, sobald der Nutzer es ankündigt oder den Pfad nennt: legt Ort,
   Namen, Typ und Frontmatter fest und hält Navigation und Verweise konsistent, einschließlich der
-  reservierten Dateien PROJECT.md, PLANNING.md, CONVENTIONS.md, ARCHITECTURE.md, TESTING.md,
-  CONTRIBUTING.md und OPERATIONS.md des Wissensraums.
+  reservierten Dateien PROJECT.md, ROADMAP.md, PLANNING.md, CONVENTIONS.md, ARCHITECTURE.md,
+  TESTING.md, CONTRIBUTING.md und OPERATIONS.md des Wissensraums.
   Nicht für reines Lesen, für Codeänderungen in bestehenden Dateien oder für Konvertierungen außerhalb der
   Importzone.
 ---
@@ -22,7 +22,7 @@ festen Ordner, und jede nimmt nur auf, was zu ihrer Aufgabe gehört.
 - Für gewöhnliche Datei- und Ordnernamen gelten Kebab-Case, reines ASCII und keine Leerzeichen. Müller wird
   zu `mueller`.
 - Reservierte Funktions- und Agentendateien behalten ihre feste Schreibweise: `README.md`, `AGENTS.md`,
-  `CLAUDE.md`, `MEMORY.md`, `BACKLOG.md`, `PROJECT.md`, `PLANNING.md`, `CONVENTIONS.md`,
+  `CLAUDE.md`, `MEMORY.md`, `BACKLOG.md`, `PROJECT.md`, `ROADMAP.md`, `PLANNING.md`, `CONVENTIONS.md`,
   `ARCHITECTURE.md`, `TESTING.md`, `CONTRIBUTING.md`, `OPERATIONS.md` und `FRAMEWORK.md`. Bestehende
   Funktionsdateien behalten ihren Zweck und ihren lokalen Geltungsbereich.
 - Dateien in einem Ordner des Wissensraums beginnen mit dem Präfix dieses Ordners.

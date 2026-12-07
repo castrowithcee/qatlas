@@ -93,4 +93,44 @@ const mentions = (text, word) => new RegExp('(?<![\\w-])' + word.replace(/[.*+?^
   }
 }
 
-process.stdout.write('✓ Qatlas coupling: status ways, event types, command card and naming rule match in text and code.\n');
+// Reserved files: the list of the knowledge checks against the table, the core questions and the library.
+{
+  const checks = read('scripts', 'runtime', 'knowledge-checks.js');
+  const script = checks.match(/const RESERVED = (\[[\s\S]*?\]);/);
+  assert.ok(script, 'knowledge-checks.js no longer declares RESERVED as an array literal.');
+  const coded = evaluate(script[1]);
+  const outside = checks.match(/const LIBRARY_RESERVED = RESERVED\.filter\(name => !(\[[^\]]*\])\.includes\(name\)\);/);
+  assert.ok(outside, 'knowledge-checks.js no longer derives LIBRARY_RESERVED from a list of excluded names.');
+  const library = coded.filter(name => !evaluate(outside[1]).includes(name));
+  const same = (found, expected, where) => assert.deepStrictEqual([...found].sort(), [...expected].sort(),
+    where + ' names other reserved files than knowledge-checks.js.');
+  const names = text => [...text.matchAll(/`([A-Z]+\.md)`/g)].map(match => match[1]);
+
+  const structure = read('skills', 'qatlas-core-filing', 'references', 'structure.md');
+  const table = (structure.split(/^## Reservierte Root-Dateien$/m)[1] || '').split(/^## /m)[0];
+  const rows = [...table.matchAll(/^\| `([A-Z]+\.md)` \|/gm)].map(match => match[1]);
+  same(rows, coded, 'The table of reserved files in structure.md');
+  for (const name of coded) {
+    assert.ok(mentions(structure, name.replace('.md', '').toLowerCase() + '/'), `structure.md does not name the folder of ${name}.`);
+  }
+
+  const section = (structure.split(/^## Library des Nutzers$/m)[1] || '').split(/^## /m)[0];
+  const kept = section.match(/gelten können: ([\s\S]*?) mit ihren gleichnamigen Ordnern/);
+  const dropped = section.match(/([^\n]*) gibt es dort nicht\./);
+  assert.ok(kept && dropped, 'The library section of structure.md no longer lists its files and the ones it leaves out.');
+  same(names(kept[1]), library, 'The library list in structure.md');
+  same(names(dropped[1]), coded.filter(name => !library.includes(name)), 'The list of files outside the library in structure.md');
+
+  const questions = read('skills', 'qatlas-core-filing', 'references', 'playbook-reserved-files.md');
+  same([...questions.matchAll(/^## ([A-Z]+\.md)$/gm)].map(match => match[1]), coded, 'The core questions');
+
+  const lists = { 'qatlas-core-filing': read('skills', 'qatlas-core-filing', 'SKILL.md'),
+    'qatlas-core-navigation': read('skills', 'qatlas-core-navigation', 'SKILL.md'),
+    'playbook-init.md': read('skills', 'qatlas-core', 'references', 'playbook-init.md'),
+    'intro.md': read('skills', 'qatlas-help', 'references', 'intro.md') };
+  for (const [where, text] of Object.entries(lists)) {
+    for (const name of coded) assert.ok(mentions(text, name), `${where} does not name ${name}.`);
+  }
+}
+
+process.stdout.write('✓ Qatlas coupling: status ways, event types, command card, naming rule and reserved files match in text and code.\n');
