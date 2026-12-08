@@ -28,7 +28,9 @@ Jeder Task trägt in jedem Planungssystem genau einen dieser Status. Woran das S
 Bindung.
 
 - `draft`: Der Task selbst hat eine offene Frage zu Ergebnis, Scope-in, Scope-out, Ansatz, Abnahmekriterien
-  oder einen ungeprüften Ist-Stand, der diese Punkte wesentlich ändern könnte.
+  oder einen ungeprüften Ist-Stand, der diese Punkte wesentlich ändern könnte. Dazu zählt ein Inhalt, der von
+  der Form eines Ergebnisses abhängt, das erst ein offener Task herstellt und kein Vertrag festlegt. Wartet
+  der Task nur auf dieses Ergebnis, ist er `ready` mit Abhängigkeit.
 - `ready`: Ausführungsreif nach „Ausführungsreife“.
 - `in-progress`: Eine Ausführung hat den Task beansprucht. Das Signal bleibt auch nach einem Abbruch
   stehen. Kläre ohne sichtbaren Bearbeiter zuerst Zuständigkeit und Arbeitsstand und versetze den Task dann
@@ -113,6 +115,9 @@ Secrets benannt und entweder verfügbar oder im Taskvertrag beschaffbar.
 
 - Erwartete Änderungsflächen sind eine Arbeitskarte, keine starre oder vollständige Dateiliste. Scope-in und
   Scope-out bleiben die Autorität.
+- Benenne Ausgangszustand, Einstiegspunkte und Änderungsflächen auf der Ebene von Komponente, Datei oder
+  Schnittstelle, ohne Zeilennummern, weil Zeilen bis zur Ausführung veralten. Den genauen Stand gleicht die
+  Ausführung beim Start ab.
 - Die Dokumentationswirkung lautet `Ändern`, `Prüfen` oder `Keine` mit Begründung. `Ungeklärt` mit der
   fehlenden Information hält den Task in `draft`.
 - Eine fehlende externe Voraussetzung führt zu `waiting`, eine ungeklärte Berechtigung oder Vertragsfrage zu
