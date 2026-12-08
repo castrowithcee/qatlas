@@ -71,17 +71,10 @@ gleichzeitig. Nur schreibgeschützte Analysen und Reviews dürfen parallel laufe
 nichts verändern. Achte darauf, dass sich die Aufträge nachweislich ergänzen, keine konkurrierenden Lösungen
 bauen und zusammen im Korrekturbudget dieses einen Tasks bleiben.
 
-Schnelle Prüfungen belasten den Host kaum und enden in der Regel unter einer Minute, etwa Formatierung,
-statische Analyse oder Syntaxprüfung. Führe sie direkt aus. Ein vollständiger lokaler Test ist keine Pflicht,
-denn den Nachweis liefert der Status am Pull Request. Führe alles, was lokal Tests ausführt, baut oder eine
-geteilte Ressource braucht, über `<tools> slot -- <command>` aus, auch einen Befehl, der schnelle Prüfungen
-mit Tests verkettet, und einen Befehl, den die Projektvorgaben einer exklusiven Ressource zuweisen, über
-`slot --resource <name> -- <command>`. Entnimm Slot-Anzahl und Ressourcen den Projektvorgaben, die Optionen
-dem Kopfkommentar des Skripts. Führst du solche längeren Läufe selbst aus, dann im Vordergrund oder über die
-Hintergrundausführung des Hosts mit ihrer Abschlussmeldung, und warte auf diese Meldung, nie mit `sleep`,
-Schleifen, Monitoren oder Abfragen von Prozessen, Lock-Ordnern oder Ausgabedateien. Gib einem Worker die
-Prüfungen seines Auftrags, lokale Tests über `slot` eingeschlossen. Wie er auf sie wartet, regelt seine
-Rollendatei.
+Lokal laufen nur schnelle Prüfungen, die in der Regel unter einer Minute enden, etwa Formatierung, statische
+Analyse oder gezielte Tests der geänderten Teile. Den Nachweis liefert der Status am Pull Request, eine
+lokale Wiederholung längerer Prüfungen kostet nur Zeit. Welche Prüfungen das sind und wie sie laufen, legt
+die Teststrategie des Projekts fest. Gib einem Worker nur solche Prüfungen.
 
 Weicht ein Worker belegt von Modell oder Effort seines Profils ab, halte an und protokolliere die Abweichung
 als `abweichung`.

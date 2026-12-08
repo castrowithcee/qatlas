@@ -23,10 +23,7 @@
 //   qatlas-run.js done --repo <root> --package <package> [--rest <id,id,...>] [--text <text>]
 //   qatlas-run.js log --repo <root> --type <type> [--package <package>] [--task <id>] [--text <text>]
 //     Type integrated: a lead records a task it landed and closed; report counts it as integrated.
-//   qatlas-run.js report --repo <root> [--code-repo <path>] [--notes <type>]
-//     "summed" adds up over all agents working in parallel, so its times can exceed "duration". It counts, in
-//     seconds since begin, the commands run through slot in the repo of the code ("checks", of them "red",
-//     "checking", and "queued" for a free slot).
+//   qatlas-run.js report --repo <root> [--notes <type>]
 //   qatlas-run.js heartbeat --repo <root> [--timeout <s>]
 //     Only waits (default 3000 s, like wait) and ends with {"heartbeat":true}; reads and writes no run file, so
 //     it also works before begin and after end. Wakes a waiting supervisor before its prompt cache expires.
@@ -187,7 +184,6 @@ function plan() {
   out({ planned: name, tasks });
 }
 
-const readFile = file => { try { return fs.readFileSync(file, 'utf8'); } catch { return null; } };
 
 // A repeated call with the same question only waits, so an answer survives removal of branch and worktree, and
 // calls waiting in parallel all get the one answer.
@@ -298,14 +294,6 @@ function end() {
   out({ ended: true });
 }
 
-// Commands run through slot since the run began, from the run log of the slot store.
-function slotRuns(repo, since) {
-  const dir = readState(repo);
-  const lines = (dir && readFile(path.join(dir, 'slots', 'runs.jsonl')) || '').split('\n').filter(Boolean);
-  return lines.flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } })
-    .filter(run => Date.parse(run.time) >= since);
-}
-
 // Times in seconds.
 function reportData(repo) {
   const all = events(repo);
@@ -327,12 +315,8 @@ function reportData(repo) {
     if (e.type === 'integrated' && e.task) tasks[e.task] = { package: e.package, integrated: true };
   }
   const open = [...openSignals(all).values()].map(o => ({ sender: o.sender, type: o.type, question: o.text, answered: o.answer !== null }));
-  const runs = all.length ? slotRuns(codeRepo(repo), time(all[0])) : [];
-  const sum = key => secs(runs.reduce((total, run) => total + (Number(run[key]) || 0), 0));
   return { ended: ended(all), cursor: all.length, duration: all.length ? secs(time(all[all.length - 1]) - time(all[0])) : null,
-    packages, open, tasks, log: counts,
-    summed: { checks: runs.length, red: runs.filter(run => run.exit !== 0).length, checking: sum('duration'), queued: sum('waited') },
-    notes };
+    packages, open, tasks, log: counts, notes };
 }
 
 function report() {

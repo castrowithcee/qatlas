@@ -108,12 +108,16 @@ const leaksNote = gitleaksNote();
 if (leaksNote) notes.push(leaksNote);
 
 // Leftovers of places older plugin versions wrote to. Nothing reads them any more.
+let state = null;
+try { state = readState(target); } catch { /* reported as missing project state above */ }
 const leftovers = [
   [path.join(os.homedir(), '.qatlas', 'state', 'worktrees'), 'worktrees from before the project state folders. '
     + 'Check each against git worktree list of its repo before the user removes it'],
   [path.join(target, '.qatlas', 'local', 'team'), 'run state of the mode once named team'],
   [path.join(target, '.qatlas', 'local', 'run', 'events.jsonl'), 'a run log from before the project state folder'],
   [path.join(target, '.qatlas', 'local', 'slots'), 'test results and their log from before the project state folder'],
+  [path.join(os.homedir(), '.qatlas', 'state', 'slots'), 'locks and queue of the test slots, which no longer exist'],
+  ...(state ? [[path.join(state, 'slots'), 'test results and run log of the test slots, which no longer exist']] : []),
 ];
 for (const [place, what] of leftovers) {
   if (fs.existsSync(place)) notes.push('leftover ' + place + ': ' + what + '.');

@@ -94,8 +94,11 @@ anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` 
    log --type conflict --task <id> --text "<Dateien>"`.
 5. **Rot:** Meldet der Status Rot, ordne den Fehlschlag nach „Abnahme prüfen“ in Abnehmen und integrieren
    ein und wende bei einem Flake dessen Regel zum Wiederholungslauf an. Protokolliere jeden Wiederholungslauf
-   mit `<run> log --type rerun --task <id> --text "<Prüfung>"`. Behebe jeden anderen Fehlschlag im Rahmen des
-   [Korrekturbudgets](playbook-acceptance.md#korrekturbudget) und lande erneut.
+   mit `<run> log --type rerun --task <id> --text "<Prüfung>"`. Gib jeden anderen Fehlschlag im Rahmen des
+   [Korrekturbudgets](playbook-acceptance.md#korrekturbudget) mit Branch und dem Ausschnitt des roten
+   Schritts als Korrektur an einen Worker und lande erneut. Behebe selbst nur Mechanisches wie einen
+   Einzeiler oder neu erzeugte Snapshots, weil jeder Schritt in deinem großen Kontext teurer ist. Darfst du
+   keine Subagents starten, behebe ihn selbst.
 6. **Schranke:** Scheitert die Landung an einer Schranke außerhalb deiner Arbeit, etwa einer Grenze der
    Prüfung, einer fehlenden Voraussetzung oder einem Pull Request, für den keine Prüfung einen Status meldet,
    frage den Supervisor, ob der Task auf `review` oder `waiting` geht, und mach mit dem nächsten Task weiter.

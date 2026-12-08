@@ -43,6 +43,13 @@ const STEPS = [
     for (const host of withRole) delete host.integrator;
     return withRole.length > 0;
   },
+  // Up to 5.7.0 run.test-slots limited the test slots of the run tools, which no longer exist.
+  function dropTestSlots(value) {
+    if (!isObject(value.run) || !('test-slots' in value.run)) return false;
+    delete value.run['test-slots'];
+    if (!Object.keys(value.run).length) delete value.run;
+    return true;
+  },
 ];
 
 // Returns whether the file was rewritten. An unreadable or invalid file stays untouched.
