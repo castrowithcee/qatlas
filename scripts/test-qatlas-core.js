@@ -128,7 +128,6 @@ function testConfig() {
 }
 
 const VALID_RUN = {
-  'test-slots': 2,
   profiles: { light: 'Narrow.', standard: 'Several steps.', demanding: 'Hard diagnosis.' },
   hosts: {
     'claude-code': {
@@ -156,23 +155,22 @@ function testDoctorRunBlock() {
   delete incomplete.hosts['claude-code'].worker.demanding;
   incomplete.hosts['claude-code'].lead = 'opus';
   incomplete.hosts['claude-code'].worker.light.effort = 3;
-  incomplete['test-slots'] = 0;
   write(config, { format: 1, run: incomplete });
   const bad = check().stdout;
   assert.ok(bad.includes('run.hosts.claude-code.worker.demanding needs model and effort'), bad);
   assert.ok(bad.includes('run.hosts.claude-code.lead needs model and effort'), bad);
   assert.ok(bad.includes('run.hosts.claude-code.worker.light needs model and effort'), bad);
-  assert.ok(bad.includes('run.test-slots needs a positive integer'), bad);
   write(config, { format: 1, team: VALID_RUN });
   assert.ok(check().stdout.includes('unknown key team.'), 'Doctor only reads: the old team block is an unknown key.');
   const misspelt = JSON.parse(JSON.stringify(VALID_RUN));
   misspelt.test_slots = 4;
+  misspelt['test-slots'] = 2;
   misspelt.hosts['claude-code'].lead.modell = 'opus';
   misspelt.hosts['claude-code'].worker.heavy = { model: 'opus', effort: null };
   misspelt.hosts.claude = misspelt.hosts['claude-code'];
   write(config, { format: 1, run: misspelt });
   const typo = check().stdout;
-  for (const key of ['test_slots', 'hosts.claude', 'hosts.claude-code.lead.modell', 'hosts.claude-code.worker.heavy']) {
+  for (const key of ['test_slots', 'test-slots', 'hosts.claude', 'hosts.claude-code.lead.modell', 'hosts.claude-code.worker.heavy']) {
     assert.ok(typo.includes('unknown key run.' + key + '. Qatlas does not read it'), typo);
   }
 }
@@ -214,6 +212,14 @@ function testConfigMigration() {
   const loaded = readConfigWithHome(f.home, f.project);
   assert.deepStrictEqual([loaded.problems, loaded.unknown], [[], []]);
 
+  // The retired test slots: the key goes, and a run block left empty goes with it.
+  write(config, { format: 1, run: { 'test-slots': 4, ...VALID_RUN } });
+  hookOutput(f, 'qatlas');
+  assert.deepStrictEqual(JSON.parse(read()), { format: 1, run: VALID_RUN });
+  write(config, { format: 1, memory: { enable: true }, run: { 'test-slots': 4 } });
+  hookOutput(f, 'qatlas');
+  assert.deepStrictEqual(JSON.parse(read()), { format: 1, memory: { enable: true } });
+
   // A current file is not rewritten; Codex upgrades as well.
   const past = new Date(Date.now() - 60000);
   fs.utimesSync(config, past, past);
@@ -221,12 +227,12 @@ function testConfigMigration() {
   hookOutput(f, 'qatlas');
   assert.deepStrictEqual([fs.statSync(config).mtimeMs, fs.statSync(config).ino], [before.mtimeMs, before.ino],
     'A current config stays untouched.');
-  write(config, { format: 1, team: { 'test-slots': 3 } });
+  write(config, { format: 1, team: { profiles: VALID_RUN.profiles } });
   hookOutput(f, 'qatlas', true);
-  assert.deepStrictEqual(JSON.parse(read()), { format: 1, run: { 'test-slots': 3 } });
+  assert.deepStrictEqual(JSON.parse(read()), { format: 1, run: { profiles: VALID_RUN.profiles } });
 
   // Both blocks at once, a foreign format and broken JSON are left to the user; only the qatlas block upgrades.
-  for (const text of ['{ "format": 1, "team": { "test-slots": 3 }, "run": {} }\n', '{ "format": 2, "team": {} }\n', '{ "format": 1, "team": \n']) {
+  for (const text of ['{ "format": 1, "team": { "profiles": {} }, "run": {} }\n', '{ "format": 2, "team": {} }\n', '{ "format": 1, "team": \n']) {
     write(config, text);
     hookOutput(f, 'qatlas');
     assert.strictEqual(read(), text);
@@ -238,12 +244,12 @@ function testConfigMigration() {
 
   // A config synced as a symlink keeps its link.
   const real = path.join(f.root, 'synced.json');
-  write(real, { format: 1, team: { 'test-slots': 4 } });
+  write(real, { format: 1, team: { profiles: VALID_RUN.profiles } });
   fs.rmSync(config);
   fs.symlinkSync(real, config);
   hookOutput(f, 'qatlas');
   assert.ok(fs.lstatSync(config).isSymbolicLink());
-  assert.deepStrictEqual(JSON.parse(fs.readFileSync(real, 'utf8')), { format: 1, run: { 'test-slots': 4 } });
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(real, 'utf8')), { format: 1, run: { profiles: VALID_RUN.profiles } });
 }
 
 function testProjectContext() {
@@ -549,6 +555,7 @@ function testInit() {
   write(path.join(f.home, '.qatlas', 'state', 'worktrees', 'x', 'file'), 'x');
   write(path.join(f.project, '.qatlas', 'local', 'team', 'events.jsonl'), '');
   write(path.join(f.project, '.qatlas', 'local', 'slots', 'runs.jsonl'), '');
+  write(path.join(f.home, '.qatlas', 'state', 'slots', 'queue', 'x'), '');
   const structure = run(doctor).stdout;
   for (const note of ['.qatlas-brain/NOTES.md is none of the reserved files.',
     '.qatlas-brain/plans/ is no folder of the knowledge space any more.',
@@ -566,7 +573,8 @@ function testInit() {
     '.qatlas-brain/backlog/ holds more than BACKLOG.md.',
     path.join('.qatlas', 'state', 'worktrees') + ': worktrees from before',
     path.join('.qatlas', 'local', 'team') + ': run state',
-    path.join('.qatlas', 'local', 'slots') + ': test results']) {
+    path.join('.qatlas', 'local', 'slots') + ': test results',
+    path.join('.qatlas', 'state', 'slots') + ': locks and queue of the test slots']) {
     assert.ok(structure.includes(note), note + '\n' + structure);
   }
   assert.ok(!/knowledge-fine|conventions-fine|roadmap|ROADMAP\.md is none|playbook-fine|plan-old|task-0001-old|PROJECT\.md (has (no|the)(?! line)|carries)/.test(structure), structure);

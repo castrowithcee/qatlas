@@ -1,7 +1,7 @@
 ---
 description: >
-  Den optionalen Block run der nutzerweiten config.json mit Test-Slots sowie Modell und Effort für Lead
-  und jedes Worker-Profil lesen, Subagents damit starten und den Block einrichten oder prüfen.
+  Den optionalen Block run der nutzerweiten config.json mit Modell und Effort für Lead und jedes
+  Worker-Profil lesen, Subagents damit starten und den Block einrichten oder prüfen.
 ---
 
 # Lauf-Konfiguration
@@ -12,7 +12,6 @@ ohne Modell und Effort. Was er dann erbt, bestimmt der Host.
 
 ```json
 "run": {
-  "test-slots": 2,
   "profiles": { "light": "<Beschreibung>", "standard": "<Beschreibung>", "demanding": "<Beschreibung>" },
   "hosts": {
     "claude-code": {
@@ -27,8 +26,7 @@ ohne Modell und Effort. Was er dann erbt, bestimmt der Host.
 }
 ```
 
-`test-slots` ist optional, darf allein stehen und begrenzt gleichzeitige volle Testläufe dieses Nutzers auf
-dem ganzen Host, über alle Repos und Läufe hinweg (Standard 2). `profiles` und `hosts` stehen nur gemeinsam. Die Beschreibungen unter `profiles` entscheiden, wie Arbeit
+`profiles` und `hosts` stehen nur gemeinsam. Die Beschreibungen unter `profiles` entscheiden, wie Arbeit
 geschnitten wird. `hosts` trägt je Host (`claude-code`, `codex`) für `lead` und unter `worker`
 für jedes Profil `model` und `effort`, jeweils als Text oder `null`.
 

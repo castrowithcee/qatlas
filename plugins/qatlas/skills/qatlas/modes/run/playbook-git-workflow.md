@@ -26,7 +26,7 @@ description: >
 Behandle als Kollisionsfläche, was sich die Worktrees eines Repos teilen: Refs, Objekte, Stash, Hooks und
 Repo-Konfiguration, ebenso Ports, Datenbanken, Build-Ausgaben, Caches und ignorierte Dateien. Getrennt sind nur
 Arbeitsdateien, Index und `HEAD`. Nutzt du als Lead eine solche Fläche parallel zu anderen, verwende eine
-eigene Instanz oder serialisiere ihre Nutzung über `slot --resource`. Braucht ein Werkzeug echte Repo- oder
+eigene Instanz oder nutze sie nacheinander mit ihnen. Braucht ein Werkzeug echte Repo- oder
 Sicherheitsisolation, nenne einen separaten Clone oder eine Sandbox als Voraussetzung. Lassen sich fremde
 Änderungen nicht sicher trennen, gib den Task mit dem Befund an `review`.
 
