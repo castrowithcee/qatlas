@@ -23,7 +23,7 @@ Fehlschlag ein:
   noch nicht getestet. Korrigiere den Aufruf einmal, gezielt. Tritt derselbe Fehler erneut auf, behandle ihn
   als fehlende Voraussetzung oder Lösungsfehler, nicht als unbegrenzte neue Runde.
 - **Fehlende Voraussetzung:** Laufzeit, Tool, Berechtigung, Ressource oder Nutzereingabe fehlt. Starte kein
-  Ersatzvorgehen. Sichere den Task sofort in `review` oder `waiting`.
+  Ersatzvorgehen und gib den Task nach „An den Nutzer übergeben“ ab.
 - **Lösungsfehler:** Das Vorgehen wurde ausgeführt, erfüllt aber ein Abnahmekriterium nicht. Leite aus der
   Diagnose oder neuem Nachweis eine konkrete Korrektur ab.
 - **Fehlalarm der Schutzprüfung:** Ein Befund der Schutzprüfung vor dem Commit betrifft einen Wert, den der
@@ -138,5 +138,7 @@ den tatsächlichen Diff und das entstandene Verhalten mit der Ausführungsgrundl
   unfertiger Rest bleibt als Checkpoint auf dem Task-Branch.
 
 Wähle den Status und schreibe die Übergabe nach „Übergabe an den Nutzer“ der Backlog-Norm. Frage vor
-`review` zuerst den Supervisor, außer der Taskvertrag selbst weist die Erprobung dem Nutzer zu. Schreibe den
+`review` zuerst den Supervisor, außer der Taskvertrag selbst weist die Erprobung dem Nutzer zu. Das gilt für
+jede Übergabe an `review`, auch wo eine andere Stelle sie verlangt, weil der Supervisor anstelle des Nutzers
+entscheidet, was ihn wirklich braucht. Schreibe den
 Status nur so, wie „Planungssystem“ im Git-Workflow es regelt.
