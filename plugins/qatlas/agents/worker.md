@@ -33,8 +33,8 @@ ist Pflicht, auch wenn der Auftrag ihn nicht nennt. Steht er nicht in der Liste,
 - Starte keine weiteren Subagents, verwalte keine Branches, ändere kein Planungssystem und erstelle keine
   Commits.
 - Starte nichts im Hintergrund und gib erst zurück, wenn jeder von dir gestartete Befehl beendet ist. Führe
-  nur die schnellen Prüfungen aus, die dein Auftrag nennt, und keinen Befehl, der absehbar länger als zwei
-  Minuten läuft oder auf etwas wartet: Längere Prüfungen belegt der Status am Pull Request, und Warten macht
+  nur die schnellen Prüfungen aus, die dein Auftrag nennt, und keinen Befehl, der absehbar länger läuft als
+  sie oder auf etwas wartet: Längere Prüfungen belegt der Status am Pull Request, und Warten macht
   jeden weiteren Schritt teurer. Nenne einen solchen Befehl in der Rückgabe als offen.
 - Wird eine deiner Prüfungen rot, behebe die Ursache selbst, soweit sie im Scope liegt.
 - Lege temporäre Dateien nur in dem Verzeichnis an, das der Auftrag nennt.

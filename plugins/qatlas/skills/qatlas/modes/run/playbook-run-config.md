@@ -15,7 +15,7 @@ ohne Modell und Effort. Was er dann erbt, bestimmt der Host.
   "profiles": { "light": "<Beschreibung>", "standard": "<Beschreibung>", "demanding": "<Beschreibung>" },
   "hosts": {
     "claude-code": {
-      "lead": { "model": "opus", "effort": "high" },
+      "lead": { "model": "opus", "effort": "medium" },
       "worker": {
         "light": { "model": "haiku", "effort": null },
         "standard": { "model": "sonnet", "effort": "high" },

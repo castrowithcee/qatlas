@@ -16,7 +16,7 @@ fortlaufend, damit der Nutzer mit der Nummer antworten kann.
 ```markdown
 <Projekt> · <Modus> · <Stand, z. B. fertig, 2 Entscheidungen offen>
 
-<Was ist jetzt anders? Zwei bis vier Sätze.>
+<Was ist jetzt anders? Knapp.>
 
 **Was musst du entscheiden?**
 1. <Thema> (#<ID>)
@@ -87,10 +87,7 @@ Die Anweisungen der Modi nennen eine Frage mit ihrem Kennwort, in der Reihenfolg
     fertigen Meldetext mit Werkzeug, Version, Beobachtung, Erwartung und Nachweis, ohne Projektnamen, Pfade
     des Projekts, Task-IDs oder andere Daten des Projekts, und ergänze die Meldeadresse, falls das Werkzeug
     selbst eine nennt. Sende die Meldung nie selbst.
-- **Kennzahlen:** eine Zeile in der Reihenfolge der Vorlage. Lass jede Angabe mit dem Wert null weg. Die
-  Angaben ab „summiert über parallele Arbeit“ gibt es nur bei `run` und nur, wenn Warten einen wesentlichen
-  Teil der Dauer ausmacht. Nenne sie nie ohne diesen Zusatz neben der Dauer, denn als Summe über parallel
-  arbeitende Agenten können sie die Dauer übersteigen.
+- **Kennzahlen:** eine Zeile in der Reihenfolge der Vorlage. Lass jede Angabe mit dem Wert null weg.
 - **Letzte Zeile:** nur Modi mit echter Arbeit: `review` für Tasks in `review`, `shape <eindeutiger Task>`
   für einen Entwurf oder `shape backlog` für mehrere, `run <Scope>` für den ersten ausführbaren Scope nach
   `shape`. Eine neue Idee geht an `goal`. Starte keinen Modus selbst. Ist nichts offen, sagt das die

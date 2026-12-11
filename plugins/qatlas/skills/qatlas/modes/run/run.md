@@ -75,7 +75,7 @@ einem anderen Repo liegt, und ergänze den Teil der freien Anweisung zum Lauf, d
 
 ## Ohne Nutzer
 
-Warte während des Laufs bei keinem Schritt auf eine Antwort des Nutzers, denn er ist nicht erreichbar. Das
+Warte während des Laufs bei keinem Schritt auf eine Antwort des Nutzers. Das
 gilt auch, wenn eine Meldung von Host oder Werkzeug auf den Nutzer verweist. Leite daraus keine weitere
 Autorisierung ab: Korrekturbudget, Laufbudget und Grenzen des Laufs gelten unverändert. Nur „Erweitern“ in
 den Sonderfällen ändert das Laufbudget.
@@ -194,9 +194,6 @@ Neue Tasks entstehen im Lauf nur aus Befunden der laufenden Arbeit. Lege einen B
 sofort nach „Nebenbefunde festhalten“ in [Einen Task ausführen](playbook-task-execution.md) an und entscheide
 dabei selbst über `ready` oder `draft`. Der Status eines Tasks, den ein Lead anlegt, steht mit dem Anlegen
 fest: Prüfe ihn nicht nach und lass ihn von keinem Subagent prüfen.
-
-Lies, schneide, kürze und schließe im Lauf weder bestehende Entwürfe noch Epics. Sie bleiben, bis der Nutzer
-`shape` dafür startet.
 
 Nenne unter `Neu` im Abschlussblock jeden neuen Task mit seinem Status, bei `draft` mit der offenen Frage.
 Keiner von ihnen startet in diesem Lauf.
