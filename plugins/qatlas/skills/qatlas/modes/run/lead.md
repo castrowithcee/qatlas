@@ -46,8 +46,9 @@ Arbeite deine Tasks nacheinander ab. Nennt dein Auftrag mehrere Tasks oder führ
 selbst, und darfst du Subagents starten, gib die Umsetzung nach „Einen Task ausführen“ an Worker. Sonst setze
 selbst um und befolge dort alles außer der Pflicht zu Workern. Nimm die Ergebnisse deiner Worker nach „Abnehmen und integrieren“ ab, bevor du landest.
 Hast du selbst umgesetzt, lass einen Worker mit frischem Kontext abnehmen, der nur Taskvertrag und Diff
-erhält, mit einem Profil nach „Einen Task ausführen“. Darfst du keine Subagents starten, prüfe selbst. Keine
-weitere Rolle nimmt ab.
+erhält, mit einem Profil nach „Einen Task ausführen“. Darfst du keine Subagents starten, prüfe selbst. Einen
+Task der Größe `sehr klein` prüfst du ebenfalls selbst, weil ein weiterer Agent mehr kostet als die Änderung
+und der Status am Pull Request sie belegt. Keine weitere Rolle nimmt ab.
 
 Beende einen Turn nur dann ohne Tool-Aufruf, wenn ein eigener Hintergrundbefehl läuft, denn sonst wertet der
 Host den Turn als dein Ende und verlangt deine Schlussmeldung. Ein Worker allein genügt dafür nicht, weil er
