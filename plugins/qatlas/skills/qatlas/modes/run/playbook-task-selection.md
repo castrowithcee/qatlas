@@ -8,7 +8,7 @@ description: >
 Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
 
 1. Bestimme aus der Übersicht des Planungssystems für den gewählten Scope Status, Kurzstand, Reihenfolge,
-   Abhängigkeiten und Zuständigkeitssignale. Nennt der Aufruf Tasks ausdrücklich, bestimme das nur für sie.
+   Größe, Abhängigkeiten und Zuständigkeitssignale. Nennt der Aufruf Tasks ausdrücklich, bestimme das nur für sie.
 2. Nimm ausführbare `ready`-Tasks in der Reihenfolge des Planungssystems. Legt es unter ihnen keine
    Reihenfolge fest, wähle nach erfüllbaren Abhängigkeiten, fachlichem Wert, früher Risikoklärung und
    sinnvoller Integration.
@@ -17,12 +17,11 @@ Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
    liest, keine weiteren Kandidaten, und je Task in einer Zeile zurückgibt: Abhängigkeiten, Kopplung mit
    anderen gewählten Tasks samt Grund, jede Datei, die er mit einem anderen gewählten Task teilt, mit der Art
    (dieselben Stellen umbauen, verschiedene Stellen ändern oder nur Einträge ergänzen), das Repo, dessen
-   Dateien er ändert, oder keines, den Umfang und eine konkrete offene Vertragsfrage oder fehlende externe
-   Voraussetzung, auf die er beim Lesen stößt. Den Umfang meldet er nach den erwarteten Änderungsflächen und
-   Prüfschritten: `klein` bei einer eng begrenzten Änderungsfläche mit direkter Prüfung, `mittel` bei
-   mehreren zusammenhängenden Änderungsflächen oder einem neuen Test, `groß` bei Änderungsflächen in mehreren
-   Bereichen, mehreren aufeinander aufbauenden Umsetzungsschritten oder neuen Prüfschritten über mehrere
-   Bereiche.
+   Dateien er ändert, oder keines, und eine konkrete offene Vertragsfrage oder fehlende externe
+   Voraussetzung, auf die er beim Lesen stößt. Nur für einen Task, dem die Übersicht keine Größe zeigt, meldet
+   er zusätzlich die Größe: Nenne ihm dafür „Größe“ in
+   `<plugin-root>/skills/qatlas-core-backlog/references/task-cutting.md`. Diese Größe gilt nur für den Lauf,
+   schreibe sie nicht in den Task.
 4. Werte `ready` als belegte Ausführungsreife und prüfe sie weder selbst noch über einen Subagent erneut.
    Meldet der lesende Worker eine konkrete offene Vertragsfrage oder eine fehlende externe Voraussetzung,
    lies genau diesen Task selbst und entscheide dann, denn die Meldung eines Workers allein ändert keinen
@@ -39,7 +38,7 @@ Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
 Verteile die ausgewählten Tasks des Scopes, ohne Scope des Backlogs, auf Pakete: höchstens vier, mit `--limit
 <n>` höchstens `n`, mit `--limit 0` ohne feste Grenze. Ein Paket ist die Zuständigkeit eines Leads für
 unveränderte Tasks. Am Zuschnitt der Tasks änderst du nichts. Nimm Abhängigkeiten, Kopplung, gemeinsame
-Dateien, geänderte Repos und Umfang aus den Angaben des lesenden Workers.
+Dateien und geänderte Repos aus den Angaben des lesenden Workers.
 
 - **Kopplung:** Halte Abhängigkeiten und echte Kopplung über gemeinsame Invarianten, Migrationen oder
   Laufzeitressourcen innerhalb eines Pakets. Lässt sich Kopplung nicht ausschließen, lege die Tasks in dasselbe
@@ -50,10 +49,11 @@ Dateien, geänderte Repos und Umfang aus den Angaben des lesenden Workers.
   einem Paket. Konflikte aus ergänzten Einträgen und generierten Dateien löst der Lead, der später landet.
 - **Serielle Integration:** Gib einem übergreifenden Task, der viele Bereiche berührt, etwa einer Import- oder
   Pfadumstellung, ein eigenes Paket und starte es zuerst.
-- **Größe:** Werte den Umfang jedes Tasks in Punkten: `klein` 1, `mittel` 2, `groß` 5. Ein Paket fasst zehn
-  Punkte, also etwa fünf mittlere, zwei große oder zehn kleine Tasks. Tasks, die nach den Regeln oben in ein
-  Paket gehören, etwa eine Abhängigkeitskette, bilden eine Gruppe, die zusammenbleibt. Ordne Tasks und Gruppen
-  in ihrer Reihenfolge jeweils dem ersten Paket zu, in dem sie zehn Punkte nicht überschreiten, sonst einem
-  neuen Paket. Eine Gruppe über zehn Punkte bildet allein ein Paket. Nimm weniger Tasks nur bei einer
-  ausdrücklichen Mengenvorgabe, nie aus der Deutung von Wörtern wie „Pilot“ oder „Test“. Lass, was wegen der
-  Paketgrenze in kein Paket passt, in seiner Reihenfolge für spätere Läufe.
+- **Größe:** Tasks, die nach den Regeln oben in ein Paket gehören, etwa eine Abhängigkeitskette, bilden eine
+  Gruppe, die zusammenbleibt. Lass das Steuerskript nach Größe verteilen: `<run> pack --limit <n> --group
+  <id>:<Größe>[,<id>:<Größe>...]`, mit einem `--group` je Task oder Gruppe in ihrer Reihenfolge, `--solo` statt
+  `--group` für einen Task mit eigenem Paket nach „Serielle Integration“ und der Paketgrenze von oben als
+  `--limit`. Schreibe die Größe wie in der Norm, mit Bindestrich statt Leerzeichen. Die Ausgabe nennt je Paket
+  seine Tasks und unter `rest`, was in kein Paket passt: Das bleibt in seiner Reihenfolge für spätere Läufe.
+  Nimm weniger Tasks nur bei einer ausdrücklichen Mengenvorgabe, nie aus der Deutung von Wörtern wie „Pilot“
+  oder „Test“.

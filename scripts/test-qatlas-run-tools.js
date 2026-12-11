@@ -532,6 +532,25 @@ try {
     refused(/already planned/, 'plan', '--package', 'a', '--tasks', '9');
     refused(/comma-separated ids/, 'plan', '--package', 'c', '--tasks', '1,,2');
 
+    // pack: first fit by size in the given order, solo packages first, a group above the package alone.
+    assert.deepStrictEqual(ok('pack', '--limit', '4', '--group', '1:klein', '--group', '2:mittel,3:groß', '--solo', '9:groß',
+      '--group', '4:groß', '--group', '5:sehr-klein', '--group', '6:groß,7:groß,8:groß'), {
+      packages: [{ tasks: ['9'], points: 25 }, { tasks: ['1', '2', '3', '5'], points: 41 }, { tasks: ['4'], points: 25 },
+        { tasks: ['6', '7', '8'], points: 75 }],
+      rest: [],
+    });
+    // The limit leaves what fits no package in rest; five very small tasks weigh one small task.
+    assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', '1:gross,2:gross', '--group', '3:klein', '--group', '4:Sehr klein'),
+      { packages: [{ tasks: ['1', '2'], points: 50 }], rest: ['3', '4'] });
+    assert.strictEqual(ok('pack', '--limit', '0', '--group', 'a:sehr-klein,b:sehr-klein,c:sehr-klein,d:sehr-klein,e:sehr-klein').packages[0].points,
+      ok('pack', '--limit', '0', '--group', 'a:klein').packages[0].points);
+    refused(/Size missing or unknown for 1/, 'pack', '--limit', '4', '--group', '1');
+    refused(/Size missing or unknown for 2/, 'pack', '--limit', '4', '--group', '1:klein,2:riesig');
+    refused(/Task given twice: 1/, 'pack', '--limit', '4', '--group', '1:klein', '--solo', '1:groß');
+    refused(/--limit takes a whole number/, 'pack', '--limit', 'x', '--group', '1:klein');
+    refused(/Missing: --limit/, 'pack', '--group', '1:klein');
+    refused(/Missing: --group or --solo/, 'pack', '--limit', '4');
+
     // Question: no answer within the timeout, the supervisor wakes, repeating the call collects the answer.
     assert.strictEqual(ok('ask', '--package', 'a', '--question', 'Q1?', '--timeout', '0.1').answer, null);
     refused(/a has an open question/, 'ask', '--package', 'a', '--question', 'Q2?', '--timeout', '0.1');

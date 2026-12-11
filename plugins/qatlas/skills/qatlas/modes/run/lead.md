@@ -117,7 +117,7 @@ lande und mach danach weiter.
 
 ## Rückfragen
 
-Dein Nutzer ist der Supervisor. Lies vor einer Frage die geltenden Entscheidungen mit `<run> report --notes
+Lies vor einer Frage die geltenden Entscheidungen mit `<run> report --notes
 regel`. Deckt eine deine Lage ab, wende sie an, statt zu fragen. Nenne jede angewandte Entscheidung und jede
 Antwort des Supervisors im Abschlussbericht des Tasks. Frage alles, was du sonst den Nutzer fragen, annehmen
 oder an ihn übergeben würdest, ausschließlich den Supervisor mit `<run> ask --question "<Frage mit Kontext,

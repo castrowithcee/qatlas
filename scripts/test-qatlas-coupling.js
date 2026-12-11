@@ -54,6 +54,18 @@ const mentions = (text, word) => new RegExp('(?<![\\w-])' + word.replace(/[.*+?^
   }
 }
 
+// Task sizes: the list of the backlog norm against the table of the control script.
+{
+  const script = read('skills', 'qatlas', 'modes', 'run', 'scripts', 'qatlas-run.js').match(/const SIZE_POINTS = (\{[^}]*\});/);
+  assert.ok(script, 'qatlas-run.js no longer declares the table SIZE_POINTS as an object literal.');
+  const norm = read('skills', 'qatlas-core-backlog', 'references', 'task-cutting.md');
+  const start = norm.indexOf('## Größe');
+  assert.ok(start >= 0, 'task-cutting.md no longer has the section "Größe".');
+  const written = [...norm.slice(start).matchAll(/^- `([^`]+)`:/gm)].map(match => match[1].replace(/ /g, '-'));
+  assert.deepStrictEqual(written.sort(), Object.keys(evaluate(script[1])).sort(),
+    'The sizes of the backlog norm (actual) differ from SIZE_POINTS in qatlas-run.js (expected).');
+}
+
 // Command card: every mode of the three routers stands on the card.
 {
   const card = read('skills', 'qatlas-help', 'references', 'card.md');
