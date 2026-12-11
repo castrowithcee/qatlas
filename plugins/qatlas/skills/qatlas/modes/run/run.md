@@ -91,9 +91,11 @@ den Sonderfällen ändert das Laufbudget.
 3. **Annehmen:** Ist die Antwort nicht belegt, die Entscheidung aber reversibel, lokal und ohne Änderung von
    Ziel, Scope oder Abnahmekriterien, gib die begründet beste Option als Antwort weiter und protokolliere sie mit
    `log --type annahme`.
-4. **Übergeben:** Beantworte alles andere, insbesondere Sicherheits-, Berechtigungs- und
-   Außenwirkungsgrenzen, irreversible Wirkung oder eine mögliche Nutzerentscheidung, mit der Anweisung, den
-   Task an `review` zu übergeben und mit dem nächsten Task des Pakets fortzufahren.
+4. **Übergeben:** Übergib nur in diesen Fällen: eine Änderung an Ziel, Scope oder Abnahmekriterien, eine
+   Wirkung nach außen oder eine, die sich nicht zurücknehmen lässt, eine Frage zu Sicherheit oder
+   Berechtigung, ein Widerspruch zwischen maßgeblichen Quellen oder zu einer Entscheidung des Nutzers, oder
+   eine Frage, die du weder nach Schritt 2 beantworten noch nach Schritt 3 annehmen kannst. Antworte dann mit
+   der Anweisung, den Task an `review` zu übergeben und mit dem nächsten Task des Pakets fortzufahren.
 
 **Knapper Platz ohne Bereinigungsschritt des Projekts:** Protokolliere es als `risiko`.
 
