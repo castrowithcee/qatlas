@@ -10,6 +10,11 @@
 //   qatlas-run.js begin --repo <root> [--discard | --takeover]
 //     Resumes an unfinished run; --discard archives it and starts anew. Refuses to resume a run that another
 //     session still controls: one that showed activity within the last 600 s; --takeover resumes it anyway.
+//   qatlas-run.js pack --limit <n|0> (--group | --solo) <id:size[,id:size...]> ...
+//     Distributes tasks over packages by size; reads and writes no run file. One --group per task or per set of
+//     tasks that must stay together, in their order; --solo gives its tasks a package of their own, placed first.
+//     Sizes: the keys of SIZE_POINTS. --limit is the highest number of packages, 0 for none.
+//     Output: {"packages":[{"tasks","points"}],"rest":[id,...]}; rest is what fits no package, in its order.
 //   qatlas-run.js plan --repo <root> --package <package> --tasks <id,id,...>
 //   qatlas-run.js ask --repo <root> --package <package> --question <text> [--timeout <s>]
 //     Waits 100 s for the answer unless --timeout says otherwise.
@@ -55,6 +60,9 @@ const SIGNAL = new Set(['question', 'answer', 'picked']);
 const SUPERVISOR_WAKES = new Set(['question', 'done', 'disk']);
 const RESERVED = new Set([...SIGNAL, 'begin', 'resume', 'plan', 'done', 'disk', 'end', 'close']);
 const TASK_ID = /^[A-Za-z0-9#_][A-Za-z0-9#_-]*$/;
+// Sizes of the backlog norm, written with a hyphen for the space, and what a package holds.
+const SIZE_POINTS = { 'sehr-klein': 1, klein: 5, mittel: 10, groß: 25 };
+const PACKAGE_POINTS = 50;
 
 const opts = process.argv.slice(3);
 const command = process.argv[2];
@@ -171,6 +179,42 @@ function begin() {
   excludeLocal(repo);
   record(repo, 'begin', { session: process.env.CLAUDE_CODE_SESSION_ID });
   out({ begun: true, cursor: 1 });
+}
+
+// First fit in the given order: a group goes to the first package it does not overfill, else to a new one.
+// A group above PACKAGE_POINTS therefore ends up alone.
+function pack() {
+  const raw = need('--limit')[0];
+  const limit = Number(raw);
+  if (!Number.isInteger(limit) || limit < 0) fail('--limit takes a whole number, 0 for no limit', 2);
+  const sizes = Object.keys(SIZE_POINTS).join(', ');
+  const seen = new Set();
+  const groups = [];
+  opts.forEach((name, i) => {
+    if (name !== '--group' && name !== '--solo') return;
+    const tasks = String(opts[i + 1] || '').split(',').map(item => {
+      const at = item.lastIndexOf(':');
+      const id = (at < 0 ? item : item.slice(0, at)).trim();
+      const size = at < 0 ? '' : item.slice(at + 1).trim().toLowerCase().replace(/\s+/g, '-').replace(/^gross$/, 'groß');
+      if (!TASK_ID.test(id)) fail(name + ' takes comma-separated id:size with ids of [A-Za-z0-9#_-]', 2);
+      if (!Object.hasOwn(SIZE_POINTS, size)) fail(`Size missing or unknown for ${id}: one of ${sizes}`, 2);
+      if (seen.has(id)) fail('Task given twice: ' + id, 2);
+      seen.add(id);
+      return { id, points: SIZE_POINTS[size] };
+    });
+    groups.push({ solo: name === '--solo', ids: tasks.map(t => t.id), points: tasks.reduce((sum, t) => sum + t.points, 0) });
+  });
+  if (!groups.length) fail('Missing: --group or --solo', 2);
+  const packages = [];
+  const rest = [];
+  const room = () => limit === 0 || packages.length < limit;
+  for (const group of [...groups.filter(g => g.solo), ...groups.filter(g => !g.solo)]) {
+    const fit = group.solo ? null : packages.find(p => !p.solo && p.points + group.points <= PACKAGE_POINTS);
+    if (fit) { fit.tasks.push(...group.ids); fit.points += group.points; }
+    else if (room()) packages.push({ solo: group.solo, tasks: [...group.ids], points: group.points });
+    else rest.push(...group.ids);
+  }
+  out({ packages: packages.map(({ tasks, points }) => ({ tasks, points })), rest });
 }
 
 function plan() {
@@ -449,7 +493,7 @@ function spawnHook() {
 }
 
 const commands = {
-  begin, 'stop-hook': stopHook, 'spawn-hook': spawnHook, plan, answer, done, log: logEvent, report, end, close, wait,
+  begin, 'stop-hook': stopHook, 'spawn-hook': spawnHook, pack, plan, answer, done, log: logEvent, report, end, close, wait,
   ask: () => ask(need('--question')[0]),
   heartbeat: async () => {
     repoKey();

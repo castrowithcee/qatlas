@@ -1,7 +1,7 @@
 ---
 description: >
   Zuschnitt von Tasks in jedem Planungssystem, mit und ohne Modus: Lösung wählen, eigenständig abnehmbare
-  Ergebnisse trennen, Bereiche festlegen, in die Breite schneiden, bis zur Ausführungsreife klären und
+  Ergebnisse trennen, Größe und Bereiche festlegen, in die Breite schneiden, bis zur Ausführungsreife klären und
   ungeschnittenen Umfang als Epic festhalten.
 ---
 
@@ -68,6 +68,21 @@ Gespräch, das Projektwissen oder der belegte Bestand tragen.
 - Hältst du ein Ziel, einen Ausschluss oder einen Vorbehalt für richtig, den keine Quelle trägt, lege ihn dem
   Nutzer als deine Lesart vor. Erst seine Zustimmung macht ihn zum Inhalt des Tasks. Ist kein Nutzer
   erreichbar, bleibt er weg.
+
+## Größe
+
+Gib jedem Task, den du anlegst oder zur Ausführungsreife bringst, genau eine Größe und setze das Merkmal, das
+die Bindung dafür nennt. Nennt sie keines, entfällt die Größe. Ordne nach den erwarteten Änderungsflächen und
+Prüfschritten ein, nicht nach Zeilen oder Dauer:
+
+- `sehr klein`: eine Stelle ohne neue Prüfung, etwa ein Einzeiler oder ein Konfigurationswert.
+- `klein`: eine eng begrenzte Änderungsfläche mit direkter Prüfung.
+- `mittel`: mehrere zusammenhängende Änderungsflächen oder ein neuer Test.
+- `groß`: Änderungsflächen in mehreren Bereichen, mehrere aufeinander aufbauende Umsetzungsschritte oder neue
+  Prüfschritte über mehrere Bereiche.
+
+Eine größere Stufe gibt es nicht. Liegt ein Task über dem Prüfwert oben, teile ihn. Ist er aus der Sache
+heraus so groß, bleibt er `groß` und nennt den Grund in einem Satz. Schneide nie auf eine Größe hin.
 
 ## Bereiche und Breite
 

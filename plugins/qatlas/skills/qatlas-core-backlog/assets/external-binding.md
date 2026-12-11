@@ -19,6 +19,8 @@ edit: shared
   schließt>
 - **Bereiche:** <merkmal am issue, an dem der bereich eines tasks erkennbar und filterbar ist, etwa label
   oder feld, sonst "keine">
+- **Größe:** <merkmal am issue, das die größe eines tasks trägt und in der übersicht lesbar ist, etwa label
+  oder feld, sonst "keine">
 - **Art:** <merkmal am issue, an dem ein bug erkennbar ist, etwa typ oder label, sonst "keine">
 - **Status:** `draft` = <merkmal>, `ready` = <merkmal>, `in-progress` = <merkmal>, `review` = <merkmal>,
   `waiting` = <merkmal>, `deferred` = <merkmal>. <wie ein wechsel das bisherige merkmal ersetzt>
