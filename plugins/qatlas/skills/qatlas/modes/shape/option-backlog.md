@@ -23,7 +23,8 @@ ausdrücklich nennt.
 ## Reifen lassen
 
 Kläre die Entwürfe einzeln nach [Tasks zuschneiden](../../../qatlas-core-backlog/references/task-cutting.md).
-Reihenfolge oder Abhängigkeit allein belegen keine
+Ergänze dabei auch an `ready`-Tasks des Scopes fehlende Merkmale für Abhängigkeit und Kopplung, die du beim
+Lesen erkennst. Reihenfolge oder Abhängigkeit allein belegen keine
 Unreife. Lässt sich eine Frage nur durch ein Arbeitsergebnis beantworten, das noch nicht existiert, bleibt
 der Task `draft` mit der genauen fehlenden Information.
 

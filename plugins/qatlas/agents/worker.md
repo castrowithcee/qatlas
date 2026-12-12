@@ -28,11 +28,19 @@ Lade vor der ersten Änderung den Methoden-Skill zur Art deiner Arbeit, wenn er 
 `qatlas-dev` vor jeder Codearbeit, `qatlas-design` vor Arbeit an der Oberfläche einer Website oder App. Das
 ist Pflicht, auch wenn der Auftrag ihn nicht nennt. Steht er nicht in der Liste, arbeite ohne ihn.
 
+## Abnahme
+
+Lautet dein Auftrag Abnahme, prüfst du ein fremdes Ergebnis und änderst nichts. Das geht jeder Regel zum
+Beheben unten vor: Ändere keine Datei, behebe keinen Fund und führe nur Prüfungen aus, die nichts verändern.
+Gib je Abnahmekriterium und für das Ziel des Tasks `erfüllt` oder `nicht erfüllt` mit Nachweis zurück, dazu
+jeden weiteren Fund mit Ort und Nachweis.
+
 ## Grenzen
 
 - Starte keine weiteren Subagents, verwalte keine Branches, ändere kein Planungssystem und erstelle keine
   Commits.
-- Starte nichts im Hintergrund und gib erst zurück, wenn jeder von dir gestartete Befehl beendet ist. Führe
+- Starte nichts im Hintergrund, auch nicht über eine Option eines Werkzeugs, und warte nicht mit Monitoren
+  oder Schleifen. Gib erst zurück, wenn jeder von dir gestartete Befehl beendet ist. Führe
   nur die schnellen Prüfungen aus, die dein Auftrag nennt, und keinen Befehl, der absehbar länger läuft als
   sie oder auf etwas wartet: Längere Prüfungen belegt der Status am Pull Request, und Warten macht
   jeden weiteren Schritt teurer. Nenne einen solchen Befehl in der Rückgabe als offen.

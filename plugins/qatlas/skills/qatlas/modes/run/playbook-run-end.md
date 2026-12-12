@@ -10,7 +10,8 @@ Abschnitte in Anführungszeichen ohne Dateiangabe stehen hier oder in [Run](run.
 
 ## Abschließen
 
-Führe `<run> end` aus, sobald jedes Paket mit `done` ohne `rest` geendet hat oder gesichert ist. Lies danach
+Führe `<run> end` aus, sobald jedes Paket mit `done` ohne `rest` geendet hat oder gesichert ist und
+„Pakete nachziehen“ in [Tasks auswählen](playbook-task-selection.md) kein Paket mehr bildet. Lies danach
 einmal den Status am letzten Commit, mit dem ein Pull Request dieses Laufs auf `origin/<control-branch>`
 gelandet ist. Warte, bis jede Prüfung an ihm beendet ist, höchstens eine Stunde, und wiederhole keine. Das
 ist die Schlussprüfung:
@@ -26,13 +27,16 @@ Führe danach die Bereinigungsschritte aus, die Projektanweisungen für das Ende
 solcher Schritt etwas, das andere Projekte auf dem Host mitnutzen, etwa einen Build-Cache oder ein gemeinsames
 Temp-Verzeichnis, lass ihn aus, weil dort Arbeit anderer laufen kann, und nenne ihn im Abschlussblock unter
 `Risiken` mit dem Befehl, den der Nutzer später ausführen kann. Schließe dann mit genau einem Abschlussblock
-über alle Pakete: Einträge aus den `notes` von `report`, jede `werkzeug`-Notiz nach „Verbesserungen“,
+über alle Pakete: Einträge aus den `notes` von `report`, jede `pruefen`-Notiz unter `Prüfen`, jede
+`umfang`-Notiz unter `Umfang`, jede `werkzeug`-Notiz nach „Verbesserungen“,
 Kennzahlen aus den Zählungen von `report`. Halte die Antworten des Nutzers darauf selbst fest, weil die
 Zuständigkeit der Subagents mit dem Lauf endet.
 
-Führe unmittelbar vor dem Abschlussblock, wenn sonst nichts mehr aussteht, `<run> close --text "<Ankerzeile
-des Abschlussblocks>"` aus, auch nach einem Abbruch. Das meldet das Laufende an ein Modul des Nutzers, falls
-er eines eingerichtet hat. Lautet die Ausgabe `hook: failed`, nenne das mit `detail` unter `Risiken`.
+Schreibe den fertigen Abschlussblock, wenn sonst nichts mehr aussteht, nach
+`<repo-root>/.qatlas/local/run/tmp/closing.md` und führe `<run> close --text "<Ankerzeile des
+Abschlussblocks>" --block <diese Datei>` aus, auch nach einem Abbruch. Das speichert den Block für eine spätere
+Session und meldet das Laufende an ein Modul des Nutzers, falls er eines eingerichtet hat. Gib danach genau
+diesen Block aus. Lautet die Ausgabe `hook: failed`, nenne das mit `detail` unter `Risiken`.
 
 ## Rote Schlussprüfung
 
@@ -46,7 +50,7 @@ Auftrag und warte auf sein Ende:
 > Schlussprüfung zurücknehmen“ dort. Steuerskript: `<run>`, Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`,
 > Integrationsbasis: `<basis>`, Temp-Verzeichnis: `<repo-root>/.qatlas/local/run/tmp/final/`.
 
-Er zählt weder gegen die Paketzahl noch gegen das Laufbudget. Nennt er einen gelandeten Revert, nenne die
+Er zählt nicht gegen die Paketgrenze. Nennt er einen gelandeten Revert, nenne die
 zurückgenommene Änderung mit ihrem Task im Ergebnis des Abschlussblocks. Starte keinen zweiten, auch wenn er
 ohne Ergebnis endet: Lege den Befund dann mit den Commits seit dem letzten grünen Status unter `Entscheiden`
 vor.

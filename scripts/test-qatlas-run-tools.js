@@ -526,7 +526,10 @@ try {
     refused(/--timeout must be positive/, 'heartbeat', '--timeout', '0');
     refused(/start one with begin/, 'plan', '--package', 'a', '--tasks', '1,2');
     refused(/start one with begin/, 'log', '--type', 'regel', '--text', 'too early');
-    assert.strictEqual(ok('begin').cursor, 1);
+    refused(/--limit takes a whole number/, 'begin', '--limit', '-1');
+    assert.strictEqual(ok('begin', '--limit', '0').cursor, 1);
+    // The package limit of the run, the default of parallel packages and nothing running yet.
+    assert.deepStrictEqual(['limit', 'parallel', 'running'].map(key => ok('report')[key]), [0, 6, 0]);
     ok('plan', '--package', 'a', '--tasks', '1,2');
     ok('plan', '--package', 'b', '--tasks', '3');
     refused(/already planned/, 'plan', '--package', 'a', '--tasks', '9');
@@ -608,6 +611,15 @@ try {
     assert.deepStrictEqual([rep.ended, rep.open], [false, []]);
     assert.deepStrictEqual(rep.packages, { a: { tasks: ['1', '2'], questions: 1, finished: 1, rest: ['2'] },
       b: { tasks: ['3'], questions: 0, finished: 0 } });
+    // a ended with a rest for its successor and b has not ended: both still run.
+    assert.strictEqual(rep.running, 2);
+    const userConfig = path.join(process.env.HOME, '.qatlas', 'plugins', 'config.json');
+    fs.mkdirSync(path.dirname(userConfig), { recursive: true });
+    fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run: { parallel: 2 } }));
+    assert.strictEqual(ok('report').parallel, 2);
+    fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run: { parallel: 0 } }));
+    assert.strictEqual(ok('report').parallel, 6, 'An invalid value keeps the default.');
+    fs.rmSync(userConfig);
     assert.ok(!('summed' in rep));
     // Besides the id, a run writes only run/tmp into the project, and git status stays empty.
     assert.strictEqual(git(repo, 'status', '--short'), '');
@@ -662,6 +674,23 @@ try {
     assert.ok(!fs.existsSync(path.dirname(path.dirname(tmpFile))), 'discard clears run/tmp');
     assert.strictEqual(archives(), 2);
     assert.deepStrictEqual(ok('report').packages, {});
+
+    // Lock: first come first served, a repeated call keeps its place, unlock and done leave the queue.
+    assert.deepStrictEqual(ok('lock', '--package', 'b', '--name', 'tui'), { locked: true, name: 'tui' });
+    assert.deepStrictEqual(ok('lock', '--package', 'c', '--name', 'tui', '--timeout', '0.1'),
+      { locked: false, name: 'tui', ahead: 1, hint: 'Not your turn yet. Repeat the same call.' });
+    ok('lock', '--package', 'd', '--name', 'tui', '--timeout', '0.1');
+    assert.strictEqual(ok('lock', '--package', 'c', '--name', 'tui', '--timeout', '0.1').ahead, 1, 'a repeat keeps its place');
+    assert.deepStrictEqual(ok('report').locks, { tui: ['b', 'c', 'd'] });
+    refused(/c is not queued for e2e/, 'unlock', '--package', 'c', '--name', 'e2e');
+    refused(/--name takes/, 'lock', '--package', 'c', '--name', '-x');
+    assert.deepStrictEqual(ok('unlock', '--package', 'b', '--name', 'tui'), { unlocked: true, name: 'tui' });
+    assert.strictEqual(ok('lock', '--package', 'c', '--name', 'tui', '--timeout', '0.1').locked, true);
+    ok('done', '--package', 'c');
+    assert.strictEqual(ok('lock', '--package', 'd', '--name', 'tui', '--timeout', '0.1').locked, true, 'done leaves the queue');
+    ok('unlock', '--package', 'd', '--name', 'tui');
+    assert.deepStrictEqual(ok('report').locks, {});
+    refused(/Reserved event type: lock/, 'log', '--type', 'lock', '--text', 'tui');
 
     // An answered question of a lead that logged done is no longer open.
     ok('plan', '--package', 'p', '--tasks', '5');
@@ -746,7 +775,16 @@ try {
       const got = path.join(root, 'run-end.json');
       fs.mkdirSync(path.dirname(hookFile), { recursive: true });
       fs.writeFileSync(hookFile, `require('fs').writeFileSync(${JSON.stringify(got)}, require('fs').readFileSync(0, 'utf8'));`);
-      assert.deepStrictEqual(ok('close', '--text', 'done'), { closed: true, hook: 'ok' });
+      // The closing block: refused when missing or empty, stored by close, returned by report --closing.
+      const blockFile = path.join(root, 'closing.md');
+      fs.writeFileSync(blockFile, '  \n');
+      refused(/--block is empty/, 'close', '--block', blockFile);
+      refused(/--block cannot be read/, 'close', '--block', path.join(root, 'missing.md'));
+      assert.deepStrictEqual(ok('report', '--closing'), { closing: null });
+      fs.writeFileSync(blockFile, 'Projekt · run · fertig\n\n**Was musst du entscheiden?**\n1. "x" `y`\n');
+      assert.deepStrictEqual(ok('close', '--text', 'done', '--block', blockFile), { closed: true, hook: 'ok' });
+      assert.deepStrictEqual(ok('report', '--closing'),
+        { closing: 'Projekt · run · fertig\n\n**Was musst du entscheiden?**\n1. "x" `y`' });
       const message = JSON.parse(fs.readFileSync(got, 'utf8'));
       assert.deepStrictEqual([message.event, message.project, message.repo, message.text, message.tasks, message.integrated, message.decisions, message.risks, message.drafts],
         ['run-end', path.basename(repo), repo, 'done', 2, 1, 1, 0, 0]);
@@ -755,6 +793,7 @@ try {
       assert.ok(!fs.existsSync(got), 'a repeated close runs no hook');
       allowed({});
       ok('begin');
+      assert.deepStrictEqual(ok('report', '--closing'), { closing: null }, 'a new run starts without the old block');
       ok('end');
       fs.writeFileSync(hookFile, 'process.stderr.write("boom\\n"); process.exit(3);');
       assert.deepStrictEqual(ok('close'), { closed: true, hook: 'failed', detail: 'boom' });

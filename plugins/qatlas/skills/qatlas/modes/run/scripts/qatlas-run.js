@@ -7,13 +7,14 @@
 // one open question until it picks up the answer by repeating the same call or logs done after the answer arrived.
 // wait wakes the supervisor on question, done and disk, and a lead on the answer to its open question.
 // Usage:
-//   qatlas-run.js begin --repo <root> [--discard | --takeover]
+//   qatlas-run.js begin --repo <root> [--limit <n|0>] [--discard | --takeover]
 //     Resumes an unfinished run; --discard archives it and starts anew. Refuses to resume a run that another
 //     session still controls: one that showed activity within the last 600 s; --takeover resumes it anyway.
+//     A new run records --limit, the package limit of the whole run (0 for none); report shows it.
 //   qatlas-run.js pack --limit <n|0> (--group | --solo) <id:size[,id:size...]> ...
 //     Distributes tasks over packages by size; reads and writes no run file. One --group per task or per set of
 //     tasks that must stay together, in their order; --solo gives its tasks a package of their own, placed first.
-//     Sizes: the keys of SIZE_POINTS. --limit is the highest number of packages, 0 for none.
+//     Sizes: the keys of SIZE_POINTS. --limit is the highest number of packages to form, 0 for none.
 //     Output: {"packages":[{"tasks","points"}],"rest":[id,...]}; rest is what fits no package, in its order.
 //   qatlas-run.js plan --repo <root> --package <package> --tasks <id,id,...>
 //   qatlas-run.js ask --repo <root> --package <package> --question <text> [--timeout <s>]
@@ -25,17 +26,25 @@
 //   qatlas-run.js wait --repo <root> --package <package> [--timeout <s>]
 //     Blocks a lead until its open question is answered or the timeout passes.
 //     Output: {"answered","timeout"}; the answer itself is collected by repeating ask.
+//   qatlas-run.js lock --repo <root> --package <package> --name <name> [--timeout <s>]
+//     Queues the package for the lock <name> once and waits (default 3000 s) until it is first in the queue.
+//     Output: {"locked":true} or, at the timeout, {"locked":false,"ahead"}; repeating the call keeps the place.
+//   qatlas-run.js unlock --repo <root> --package <package> --name <name>
+//     Leaves the queue of <name>; done of a package leaves every queue it is in.
 //   qatlas-run.js done --repo <root> --package <package> [--rest <id,id,...>] [--text <text>]
 //   qatlas-run.js log --repo <root> --type <type> [--package <package>] [--task <id>] [--text <text>]
 //     Type integrated: a lead records a task it landed and closed; report counts it as integrated.
-//   qatlas-run.js report --repo <root> [--notes <type>]
+//   qatlas-run.js report --repo <root> [--notes <type> | --closing]
+//     --closing gives only the closing block that close stored, null before close.
+//     Besides the log: limit of the run, parallel (run.parallel of the user config or its default) and running,
+//     the packages without done or with a successor for their rest.
 //   qatlas-run.js heartbeat --repo <root> [--timeout <s>]
 //     Only waits (default 3000 s, like wait) and ends with {"heartbeat":true}; reads and writes no run file, so
 //     it also works before begin and after end. Wakes a waiting supervisor before its prompt cache expires.
 //   qatlas-run.js end --repo <root>
-//   qatlas-run.js close --repo <root> [--text <text>]
-//     Supervisor: last call of an ended run. If ~/.qatlas/plugins/hooks/run-end.js exists, runs it once with node and
-//     one JSON line on stdin: {"event":"run-end","project","repo","text","duration","tasks","integrated",
+//   qatlas-run.js close --repo <root> [--text <text>] [--block <file>]
+//     Supervisor: last call of an ended run. --block stores the closing block from a UTF-8 file in the log.
+//     If ~/.qatlas/plugins/hooks/run-end.js exists, runs it once with node and one JSON line on stdin: {"event":"run-end","project","repo","text","duration","tasks","integrated",
 //     "decisions","risks","drafts"}. The file is the switch; a failing or slow hook never fails close.
 //     Output: {"closed":true,"hook":"none"|"ok"|"failed"|"skipped"[,"detail"]}; "skipped" on a repeated close.
 //   qatlas-run.js cut --repo <root> [--code-repo <path>] --branch <branch> --base <ref> [--exception <reason>]
@@ -58,9 +67,12 @@ const { readState, ensureState, excludeLocal } = require('../../../../../scripts
 
 const SIGNAL = new Set(['question', 'answer', 'picked']);
 const SUPERVISOR_WAKES = new Set(['question', 'done', 'disk']);
-const RESERVED = new Set([...SIGNAL, 'begin', 'resume', 'plan', 'done', 'disk', 'end', 'close']);
+const RESERVED = new Set([...SIGNAL, 'begin', 'resume', 'plan', 'done', 'disk', 'end', 'close', 'lock', 'unlock']);
+const LOCK_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const TASK_ID = /^[A-Za-z0-9#_][A-Za-z0-9#_-]*$/;
 // Sizes of the backlog norm, written with a hyphen for the space, and what a package holds.
+// Largest closing block close stores, so a run log stays readable in one pass.
+const BLOCK_BYTES = 64000;
 const SIZE_POINTS = { 'sehr-klein': 1, klein: 5, mittel: 10, groß: 25 };
 const PACKAGE_POINTS = 50;
 
@@ -109,7 +121,7 @@ function record(repo, type, fields = {}) {
   const file = eventsFile(repo, true);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const entry = { at: new Date().toISOString(), type };
-  for (const key of ['sender', 'package', 'task', 'tasks', 'rest', 'text', 'session']) if (fields[key]) entry[key] = fields[key];
+  for (const key of ['sender', 'package', 'task', 'tasks', 'rest', 'text', 'session', 'limit', 'block']) if (fields[key] !== undefined && fields[key] !== null && fields[key] !== '') entry[key] = fields[key];
   fs.appendFileSync(file, JSON.stringify(entry) + '\n');
   beat(repo);
 }
@@ -177,16 +189,20 @@ function begin() {
   fs.rmSync(path.join(runDir(repo, true), 'disk-low'), { force: true });
   fs.rmSync(path.join(repo, '.qatlas', 'local', 'run', 'tmp'), { recursive: true, force: true });
   excludeLocal(repo);
-  record(repo, 'begin', { session: process.env.CLAUDE_CODE_SESSION_ID });
+  record(repo, 'begin', { session: process.env.CLAUDE_CODE_SESSION_ID, limit: flag('--limit') === null ? undefined : packageLimit(flag('--limit')) });
   out({ begun: true, cursor: 1 });
+}
+
+function packageLimit(raw) {
+  const limit = Number(raw);
+  if (!Number.isInteger(limit) || limit < 0) fail('--limit takes a whole number, 0 for no limit', 2);
+  return limit;
 }
 
 // First fit in the given order: a group goes to the first package it does not overfill, else to a new one.
 // A group above PACKAGE_POINTS therefore ends up alone.
 function pack() {
-  const raw = need('--limit')[0];
-  const limit = Number(raw);
-  if (!Number.isInteger(limit) || limit < 0) fail('--limit takes a whole number, 0 for no limit', 2);
+  const limit = packageLimit(need('--limit')[0]);
   const sizes = Object.keys(SIZE_POINTS).join(', ');
   const seen = new Set();
   const groups = [];
@@ -312,6 +328,49 @@ async function wait() {
   }
 }
 
+// Packages queued per lock in the order of their first lock call; unlock or done takes a package out.
+function lockQueues(all) {
+  const queues = {};
+  for (const e of all) {
+    if (e.type === 'lock' && !(queues[e.text] ||= []).includes(e.sender)) queues[e.text].push(e.sender);
+    const leaving = e.type === 'unlock' ? [e.text] : e.type === 'done' ? Object.keys(queues) : [];
+    for (const name of leaving) if (queues[name]) queues[name] = queues[name].filter(who => who !== e.sender);
+  }
+  return Object.fromEntries(Object.entries(queues).filter(([, queue]) => queue.length));
+}
+
+function lockName() {
+  const [name] = need('--name');
+  if (!LOCK_NAME.test(name)) fail('--name takes [A-Za-z0-9._-], starting with a letter or digit', 2);
+  return name;
+}
+
+async function lock() {
+  const repo = repoKey();
+  const who = sender();
+  const name = lockName();
+  const all = events(repo);
+  if (!all.some(e => e.type === 'begin') || ended(all)) fail('No running run: start one with begin', 2);
+  if (!(lockQueues(all)[name] || []).includes(who)) record(repo, 'lock', { sender: who, text: name });
+  const end = Date.now() + positive('--timeout', WAIT_TIMEOUT) * 1000;
+  for (;;) {
+    beat(repo);
+    const queue = lockQueues(events(repo))[name] || [];
+    if (queue[0] === who) return out({ locked: true, name });
+    if (Date.now() >= end) return out({ locked: false, name, ahead: queue.indexOf(who), hint: 'Not your turn yet. Repeat the same call.' });
+    await sleep(2000);
+  }
+}
+
+function unlock() {
+  const repo = repoKey();
+  const who = sender();
+  const name = lockName();
+  if (!(lockQueues(events(repo))[name] || []).includes(who)) fail(`${who} is not queued for ${name}`, 2);
+  record(repo, 'unlock', { sender: who, text: name });
+  out({ unlocked: true, name });
+}
+
 function done() {
   const repo = repoKey();
   const who = sender();
@@ -358,13 +417,20 @@ function reportData(repo) {
     if (e.type === 'done' && lead) { lead.finished++; lead.rest = e.rest || []; }
     if (e.type === 'integrated' && e.task) tasks[e.task] = { package: e.package, integrated: true };
   }
+  const started = all.filter(e => e.type === 'begin').pop();
+  const { readConfig } = require('../../../../../scripts/runtime/config-loader.js');
+  const running = Object.values(packages).filter(p => !p.finished || (p.rest && p.rest.length)).length;
   const open = [...openSignals(all).values()].map(o => ({ sender: o.sender, type: o.type, question: o.text, answered: o.answer !== null }));
   return { ended: ended(all), cursor: all.length, duration: all.length ? secs(time(all[all.length - 1]) - time(all[0])) : null,
+    limit: started && Number.isInteger(started.limit) ? started.limit : null, parallel: readConfig().parallel, running,
+    locks: lockQueues(all),
     packages, open, tasks, log: counts, notes };
 }
 
 function report() {
-  const data = reportData(repoKey());
+  const repo = repoKey();
+  if (opts.includes('--closing')) return out({ closing: (events(repo).filter(e => e.type === 'close').pop() || {}).block || null });
+  const data = reportData(repo);
   if (!opts.includes('--notes')) return out(data);
   const [type] = need('--notes');
   out({ notes: { [type]: data.notes[type] || [] } });
@@ -376,7 +442,13 @@ function close() {
   const all = events(repo);
   if (!ended(all)) fail('Run not ended: run end first', 2);
   if (closed(all)) return out({ closed: true, hook: 'skipped' });
-  record(repo, 'close', { text: flag('--text') });
+  let block;
+  if (flag('--block') !== null) {
+    try { block = fs.readFileSync(flag('--block'), 'utf8').trim(); } catch (error) { fail('--block cannot be read: ' + error.message, 2); }
+    if (!block) fail('--block is empty', 2);
+    if (Buffer.byteLength(block) > BLOCK_BYTES) fail(`--block is larger than ${BLOCK_BYTES} bytes`, 2);
+  }
+  record(repo, 'close', { text: flag('--text'), block });
   const hook = path.join(os.homedir(), '.qatlas', 'plugins', 'hooks', 'run-end.js');
   if (!fs.existsSync(hook)) return out({ closed: true, hook: 'none' });
   const data = reportData(repo);
@@ -460,7 +532,7 @@ function stopHook() {
     if (!Array.isArray(input.background_tasks) || input.stop_hook_active === true) return;
     if (input.background_tasks.some(task => task && task.status === 'running')) return;
     if (!sessionRuns(input, closed)) return;
-    out({ decision: 'block', reason: 'The run is not closed and no background work is running: start waiting packages or successors, or run end; after end finish the closing work and run close.' });
+    out({ decision: 'block', reason: 'The run is not closed and no background work is running: start successors, form new packages from executable tasks up to the package limit, or run end; after end finish the closing work and run close.' });
   } catch { /* allow the stop */ }
 }
 
@@ -477,7 +549,7 @@ function spawnHook() {
     const { readConfig } = require('../../../../../scripts/runtime/config-loader.js');
     const state = readConfig();
     const host = state.run && state.run.hosts ? state.run.hosts['claude-code'] : null;
-    if (!host || state.problems.some(problem => problem.startsWith(state.configFile + ': run.'))) return;
+    if (!host || state.problems.some(problem => /^run\.(hosts|profiles)/.test(problem.slice(state.configFile.length + 2)))) return;
     const same = slot => slot.model === (call.model ?? null) && slot.effort === (call.effort ?? null);
     const allowed = input.agent_type === WORKER_TYPE ? false
       : call.subagent_type === WORKER_TYPE ? Object.values(host.worker).some(same)
@@ -494,6 +566,7 @@ function spawnHook() {
 
 const commands = {
   begin, 'stop-hook': stopHook, 'spawn-hook': spawnHook, pack, plan, answer, done, log: logEvent, report, end, close, wait,
+  lock, unlock,
   ask: () => ask(need('--question')[0]),
   heartbeat: async () => {
     repoKey();

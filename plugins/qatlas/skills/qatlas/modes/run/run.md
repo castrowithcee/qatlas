@@ -18,8 +18,9 @@ Nutzer `run` aufruft. Diese Grundsätze gelten im ganzen Lauf und gehen jedem ei
   Jedes Paket außer einem einzelnen führt deshalb ein Lead: Starte dafür keine umsetzenden Worker, setze
   nichts inhaltlich um, lande und integriere nichts und lies keine Diffs, Berichte oder Logs, und einen
   Taskvertrag nur, wenn eine Rückfrage oder ein Problem genau diesen Task betrifft.
-- **Ein einzelnes Paket:** Bildest du genau ein Paket, führe es selbst nach der Lead-Rolle, mit den Werten
-  aus „Leads starten“, und warte dabei nach „Überwachung“ statt mit `wait --package`.
+- **Ein einzelnes Paket:** Bildest du genau ein Paket, während keines läuft, führe es selbst nach der
+  Lead-Rolle, mit den Werten aus „Leads starten“, und warte dabei nach „Überwachung“ statt mit `wait
+  --package`.
 - **Wer das Paket führt, verantwortet es:** Abnahme, das Landen der Pull Requests, Task-Abschluss und `done`
   gehören während des Laufs allein dem, der das Paket führt, auch wenn Projektanweisungen sie anders
   verteilen.
@@ -65,7 +66,8 @@ einem anderen Repo liegt, und ergänze den Teil der freien Anweisung zum Lauf, d
    [Commit-Referenz](../../../qatlas-core-git/references/playbook-commit.md).
 4. **Bevor du offene Tasks selbst sicherst, an `review` oder nach einem Abbruch:** [der
    Git-Workflow](playbook-git-workflow.md).
-5. **Sobald jedes Paket mit `done` ohne `rest` geendet hat oder gesichert ist:**
+5. **Sobald jedes Paket mit `done` ohne `rest` geendet hat oder gesichert ist und „Pakete
+   nachziehen“ kein Paket mehr bildet:**
    [Laufende](playbook-run-end.md), [der Abschlussblock](../../references/playbook-closing-block.md) und,
    falls noch nicht gelesen, [Entscheidungen vorlegen](../../references/playbook-decision-card.md).
 6. **Sobald einer dieser Fälle eintritt:** [Sonderfälle des Supervisors](playbook-run-exceptions.md). Der
@@ -77,8 +79,8 @@ einem anderen Repo liegt, und ergänze den Teil der freien Anweisung zum Lauf, d
 
 Warte während des Laufs bei keinem Schritt auf eine Antwort des Nutzers. Das
 gilt auch, wenn eine Meldung von Host oder Werkzeug auf den Nutzer verweist. Leite daraus keine weitere
-Autorisierung ab: Korrekturbudget, Laufbudget und Grenzen des Laufs gelten unverändert. Nur „Erweitern“ in
-den Sonderfällen ändert das Laufbudget.
+Autorisierung ab: Korrekturbudget, Paketgrenze und Grenzen des Laufs gelten unverändert. Nur „Erweitern“ in
+den Sonderfällen bringt Pakete über die Paketgrenze hinaus.
 
 1. **Vorab klären:** Prüfe vor dem ersten Schritt alles, was den Lauf später anhalten würde: Erreichbarkeit
    und Schreibrecht des Planungssystems, benötigte Werkzeuge, Authentifizierungen und Subagents sowie
@@ -123,7 +125,8 @@ den Sonderfällen ändert das Laufbudget.
    das den Lauf fortsetzt, und mache danach nach „Fortsetzen“ in den Sonderfällen weiter. Verweigert `begin`, weil eine andere
    Session den Lauf noch steuert, starte nicht und nenne dem Nutzer das Hindernis mit der Meldung von `begin`.
    Übernimm den Lauf mit `<run> begin --takeover` und verwirf ihn mit `<run> begin --discard` nur auf
-   ausdrückliche Anweisung im Aufruf. Sonst beginne den Lauf mit `<run> begin`.
+   ausdrückliche Anweisung im Aufruf. Sonst beginne den Lauf mit `<run> begin --limit <n>` und der
+   Paketgrenze aus „Pakete bilden“ in [Tasks auswählen](playbook-task-selection.md), `0` für keine.
 5. **Basis:** Die Integrationsbasis `<basis>` ist `origin/<control-branch>`.
 6. **Teststrategie:** Fehlt `.qatlas-brain/TESTING.md` in einem vorhandenen `.qatlas-brain/` und nennen
    auch die übrigen Projektanweisungen keine Teststrategie, lege sie nicht selbst an. Lege im Abschlussblock
@@ -136,10 +139,11 @@ den Sonderfällen ändert das Laufbudget.
 
 Wähle die Tasks aus und verteile sie auf Pakete nach [Tasks auswählen](playbook-task-selection.md).
 
-Das Laufbudget ist die Zahl der Tasks in diesen Paketen. Es steigt nur nach „Erweitern“ in den Sonderfällen, und eine Korrektur
-zählt nie dagegen. Fällt ein Task aus, wird der Lauf kürzer: Kein anderer rückt nach. Protokolliere jedes
-Paket mit `<run> plan --package <package> --tasks <id,id,...>`. Sag dem Nutzer in einer Zeile, wie viele Tasks
-und Leads starten, und starte direkt.
+Protokolliere jedes Paket mit `<run> plan --package <package> --tasks <id,id,...>` und starte es sofort. Sag
+dem Nutzer in einer Zeile, wie viele Tasks und Leads starten, und starte direkt.
+
+Endet ein Paket ohne Nachfolger, handle nach „Pakete nachziehen“ in [Tasks
+auswählen](playbook-task-selection.md).
 
 ## Leads starten
 
@@ -170,14 +174,18 @@ parallel `<run> heartbeat` als Hintergrundbefehl ohne eigenes `--timeout`, damit
 abläuft. Starte ihn nach jedem Ende erneut, solange du wartest, und beende ihn, sobald das Warten endet. Ohne
 Hintergrundbefehle des Hosts entfällt er.
 Blockiert ein Stop-Hook des Hosts dein Stoppen, weil der Lauf aktiv ist und keine Hintergrundarbeit läuft,
-setze dein eigenes Paket fort, starte nach Lage wartende Pakete oder Nachfolger oder führe `<run> end` aus.
+setze dein eigenes Paket fort, starte nach Lage Nachfolger oder neue Pakete oder führe
+`<run> end` aus.
 Nach `end` bring den Lauf nach [Laufende](playbook-run-end.md) bis zu `<run> close`.
 
 Protokolliere, was du selbst zum Abschlussblock beiträgst, sofort mit `<run> log --type <type> --package
 <package> --task <id> --text "<text>"`, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`,
-`risiko` (nicht öffentlich erfasst), `erfasst` (neuer Task), `entscheiden`, `regel` (geltende Entscheidung für
-alle) und `werkzeug` (Defekt des Steuerskripts, der Lauf-Werkzeuge oder dieser Anweisungen im Sinn von
-„Verbesserungen“ im Abschlussblock, mit Nachweis).
+`risiko` (nicht öffentlich erfasst), `erfasst` (jeder Task, den du neu anlegst, als `<Thema>: <was>.
+<Warum>. <Status>`, bei `draft` mit der offenen Frage), `entscheiden`, `pruefen` (jede Erprobung, die ein an
+`review` übergebener Task vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit
+Umfang und Grund), `regel` (geltende Entscheidung für alle) und `werkzeug` (Steuerskript, Lauf-Werkzeuge oder
+diese Anweisungen verhalten sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widersprechen
+sich, mit Nachweis).
 
 - **`question`:** Antworte mit `<run> answer --package <package> --answer "<Antwort>"` an das Paket des
   Ereignisses: aus dem Projektwissen mit Quelle, sonst nach „Ohne Nutzer“. Kann die Lage wiederkehren, etwa ein instabiler Test, protokolliere die Antwort einmal als
@@ -198,9 +206,8 @@ dabei selbst über `ready` oder `draft`. Der Status eines Tasks, den ein Lead an
 fest: Prüfe ihn nicht nach und lass ihn von keinem Subagent prüfen.
 
 Nenne unter `Neu` im Abschlussblock jeden neuen Task mit seinem Status, bei `draft` mit der offenen Frage.
-Keiner von ihnen startet in diesem Lauf.
+Ein `ready` angelegter kann noch in diesem Lauf starten, ein `draft` nie.
 
 ## Laufende
 
-Hat jedes Paket mit `done` ohne `rest` geendet oder ist es gesichert, beende den Lauf nach
-[Laufende](playbook-run-end.md).
+Tritt der Fall aus Schritt 5 der Leseliste ein, beende den Lauf nach [Laufende](playbook-run-end.md).

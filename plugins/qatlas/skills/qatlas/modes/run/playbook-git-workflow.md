@@ -52,9 +52,10 @@ der den letzten Pull Request des Tasks landet.
 
 ## Integrieren
 
-- Als Lead: Prüfe vor jeder Landung den vollständigen Commit- und Diff-Bereich des Pull Requests gegen
-  `origin/<control-branch>`, ordne jede Änderung dem Task zu und lande keine nicht zuordenbare Arbeit. Lande
-  Pull Requests einzeln.
+- Als Lead: Prüfe vor jeder Landung Commits und geänderte Dateien des Pull Requests gegen
+  `origin/<control-branch>`, etwa mit `git log` und `git diff --stat`, ordne jede Änderung dem Task zu und
+  lande keine nicht zuordenbare Arbeit. Lies dabei nur Inhalt, der seit der Abnahme neu ist. Lande Pull
+  Requests einzeln.
 - Behalte Task-Branch und Worktree, bis die Integration bestätigt ist oder der Nutzer sie bewusst aufgibt.
   Entferne nach dem Worktree-Vertrag nur Worktrees und Branches, die dieser Lauf angelegt hat und die sauber
   und vollständig integriert sind.

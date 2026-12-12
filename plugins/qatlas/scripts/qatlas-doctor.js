@@ -102,6 +102,26 @@ if (indexFile !== null) {
     if (!present.includes(name)) notes.push('.qatlas-brain/memory/MEMORY.md links ' + name + ', which does not exist.');
   }
 }
+// Claude Code compacts a session with a 1M window near 400k unless the user raises the window. A plugin can
+// only lower it for its subagents, so a lead would compact in the middle of its package.
+const COMPACT_WINDOW = 600000;
+const claudeHome = path.join(os.homedir(), '.claude');
+if (fs.existsSync(claudeHome)) {
+  const setting = file => {
+    try { const value = JSON.parse(fs.readFileSync(file, 'utf8')).autoCompactWindow; return Number.isInteger(value) ? value : null; }
+    catch { return null; }
+  };
+  const env = Number(process.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW);
+  const window = Number.isInteger(env) && env > 0 ? env
+    : [path.join(target, '.claude', 'settings.local.json'), path.join(target, '.claude', 'settings.json'),
+      path.join(claudeHome, 'settings.json')].map(setting).find(value => value !== null) ?? null;
+  if (window === null || window < COMPACT_WINDOW) {
+    notes.push('Claude Code: the auto-compact window is ' + (window === null ? 'the default, near 400k on 1M models' : window)
+      + ', below ' + COMPACT_WINDOW + '. Qatlas leads then compact in the middle of their package, and Qatlas cannot '
+      + 'raise the window for them. Set "autoCompactWindow": ' + COMPACT_WINDOW + ' or more in ' + path.join(claudeHome, 'settings.json') + '.');
+  }
+}
+
 const importNote = claudeImportNote(target);
 if (importNote) notes.push(importNote);
 const leaksNote = gitleaksNote();

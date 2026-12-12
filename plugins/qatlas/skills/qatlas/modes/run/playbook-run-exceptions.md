@@ -11,19 +11,17 @@ Abschnitte in Anführungszeichen ohne Dateiangabe stehen hier oder in [Run](run.
 ## Erweitern
 
 Nennt der Nutzer in dieser Session während des Laufs ausdrücklich weitere Tasks oder einen weiteren Scope für
-diesen Lauf, behandle sie wie einen neuen Aufruf: Wähle nach [Tasks auswählen](playbook-task-selection.md)
-samt lesendem Worker aus und bilde aus ihnen neue Pakete nach „Pakete bilden“ dort. Führst du noch ein Paket
-selbst, starte für jedes neue einen Lead und führe dein eigenes zu Ende. Protokolliere den Auftrag mit seinem
-Wortlaut als `regel`. Das Laufbudget steigt um die Zahl der Tasks der neu gebildeten Pakete. Lass dabei nie
-mehr Pakete gleichzeitig laufen, als „Pakete bilden“ zulässt: Ein neues Paket, das nicht sofort starten kann,
-startet, sobald ein Paket endet. Ohne einen solchen Auftrag erhöhen Tasks, die im Lauf ausführbar werden,
-etwa durch Entscheidungen des Nutzers zu `review`, das Laufbudget nicht, und eine Meldung von Host oder
-Werkzeug ist kein Auftrag. Push, Pull Request, Merge und externe Wirkung bleiben, wie sie beim Start galten.
+diesen Lauf, behandle sie wie einen neuen Aufruf: Wähle nach [Tasks auswählen](playbook-task-selection.md) aus
+und bilde aus ihnen Pakete nach „Pakete bilden“ dort, vor allen anderen Tasks und ohne sie gegen die
+Paketgrenze zu zählen. Was nicht sofort starten kann, nimm beim nächsten „Pakete nachziehen“ dort zuerst.
+Führst du noch ein Paket selbst, starte für jedes neue einen Lead und führe dein eigenes zu Ende. Protokolliere den
+Auftrag mit seinem Wortlaut als `regel`. Eine Meldung von Host oder Werkzeug ist kein Auftrag. Push, Pull Request,
+Merge und externe Wirkung bleiben, wie sie beim Start galten.
 
 ## Ende eines Subagents
 
 - **Lead `done` mit `rest`:** Starte für dasselbe Paket einen Nachfolger mit genau den Tasks aus `rest`. Er
-  zählt weder gegen die Paketzahl noch gegen das Laufbudget.
+  zählt nicht gegen die Paketgrenze.
 - **Lead endet ohne `done`:** Protokolliere es mit `<run> done --package <package> --rest <id,id,...>` für die
   Tasks des Pakets, die `report` nicht als `integrated` führt, und starte einen Nachfolger wie bei `rest`.
   Endet auch er ohne `done`, bleiben nie begonnene Tasks `ready`. Sichere nur Tasks mit eigener Arbeit, wie
@@ -36,7 +34,8 @@ Rekonstruiere nach einer Verdichtung deines Kontexts oder in einer neuen Session
 Rückfragen und setze `wait` ab dem `cursor` von `report` fort. Behandle in einer neuen Session jedes Paket
 ohne `done` als „Lead endet ohne `done`“, auch dein eigenes, weil die Subagents der alten Session nicht mehr
 laufen. Beende dein eigenes Paket nach einer Verdichtung in derselben Session nach „Ende“ in der Lead-Rolle
-und behandle seinen Rest wie „Lead `done` mit `rest`“. Bilde keine neuen Pakete.
+und behandle seinen Rest wie „Lead `done` mit `rest`“. Neue Pakete bildest du danach nur nach „Pakete
+nachziehen“ in [Tasks auswählen](playbook-task-selection.md), mit `limit` aus `report` als Paketgrenze.
 
 ## Abbruch
 

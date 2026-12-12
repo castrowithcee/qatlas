@@ -148,6 +148,19 @@ function testDoctorRunBlock() {
   const config = path.join(f.home, '.qatlas', 'plugins', 'config.json');
   const check = () => runNode(doctor, ['--target', f.project], { cwd: f.project, home: f.home });
   assert.ok(!check().stdout.includes('run'), 'The run block is optional.');
+  // The compact window of Claude Code: only checked where Claude Code keeps its settings.
+  const compact = env => runNode(doctor, ['--target', f.project], { cwd: f.project, home: f.home,
+    env: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: '', ...env } }).stdout;
+  assert.ok(!compact().includes('auto-compact'), 'No note without ~/.claude.');
+  write(path.join(f.home, '.claude', 'settings.json'), { model: 'opus' });
+  assert.ok(compact().includes('auto-compact window is the default'), 'No setting means the default window.');
+  write(path.join(f.home, '.claude', 'settings.json'), { autoCompactWindow: 900000 });
+  assert.ok(!compact().includes('auto-compact'), 'A raised window is no finding.');
+  write(path.join(f.project, '.claude', 'settings.json'), { autoCompactWindow: 300000 });
+  assert.ok(compact().includes('auto-compact window is 300000'), 'The project setting wins over the user setting.');
+  assert.ok(!compact({ CLAUDE_CODE_AUTO_COMPACT_WINDOW: '700000' }).includes('auto-compact'), 'The variable wins over all.');
+  fs.rmSync(path.join(f.project, '.claude'), { recursive: true });
+  fs.rmSync(path.join(f.home, '.claude'), { recursive: true });
   write(config, { format: 1, run: VALID_RUN });
   const ok = check();
   assert.ok(!ok.stdout.includes('run'), ok.stdout);
@@ -160,6 +173,10 @@ function testDoctorRunBlock() {
   assert.ok(bad.includes('run.hosts.claude-code.worker.demanding needs model and effort'), bad);
   assert.ok(bad.includes('run.hosts.claude-code.lead needs model and effort'), bad);
   assert.ok(bad.includes('run.hosts.claude-code.worker.light needs model and effort'), bad);
+  write(config, { format: 1, run: { parallel: 4, ...VALID_RUN } });
+  assert.ok(!check().stdout.includes('run'), 'parallel is a known key.');
+  write(config, { format: 1, run: { parallel: 'six' } });
+  assert.ok(check().stdout.includes('run.parallel must be a whole number from 1'), 'parallel alone is checked.');
   write(config, { format: 1, team: VALID_RUN });
   assert.ok(check().stdout.includes('unknown key team.'), 'Doctor only reads: the old team block is an unknown key.');
   const misspelt = JSON.parse(JSON.stringify(VALID_RUN));

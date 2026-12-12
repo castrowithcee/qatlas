@@ -108,8 +108,14 @@ const RUN_PROFILES = ['light', 'standard', 'demanding'];
 const RUN_ROLES = ['lead'];
 const RUN_HOSTS = ['claude-code', 'codex'];
 
+// Packages of a run that may work at the same time, unless run.parallel says otherwise.
+const RUN_PARALLEL = 6;
+
 function runProblems(value) {
   const problems = [];
+  if ('parallel' in value && !(Number.isInteger(value.parallel) && value.parallel >= 1)) {
+    problems.push('parallel must be a whole number from 1.');
+  }
   // Model settings are optional; profiles and hosts only come together.
   if (!('profiles' in value) && !('hosts' in value)) return problems;
   if (!isObject(value.profiles) || !RUN_PROFILES.every(name => typeof value.profiles[name] === 'string')) {
@@ -138,7 +144,7 @@ function runUnknown(value) {
     if (!isObject(object)) return;
     for (const key of Object.keys(object)) if (!known.includes(key)) unknown.push('unknown key run.' + prefix + key + '.');
   };
-  extra(value, ['profiles', 'hosts'], '');
+  extra(value, ['parallel', 'profiles', 'hosts'], '');
   extra(value.profiles, RUN_PROFILES, 'profiles.');
   extra(value.hosts, RUN_HOSTS, 'hosts.');
   for (const [host, entry] of Object.entries(isObject(value.hosts) ? value.hosts : {})) {
@@ -321,6 +327,8 @@ function readConfig(projectRoot = null, { projectText } = {}) {
     statusline: normalizeStatusline(isObject(value.statusline) ? value.statusline : null),
     hasStatusline: isObject(value.statusline),
     run: runBlock,
+    // An invalid value counts as missing: doctor names it, and a run still keeps its default.
+    parallel: runBlock && Number.isInteger(runBlock.parallel) && runBlock.parallel >= 1 ? runBlock.parallel : RUN_PARALLEL,
     backlog: isObject(value.backlog) ? value.backlog : null,
   };
 }

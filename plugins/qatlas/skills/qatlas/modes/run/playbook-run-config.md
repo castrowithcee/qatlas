@@ -1,7 +1,7 @@
 ---
 description: >
-  Den optionalen Block run der nutzerweiten config.json mit Modell und Effort für Lead und jedes
-  Worker-Profil lesen, Subagents damit starten und den Block einrichten oder prüfen.
+  Den optionalen Block run der nutzerweiten config.json mit der Zahl gleichzeitiger Pakete und Modell und
+  Effort für Lead und jedes Worker-Profil lesen, Subagents damit starten und den Block einrichten oder prüfen.
 ---
 
 # Lauf-Konfiguration
@@ -12,6 +12,7 @@ ohne Modell und Effort. Was er dann erbt, bestimmt der Host.
 
 ```json
 "run": {
+  "parallel": 6,
   "profiles": { "light": "<Beschreibung>", "standard": "<Beschreibung>", "demanding": "<Beschreibung>" },
   "hosts": {
     "claude-code": {
@@ -26,6 +27,10 @@ ohne Modell und Effort. Was er dann erbt, bestimmt der Host.
 }
 ```
 
+`parallel` legt fest, wie viele Pakete eines Laufs gleichzeitig arbeiten, als ganze Zahl ab 1, damit ein Lauf
+den Rechner nicht überlastet. Fehlt der Schlüssel oder ist er ungültig, gilt der Standard 6. `<run> report`
+nennt den geltenden Wert als `parallel`.
+
 `profiles` und `hosts` stehen nur gemeinsam. Die Beschreibungen unter `profiles` entscheiden, wie Arbeit
 geschnitten wird. `hosts` trägt je Host (`claude-code`, `codex`) für `lead` und unter `worker`
 für jedes Profil `model` und `effort`, jeweils als Text oder `null`.
@@ -33,9 +38,9 @@ für jedes Profil `model` und `effort`, jeweils als Text oder `null`.
 ## Lesen
 
 Existiert der Block, lies ihn vor der Task-Auswahl. Seine `profiles` ersetzen die Profilbeschreibungen aus
-„Einen Task ausführen“. Ist der Block ungültig, wirkt ein eingetragenes Modell veraltet oder zweifelhaft oder
-verlangt es der Nutzer, richte ihn nach „Einrichten und prüfen“ ein und starte keinen Task, bis das geklärt
-ist.
+„Einen Task ausführen“. Ist der Block ungültig oder verlangt es der Nutzer, richte ihn nach „Einrichten und
+prüfen“ ein und starte keinen Task, bis das geklärt ist. Ein gültiger Eintrag hält den Lauf nicht an, auch
+wenn ein Modell dir veraltet erscheint: Lege das im Abschlussblock unter `Entscheiden` vor.
 
 Behandle die eingetragenen Rollen und Profile als Allowlist: Verwende weder ein anderes Modell noch einen
 anderen Effort als eingetragen. `null` heißt, dass du den Wert beim Start weglässt und der Host ihn vererbt.

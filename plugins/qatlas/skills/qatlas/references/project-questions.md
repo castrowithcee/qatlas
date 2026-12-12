@@ -44,7 +44,8 @@ mit dem Nutzer. Nimm nie einen Standard, wo eine Quelle etwas anderes sagt.
   Projekt den lokalen Backlog, sage vor dem Zuschnitt, dass ein Lauf mit ihm nicht startet, und lege vor, ob
   zuerst ein anderes Planungssystem nach [der Backlog-Norm](../../qatlas-core-backlog/SKILL.md) angebunden
   wird.
-- **`run`:** Beantworte vor dem Start jede Frage zu Lauf, Prüfung und Auslieferung.
+- **`run`:** Beantworte vor dem Start jede Frage zu Lauf und Prüfung. Fragen zur Auslieferung halten einen
+  Lauf nicht an, weil er nichts ausliefert.
 - **`review`:** Beantwortet der Nutzer mit einer Übergabe eine dieser Fragen, halte die Antwort fest.
 
 Halte jede Antwort des Nutzers an ihrem Ort fest, nach [Projektwissen aktuell

@@ -25,6 +25,10 @@ Mehr als etwa drei bis vier neue Operationen oder erwartete 500 bis 800 neue Zei
 Grenze. Halte eng gekoppelte Schritte zusammen, wenn getrennte Abnahme künstlich wäre.
 Jeder Task braucht eine eigene beobachtbare Fertigstellung und einen konkreten Prüfweg und hinterlässt einen konsistenten Zustand.
 Prüfe jede Abhängigkeit gegen die Regel der Backlog-Norm und drücke eine bloße Reihenfolge nur über die Reihenfolge des Planungssystems aus.
+Setze jede Abhängigkeit zusätzlich dort, wo die Bindung unter Reihenfolge Abhängigkeiten nennt, damit eine
+Übersicht sie ohne Lesen des Tasks zeigt. Bauen zwei Tasks dieselben Stellen um, sind sie gekoppelt, nicht
+abhängig: Setze an beiden das Merkmal, das die Bindung für Kopplung nennt, und nenne die Stellen in beiden
+Tasks. Nennt die Bindung keines, steht die Kopplung nur in den Tasks.
 Plane die Integration zwischen abhängigen Tasks.
 Der Task, der das Ziel erreicht, gehört zum selben Zuschnitt. Lege ihn mit den anderen an, als `draft`,
 wenn eine Frage offen bleibt, außer sein Umfang liegt noch ungeschnitten in einem Epic.
