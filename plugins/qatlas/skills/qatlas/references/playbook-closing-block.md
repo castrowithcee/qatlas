@@ -51,7 +51,7 @@ fortlaufend, damit der Nutzer mit der Nummer antworten kann.
 **Kennzahlen:** Dauer <Zeit> · <n> Rückfragen · <n> Konflikte · <n> Wiederholungen
 **Nicht gepusht:** <Repo>: <Commit-ID> <Betreff>
 
-Weiter in einer neuen Session: <Modi>
+Weiter: <Befehl>
 ```
 
 Die Anweisungen der Modi nennen eine Frage mit ihrem Kennwort, in der Reihenfolge der Vorlage: `Ergebnis`,
@@ -88,14 +88,15 @@ Die Anweisungen der Modi nennen eine Frage mit ihrem Kennwort, in der Reihenfolg
     des Projekts, Task-IDs oder andere Daten des Projekts, und ergänze die Meldeadresse, falls das Werkzeug
     selbst eine nennt. Sende die Meldung nie selbst.
 - **Kennzahlen:** eine Zeile in der Reihenfolge der Vorlage. Lass jede Angabe mit dem Wert null weg.
-- **Letzte Zeile:** nur Modi mit echter Arbeit: `review` für Tasks in `review`, `shape <eindeutiger Task>`
-  für einen Entwurf oder `shape backlog` für mehrere, `run <Scope>` für den ersten ausführbaren Scope nach
-  `shape`. Eine neue Idee geht an `goal`. Starte keinen Modus selbst. Ist nichts offen, sagt das die
+- **Letzte Zeile:** nur bei echter Arbeit der nächste Befehl, wie der Nutzer ihn aufruft: `qatlas review`
+  für Tasks in `review`, `qatlas shape <eindeutiger Task>` für einen Entwurf oder `qatlas shape backlog` für
+  mehrere, `qatlas run <Scope>` für den ersten ausführbaren Scope nach `shape`. Eine neue Idee geht an
+  `qatlas goal`. Empfiehl keine neue Session und starte keinen Modus selbst. Ist nichts offen, sagt das die
   Ankerzeile und die Zeile entfällt.
 
 ## Antworten in diesem Chat
 
-Der Nutzer antwortet meist sofort. Halte jeden beantworteten Punkt vor Sessionende nach den
-Aufzeichnungsregeln von [Entscheidungen vorlegen](playbook-decision-card.md) fest, einen Punkt aus
-`Festhalten` nach dem gemeinsamen Vertrag. Kläre nur einen mehrdeutigen Punkt. Bringe daraus folgende Dateiänderungen in einen weiteren lokalen Commit pro betroffenem
-Repo, pushe nichts und bestätige in einer Zeile, was festgehalten wurde.
+Antwortet der Nutzer auf den Block, halte jeden beantworteten Punkt sofort nach den Aufzeichnungsregeln von
+[Entscheidungen vorlegen](playbook-decision-card.md) fest, einen Punkt aus `Festhalten` nach dem gemeinsamen
+Vertrag. Kläre nur einen mehrdeutigen Punkt. Bringe daraus folgende Dateiänderungen in einen weiteren lokalen
+Commit pro betroffenem Repo, pushe nichts und bestätige in einer Zeile, was festgehalten wurde.

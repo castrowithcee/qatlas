@@ -45,8 +45,8 @@ Lies jeden Block zum genannten Zeitpunkt vollständig:
 Arbeite deine Tasks nacheinander ab. Nennt dein Auftrag mehrere Tasks oder führst du als Supervisor das Paket
 selbst, und darfst du Subagents starten, gib die Umsetzung nach „Einen Task ausführen“ an Worker. Sonst setze
 selbst um und befolge dort alles außer der Pflicht zu Workern. Nimm die Ergebnisse deiner Worker nach „Abnehmen und integrieren“ ab, bevor du landest.
-Hast du selbst umgesetzt, lass einen Worker mit frischem Kontext abnehmen, der nur Taskvertrag und Diff
-erhält, mit einem Profil nach „Einen Task ausführen“. Darfst du keine Subagents starten, prüfe selbst. Einen
+Hast du selbst umgesetzt, lass einen Worker mit frischem Kontext und dem Profil `light` abnehmen, der nur
+Taskvertrag und Diff erhält und dessen Auftrag „Abnahme“ lautet. Darfst du keine Subagents starten, prüfe selbst. Einen
 Task der Größe `sehr klein` prüfst du ebenfalls selbst, weil ein weiterer Agent mehr kostet als die Änderung
 und der Status am Pull Request sie belegt. Keine weitere Rolle nimmt ab.
 
@@ -72,9 +72,11 @@ Speicher, frage den Supervisor, bevor du sie als rot wertest.
 
 Protokolliere sofort mit `<run> log --type <type> --task <id> --text "<text>"`, was in den Abschlussblock des
 Laufs gehört, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`, `risiko` (nicht öffentlich
-erfasst), `erfasst` (jeder Task, den du neu anlegst, als `<Thema>: <was>. <Warum>. <Status>`, bei `draft` mit der offenen Frage), `entscheiden` und `werkzeug`
-(Steuerskript, Lauf-Werkzeuge oder diese Anweisungen verhalten sich anders, als sie selbst beschreiben, oder
-zwei ihrer Regeln widersprechen sich, mit Nachweis).
+erfasst), `erfasst` (jeder Task, den du neu anlegst, als `<Thema>: <was>. <Warum>. <Status>`, bei `draft`
+mit der offenen Frage), `entscheiden`, `pruefen` (jede Erprobung, die ein an `review` übergebener Task vom
+Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit Umfang und Grund) und
+`werkzeug` (Steuerskript, Lauf-Werkzeuge oder diese Anweisungen verhalten sich anders, als sie selbst
+beschreiben, oder zwei ihrer Regeln widersprechen sich, mit Nachweis).
 
 ## Landen
 
@@ -82,7 +84,11 @@ Bring jeden abgenommenen Task über seinen Pull Request auf `origin/<control-bra
 anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` und dem Steuerskript
 `--code-repo <code-repo>` mit. Dann beziehen sich `<basis>` und der Kontroll-Branch auf dieses Repo.
 
-1. **Nachziehen:** Hole die aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser
+1. **Nachziehen:** Nennt eine Projektvorgabe für die Änderungen deines Pull Requests einen Bereich, der nur
+   nacheinander landet, nimm vorher seine Sperre mit `<run> lock --name <Bereich>` als Hintergrundbefehl
+   ohne eigenes `--timeout`, wiederhole ihn bis `locked: true` und gib sie nach der Landung oder wenn du die
+   Landung aufgibst mit `<run> unlock --name <Bereich>` frei. Frage dafür nicht den Supervisor. Hole die
+   aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser
    Merge-Commit ist keine fremde Änderung. Führe auf diesem Stand die schnellen Prüfungen aus der
    Teststrategie des Projekts aus.
 2. **Zuschnitt:** Prüfe bei Squash-Merge den Zuschnitt vor dem ersten Push mit `<run> cut --branch
@@ -102,7 +108,8 @@ anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` 
    keine Subagents starten, behebe ihn selbst.
 6. **Schranke:** Scheitert die Landung an einer Schranke außerhalb deiner Arbeit, etwa einer Grenze der
    Prüfung, einer fehlenden Voraussetzung oder einem Pull Request, für den keine Prüfung einen Status meldet,
-   frage den Supervisor, ob der Task auf `review` oder `waiting` geht, und mach mit dem nächsten Task weiter.
+   setze den Task bei einer fehlenden externen Voraussetzung selbst auf `waiting`, sonst übergib ihn nach „An
+   den Nutzer übergeben“ in Abnehmen und integrieren. Mach dann mit dem nächsten Task weiter.
 7. **Abschluss:** Ist der letzte Pull Request des Tasks gelandet, protokolliere das mit `<run> log --type
    integrated --task <id> --text "<sha>"`, wobei `<sha>` der Commit ist, mit dem er auf
    `origin/<control-branch>` gelandet ist. Folgt danach ein letzter Schritt ohne Dateiänderung, etwa ein
@@ -147,7 +154,8 @@ Beende deine Arbeit, wenn jeder Task abgeschlossen, an `review` übergeben, auf 
 vorgebauter Task gesichert oder durch einen gescheiterten Task blockiert ist, oder wenn du nach einer
 Verdichtung keinen neuen Task beginnst. Protokolliere dein Ende mit `<run> done`, bei einer Verdichtung mit
 `--text "Kontext verdichtet"`, mit `--rest <id,id,...>` für die Tasks, die du weder abgeschlossen noch auf
-`review` oder `waiting` gesetzt hast. Halte deine Schlussmeldung bei wenigen Zeilen: je Task abgeschlossen,
+`review` oder `waiting` gesetzt hast. Ein Task, den nur ein gescheiterter Task blockiert, bleibt `ready` und
+kommt nicht in `--rest`, denn auch ein Nachfolger könnte ihn in diesem Lauf nicht ausführen. Halte deine Schlussmeldung bei wenigen Zeilen: je Task abgeschlossen,
 an `review` übergeben, auf `waiting` gesetzt, vorgebaut gesichert oder Rest, für jeden vorgebauten und jeden
 Rest-Task Branch und Worktree. Alles andere steht im Protokoll. Führst du als Supervisor das Paket selbst,
 entfällt die Schlussmeldung, weil dein Abschlussblock sie enthält.

@@ -34,6 +34,11 @@ In der Kommandozeile heißt dasselbe `claude plugin marketplace add castrowithce
 `claude plugin install qatlas@qatlas`. Ein Update holen `claude plugin marketplace update qatlas` und
 `claude plugin update qatlas@qatlas`.
 
+Setze für `qatlas run` in `~/.claude/settings.json` den Wert `"autoCompactWindow": 600000` oder mehr. Ohne
+ihn verdichtet Claude Code bei Modellen mit 1M-Fenster schon nahe 400k Tokens, und ein Lead verliert mitten in
+seinem Paket seinen Verlauf. Qatlas kann den Wert nicht selbst anheben. `qatlas-core doctor` meldet einen zu
+kleinen.
+
 **Codex**
 
 ```text

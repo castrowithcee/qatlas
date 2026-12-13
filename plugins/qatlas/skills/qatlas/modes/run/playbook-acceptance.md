@@ -12,7 +12,9 @@ Ergebnis nach „Umsetzen“ in der [Lead-Rolle](lead.md#umsetzen) abnehmen.
 
 ## Abnahme prüfen
 
-Werte eine Erfolgsmeldung des Umsetzers nicht als Beweis der Fertigstellung. Prüfe Ergebnis, Diff und
+Werte eine Erfolgsmeldung des Umsetzers nicht als Beweis der Fertigstellung. Lies den Diff dafür einmal
+vollständig. Danach liest du nur, was sich seit dieser Abnahme geändert hat, etwa nach einer Korrektur oder
+Konfliktlösung. Das gilt auch für das Lesen vor einem Commit nach der Git-Norm. Prüfe Ergebnis, Diff und
 Nachweise selbst und über die Kriterien hinaus auch, ob das Ergebnis das Ziel des Tasks inhaltlich erfüllt.
 Gleiche jedes Abnahmekriterium und jede übergreifende Sicherheitsgrenze mit dem tatsächlichen Verhalten ab. Grüne
 Standardtests ersetzen weder ausdrücklich vereinbarte Randfälle noch einen Referenzvergleich. Prüfe
@@ -125,7 +127,7 @@ Abschlussblock unter `Angenommen` gezielt prüfen kann. Dabei gilt:
 Halte nach der Landung den Abschlussbericht nach dem maßgeblichen Vertrag am Task fest. Das Ergebnis der
 Abnahme steht dort, der Pull Request trägt höchstens eine Zeile dazu. Setze `done` nur, wenn alle Pull
 Requests des Tasks gelandet und alle Kriterien auf `origin/<control-branch>` belegt sind, und gleiche dabei
-den tatsächlichen Diff und das entstandene Verhalten mit der Ausführungsgrundlage ab.
+das entstandene Verhalten mit der Ausführungsgrundlage ab, ohne den abgenommenen Diff erneut zu lesen.
 
 ## An den Nutzer übergeben
 

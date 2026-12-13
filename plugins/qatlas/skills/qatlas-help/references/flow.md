@@ -17,8 +17,10 @@ description: >
    mehrere Bereiche, schneidet es über mehrere zugleich, damit parallel gearbeitet werden kann, und hält den
    noch nicht geschnittenen Umfang je Bereich als Epic im Planungssystem fest. `qatlas shape <Task>` schärft
    einen bestehenden Task, `qatlas shape backlog` lässt Entwürfe reifen und schneidet offene Epics weiter.
-4. **Run:** `qatlas run` verteilt die ausführbaren Tasks unverändert auf bis zu vier unabhängige Pakete, mit
-   `--limit <n>` bis zu `n`. Ein einzelnes Paket führt die Session, in der du `run` aufrufst, selbst.
+4. **Run:** `qatlas run` verteilt die ausführbaren Tasks unverändert auf unabhängige Pakete, bis zu vier im
+   ganzen Lauf, mit `--limit <n>` bis zu `n`, mit `--limit 0` ohne Grenze. Was im Lauf ausführbar wird, zieht
+   er bis zu dieser Grenze nach. Wie viele Pakete gleichzeitig arbeiten, begrenzt `run.parallel` in deiner
+   Qatlas-Konfiguration, ohne Angabe sechs. Ein einzelnes Paket führt die Session, in der du `run` aufrufst, selbst.
    Mehrere lässt sie parallel von je einem eigenen Lead als Subagent abarbeiten und setzt selbst nichts um.
    Wer ein Paket führt, verteilt Aufträge an Worker und nimmt deren Ergebnisse ab. Nur ein Lead mit einem
    einzelnen Task setzt selbst um und lässt einen frischen Worker abnehmen. Jeder Task landet über einen Pull

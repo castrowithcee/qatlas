@@ -1,6 +1,7 @@
 ---
 description: >
-  Ausführbare Tasks eines Laufs auswählen, ihre Zuständigkeit klären und sie auf Pakete verteilen.
+  Ausführbare Tasks eines Laufs auswählen, ihre Zuständigkeit klären, sie auf Pakete verteilen und bis zur
+  Paketgrenze nachziehen.
 ---
 
 # Tasks auswählen
@@ -8,12 +9,15 @@ description: >
 Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
 
 1. Bestimme aus der Übersicht des Planungssystems für den gewählten Scope Status, Kurzstand, Reihenfolge,
-   Größe, Abhängigkeiten und Zuständigkeitssignale. Nennt der Aufruf Tasks ausdrücklich, bestimme das nur für sie.
-2. Nimm ausführbare `ready`-Tasks in der Reihenfolge des Planungssystems. Legt es unter ihnen keine
-   Reihenfolge fest, wähle nach erfüllbaren Abhängigkeiten, fachlichem Wert, früher Risikoklärung und
-   sinnvoller Integration.
-3. Lies die gewählten Tasks nicht selbst, außer nach Schritt 4. Ein einzelner Task bildet ohne Lesen ein Paket. Gib mehrere einem
-   lesenden Worker mit dem Profil `standard`, der jeden gewählten Task und seine echten Blocker vollständig
+   Größe, Abhängigkeiten, Kopplung und Zuständigkeitssignale. Nennt der Aufruf Tasks ausdrücklich, bestimme das nur für sie.
+2. Nimm ausführbare `ready`-Tasks in der Reihenfolge des Planungssystems. Ausführbar ist ein `ready`-Task,
+   dessen Blocker erledigt sind oder mit ihm ausgewählt werden. Ist ein Blocker außerhalb der Auswahl offen,
+   nimm den Task nicht. Legt das Planungssystem unter ihnen keine Reihenfolge fest, wähle nach erfüllbaren
+   Abhängigkeiten, fachlichem Wert, früher Risikoklärung und sinnvoller Integration.
+3. Lies die gewählten Tasks nicht selbst, außer nach Schritt 4. Ein einzelner Task bildet ohne Lesen ein
+   Paket. Zeigt die Übersicht für mehrere Größe, Abhängigkeiten und Kopplung, weil die Bindung Merkmale dafür
+   nennt, paketiere sie ohne Lesen. Fehlt eine dieser Angaben, gib die betroffenen Tasks einem
+   lesenden Worker mit dem Profil `standard`, der jeden dieser Tasks und seine echten Blocker vollständig
    liest, keine weiteren Kandidaten, und je Task in einer Zeile zurückgibt: Abhängigkeiten, Kopplung mit
    anderen gewählten Tasks samt Grund, jede Datei, die er mit einem anderen gewählten Task teilt, mit der Art
    (dieselben Stellen umbauen, verschiedene Stellen ändern oder nur Einträge ergänzen), das Repo, dessen
@@ -31,14 +35,19 @@ Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
 5. Nimm keinen `in-progress`-Task mit laufendem oder unbekanntem Bearbeiter auf. Kläre zuerst seinen
    Eigentümer und Arbeitsstand.
 6. Prüfe vor dem Start bei Git Root, Branch, Upstream, Worktrees und den vollständigen Status. Beginne den
-   Lauf nur auf einem sauberen Kontroll-Branch.
+   Lauf nur auf einem Kontroll-Branch ohne nicht committete Änderungen. Trägt er lokale Commits, die
+   `origin/<control-branch>` nicht enthält, etwa den Sammelcommit von `shape`, frage in der gebündelten
+   Rückfrage aus „Ohne Nutzer“ in Run, ob du sie vor dem Start pushen sollst, weil die Leads nur
+   `origin/<control-branch>` sehen.
 
 ## Pakete bilden
 
-Verteile die ausgewählten Tasks des Scopes, ohne Scope des Backlogs, auf Pakete: höchstens vier, mit `--limit
-<n>` höchstens `n`, mit `--limit 0` ohne feste Grenze. Ein Paket ist die Zuständigkeit eines Leads für
-unveränderte Tasks. Am Zuschnitt der Tasks änderst du nichts. Nimm Abhängigkeiten, Kopplung, gemeinsame
-Dateien und geänderte Repos aus den Angaben des lesenden Workers.
+Verteile die ausgewählten Tasks des Scopes, ohne Scope des Backlogs, auf Pakete. Die Paketgrenze zählt alle
+Pakete des Laufs: ohne Angabe vier, mit `--limit <n>` genau `n`, mit `--limit 0` keine. Bilde in einer Runde
+höchstens so viele Pakete, wie sofort starten können: `parallel` aus `<run> report` abzüglich `running`, und
+nie mehr, als die Paketgrenze abzüglich der schon gebildeten Pakete erlaubt. Ein Paket ist die Zuständigkeit
+eines Leads für unveränderte Tasks. Am Zuschnitt der Tasks änderst du nichts. Nimm Abhängigkeiten, Kopplung, gemeinsame
+Dateien und geänderte Repos aus der Übersicht, sonst aus den Angaben des lesenden Workers.
 
 - **Kopplung:** Halte Abhängigkeiten und echte Kopplung über gemeinsame Invarianten, Migrationen oder
   Laufzeitressourcen innerhalb eines Pakets. Lässt sich Kopplung nicht ausschließen, lege die Tasks in dasselbe
@@ -52,8 +61,18 @@ Dateien und geänderte Repos aus den Angaben des lesenden Workers.
 - **Größe:** Tasks, die nach den Regeln oben in ein Paket gehören, etwa eine Abhängigkeitskette, bilden eine
   Gruppe, die zusammenbleibt. Lass das Steuerskript nach Größe verteilen: `<run> pack --limit <n> --group
   <id>:<Größe>[,<id>:<Größe>...]`, mit einem `--group` je Task oder Gruppe in ihrer Reihenfolge, `--solo` statt
-  `--group` für einen Task mit eigenem Paket nach „Serielle Integration“ und der Paketgrenze von oben als
-  `--limit`. Schreibe die Größe wie in der Norm, mit Bindestrich statt Leerzeichen. Die Ausgabe nennt je Paket
-  seine Tasks und unter `rest`, was in kein Paket passt: Das bleibt in seiner Reihenfolge für spätere Läufe.
+  `--group` für einen Task mit eigenem Paket nach „Serielle Integration“ und der Zahl der Pakete dieser Runde
+  von oben als `--limit`. Schreibe die Größe wie in der Norm, mit Bindestrich statt Leerzeichen. Die Ausgabe nennt je Paket
+  seine Tasks und unter `rest`, was in kein Paket passt: Das bleibt `ready` für das Nachziehen oder spätere
+  Läufe.
   Nimm weniger Tasks nur bei einer ausdrücklichen Mengenvorgabe, nie aus der Deutung von Wörtern wie „Pilot“
   oder „Test“.
+
+## Pakete nachziehen
+
+Die Paketgrenze ist Ziel und Deckel: Bilde so viele Pakete, wie ausführbare Tasks es erlauben, nie mehr.
+Endet ein Paket, ohne dass ein Nachfolger übernimmt, wähle nach den Schritten oben erneut aus, solange die
+Paketgrenze nicht erreicht ist: aus Tasks, die inzwischen ausführbar sind, etwa weil ihr Blocker gelandet ist,
+übrigen Tasks des Scopes und `ready` angelegten neuen Tasks dieses Laufs. Nimm keinen Task, der schon in einem
+Paket dieses Laufs steht, und bilde Pakete nach „Pakete bilden“. Führst du selbst ein Paket, starte für jedes
+neue einen Lead und führe dein eigenes zu Ende.

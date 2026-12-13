@@ -25,7 +25,10 @@ edit: shared
 - **Status:** `draft` = <merkmal>, `ready` = <merkmal>, `in-progress` = <merkmal>, `review` = <merkmal>,
   `waiting` = <merkmal>, `deferred` = <merkmal>. <wie ein wechsel das bisherige merkmal ersetzt>
 - **Abschluss:** `done` = <merkmal und schreibschritt>, verworfen = <merkmal>, Duplikat = <merkmal>
-- **Reihenfolge:** <woran erkennbar ist, welcher `ready`-task zuerst drankommt, und wo abhängigkeiten stehen>
+- **Reihenfolge:** <woran erkennbar ist, welcher `ready`-task zuerst drankommt, und wo abhängigkeiten in der
+  übersicht lesbar stehen, etwa als beziehung „blocked by“ oder feld>
+- **Kopplung:** <merkmal am issue, das tasks verbindet, die dieselben stellen umbauen, in der übersicht
+  lesbar, etwa beziehung, label oder feld, sonst "keine">
 - **Anspruch:** <woran erkennbar ist, wer einen task bearbeitet>
 - **Aktueller Datensatz:** <objekt oder felder mit dem vollständigen aktuellen taskvertrag>
 - **Historie:** <kanal für kommentare oder verlauf, nicht maßgeblich>

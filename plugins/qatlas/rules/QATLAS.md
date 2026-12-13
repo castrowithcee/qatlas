@@ -28,7 +28,9 @@ Lade den passenden Skill, sobald sein Anlass eintritt, und arbeite nicht aus dem
   ändert sie nur mit seiner Zustimmung.
 
 Fragt der Nutzer, was Qatlas ist oder wie es funktioniert, lies `<plugin-root>/skills/qatlas-help/SKILL.md`
-und führe ihn von dort aus.
+und führe ihn von dort aus. Fragt er nach dem Ergebnis des letzten Laufs, gib den gespeicherten Abschlussblock
+mit `node <plugin-root>/skills/qatlas/modes/run/scripts/qatlas-run.js report --repo <repo-root> --closing`
+aus.
 
 ## Projektwissen
 
