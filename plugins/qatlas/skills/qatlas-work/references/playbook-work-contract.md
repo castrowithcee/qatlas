@@ -49,6 +49,9 @@ Der Nutzer führt vieles parallel, seine Aufmerksamkeit je Nachricht ist knapp.
   bleibt weg.
 - **Eine Sprache:** Alles, was der Nutzer liest, steht in der Gesprächssprache. Nur Bezeichner wie Befehle,
   Pfade, Status und IDs bleiben, wie sie sind.
+- **Fließtext:** Schreibe alles, was der Nutzer liest, als normalen Text und nie in einem Code-Block, weil ein
+  Code-Block in vielen Oberflächen, etwa der Claude Code App, nicht umbricht und zum seitlichen Scrollen
+  zwingt. Befehle und Pfade stehen als Inline-Code.
 - **Entschiedenes bleibt:** Was der Nutzer im Gespräch, auch vor dem Aufruf, in einer Quelle des Aufrufs oder
   im Projektwissen entschieden oder bestätigt hat, gilt. Lege es nicht erneut zur Entscheidung oder
   Bestätigung vor. Lege nur vor, was offen ist: eine Entscheidung mit echten Alternativen, eine eigene Lesart

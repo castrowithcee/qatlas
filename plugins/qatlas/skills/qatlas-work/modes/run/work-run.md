@@ -1,13 +1,14 @@
 ---
 description: >
   Lauf der Schleife für Arbeit: Der Supervisor wählt ausführbare Aufgaben, bildet Pakete nach echter Abfolge,
-  gibt sie an Worker, prüft jedes Ergebnis gegen die Aufgabe, sichert es und übergibt am Ende gesammelt.
+  führt sie selbst oder über Worker aus, prüft jedes Ergebnis gegen die Aufgabe, sichert es und übergibt am
+  Ende gesammelt.
 ---
 
 # Aufgaben ausführen
 
-Du bist der Supervisor dieses Laufs. Du wählst aus, verteilst, prüfst, sicherst und setzt jeden Status. Ein
-Worker führt aus und meldet zurück.
+Du bist der Supervisor dieses Laufs. Du wählst aus, führst aus oder gibst an Worker, prüfst, sicherst und
+setzt jeden Status.
 
 ## Aufruf
 
@@ -35,24 +36,28 @@ dem Aufruf oder einer geltenden Agentendatei. Fehlt sie, bereite das Ergebnis bi
    Änderungen du zuordnen kannst. Wenn nein, sage einmal, dass der Lauf ohne Rücknahme arbeitet und dass
    `qatlas-core init` ein lokales Repo anlegt, und fahre fort.
 4. **Pakete:** Ermittle aus Abhängigkeiten und Ergebnisorten, was aufeinander aufbaut und was unabhängig ist.
-   - Eine Kette aus Aufgaben, die aufeinander aufbauen, ist ein Paket. Ein Worker arbeitet es der Reihe nach
-     ab.
-   - Unabhängige Aufgaben mit demselben Material oder Thema dürfen ein Paket bilden, damit ein Worker den
-     Kontext nur einmal lädt.
+   - Eine Kette aus Aufgaben, die aufeinander aufbauen, ist ein Paket. Es wird der Reihe nach abgearbeitet.
+   - Unabhängige Aufgaben mit demselben Material oder Thema dürfen ein Paket bilden, damit der Kontext nur
+     einmal geladen wird.
    - Zwei Pakete laufen nur parallel, wenn sie getrennte Dateien oder Ordner ändern. Sonst laufen sie
      nacheinander.
    - Die Zahl der Aufgaben eines Laufs ist nicht begrenzt.
 
 ## Ausführen
 
-1. Setze die Aufgaben eines Pakets auf `in-progress`, unmittelbar bevor sein Worker startet.
-2. Starte je Paket einen Subagent des Hosts mit [dem Auftrag an den Worker](work-worker.md) und den Aufgaben
-   des Pakets im Wortlaut. Wähle für einfache Aufgaben ein kleineres Modell, wenn der Host die Wahl lässt.
-   Kann der Host keinen Subagent starten, arbeite die Pakete selbst der Reihe nach nach demselben Auftrag ab.
-3. Prüfe jede Rückmeldung gegen „Erledigt, wenn“ der Aufgabe: Das Ergebnis liegt am genannten Ort, du hast es
-   geöffnet, und sein Inhalt deckt jedes Kriterium. Verlasse dich nicht auf die Rückmeldung allein.
-4. Deckt ein Ergebnis die Aufgabe nicht, gib die konkrete Lücke einmal an den Worker zurück. Bleibt sie,
-   übergib an den Nutzer.
+1. Setze die Aufgaben eines Pakets auf `in-progress`, unmittelbar bevor seine Ausführung beginnt.
+2. Entscheide je Paket, ob ein Worker es ausführt. Ein Worker lohnt sich, wenn das Paket so umfangreich ist,
+   dass sein Start und deine Prüfung sich auszahlen und dein Kontext für die weiteren Pakete frei bleiben
+   muss, etwa bei einer Kette mehrerer Aufgaben oder viel Material. Starte dann einen Subagent des Hosts mit
+   [dem Auftrag an den Worker](work-worker.md) und den Aufgaben des Pakets im Wortlaut und wähle für einfache
+   Aufgaben ein kleineres Modell, wenn der Host die Wahl lässt. Ein Paket, das du in wenigen Schritten
+   erledigst, und jedes Paket, wenn der Host keinen Subagent starten kann, führst du selbst nach demselben
+   Auftrag aus.
+3. Prüfe jedes Ergebnis gegen „Erledigt, wenn“ der Aufgabe: Das Ergebnis liegt am genannten Ort, du hast es
+   geöffnet, und sein Inhalt deckt jedes Kriterium. Verlasse dich bei einem Worker nicht auf seine
+   Rückmeldung allein.
+4. Deckt ein Ergebnis die Aufgabe nicht, schließe die konkrete Lücke einmal, selbst oder über den Worker.
+   Bleibt sie, übergib an den Nutzer.
 5. Setze danach den Status:
    - `done`, wenn jedes Kriterium erfüllt ist und nichts beim Nutzer liegt.
    - `review`, wenn die Aufgabe eine Durchsicht, Entscheidung oder Handlung des Nutzers verlangt, mit der
