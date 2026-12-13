@@ -52,7 +52,8 @@ Lauf. Lies jeden vollständig zum genannten Zeitpunkt:
 Lege dem Nutzer einmal vor, was du schneiden wirst, bevor du einen neuen Task anlegst, und lege erst nach
 seiner Antwort an. Er liest die Tasks in der Regel nicht: Diese Nachricht ist seine Gelegenheit
 gegenzusteuern. Kläre vorher, was du selbst klären kannst, und jede offene Entscheidung als Karte. Reift nur
-ein bestehender Entwurf, entfällt die Vorlage.
+ein bestehender Entwurf oder lässt sich ein Task vollständig aus dem Projektkontext ausführungsreif schneiden,
+entfällt die Vorlage für ihn.
 
 Gib die Vorlage als normalen Text aus, nie in einem Code-Block:
 

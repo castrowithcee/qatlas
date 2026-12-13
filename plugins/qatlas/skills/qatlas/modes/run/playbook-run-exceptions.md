@@ -44,7 +44,7 @@ Lauf jeden begonnenen Task ohne Rückfrage fortsetzen kann:
 
 1. **Subagents stoppen:** Stoppe Leads und alle Worker, auch die von Leads gestarteten und die deines
    eigenen Pakets, mit den Mitteln des Hosts. In Claude Code stoppe jeden laufenden Hintergrund-Agenten einzeln mit dem Werkzeug `TaskStop`. Kennst du eine ID nicht, listet ein Aufruf mit unbekannter ID alle laufenden Hintergrund-Agenten,
-   auch die anderer Agenten. In Codex stoppe jeden laufenden Subagent-Thread über deine Steuerung der
+   auch die anderer Agenten. Stoppe davon nur Agenten dieses Laufs. In Codex stoppe jeden laufenden Subagent-Thread über deine Steuerung der
    Subagents. Kannst du nicht feststellen, dass kein Subagent mehr läuft, oder einen nicht stoppen, nenne dem
    Nutzer das Hindernis und fahre erst fort, wenn er geendet hat.
 2. **Tasks sichern:** Gehe jeden Task des Laufs durch, den `report` nicht als integriert führt, auch in

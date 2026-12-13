@@ -65,8 +65,7 @@ Dateien und geänderte Repos aus der Übersicht, sonst aus den Angaben des lesen
   von oben als `--limit`. Schreibe die Größe wie in der Norm, mit Bindestrich statt Leerzeichen. Die Ausgabe nennt je Paket
   seine Tasks und unter `rest`, was in kein Paket passt: Das bleibt `ready` für das Nachziehen oder spätere
   Läufe.
-  Nimm weniger Tasks nur bei einer ausdrücklichen Mengenvorgabe, nie aus der Deutung von Wörtern wie „Pilot“
-  oder „Test“.
+  Nimm weniger Tasks nur bei einer ausdrücklichen Mengenvorgabe.
 
 ## Pakete nachziehen
 

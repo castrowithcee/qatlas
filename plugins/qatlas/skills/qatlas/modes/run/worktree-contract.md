@@ -33,8 +33,7 @@ alle Agents desselben Nutzers.
 5. Ein vorhandener lokaler Branch beginnt an seiner eigenen Spitze und wird nie zurückgesetzt. Für einen
    eindeutigen Remote-Branch gleichen Namens darf ein lokaler Tracking-Branch angelegt werden. Für einen neuen
    Branch gilt der Startpunkt, der sich aus dem Auftrag oder dem Taskvertrag ergibt, sonst der aktuelle `HEAD`.
-6. Lege den Worktree ausschließlich mit `git worktree add` an, ohne `-B` und `--force`, und prüfe den Eintrag
-   danach über `git worktree list --porcelain`.
+6. Lege den Worktree ausschließlich mit `git worktree add` an, ohne `-B` und `--force`.
 
 Ein Worktree enthält nur versionierte Dateien. Ignorierte Dateien, eingebettete Repos und lokaler Zustand wie
 `.env` fehlen dort und werden nicht hineinkopiert.
