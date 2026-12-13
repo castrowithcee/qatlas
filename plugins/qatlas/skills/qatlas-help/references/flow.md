@@ -58,8 +58,8 @@ Projektart.
 - `qatlas-work shape` schneidet in Aufgaben, so gegliedert, wie dein Planungssystem es vorsieht. Viele kleine
   Aufgaben sind normal.
 - `qatlas-work run` arbeitet ohne Pull Request und ohne Prüfung am Commit. Aufgaben, die aufeinander aufbauen,
-  führt ein Worker der Reihe nach aus, Unabhängiges läuft parallel. In einem Git-Repo sichert der Lauf jede
-  Aufgabe als eigenen Commit und pusht nichts. Ohne Git arbeitet er ohne Rücknahme.
+  laufen der Reihe nach, Unabhängiges läuft parallel. In einem Git-Repo sichert der Lauf jede Aufgabe als
+  eigenen Commit und pusht nichts. Ohne Git arbeitet er ohne Rücknahme.
 - `qatlas-work review` legt einzeln vor, was nur du entscheiden, ansehen oder tun kannst.
 
 Der lokale Backlog trägt `qatlas-work`. Der Lauf von `qatlas` braucht ein anderes Planungssystem.
