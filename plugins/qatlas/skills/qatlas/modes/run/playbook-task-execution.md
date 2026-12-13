@@ -10,11 +10,11 @@ Schreibe Anspruch, Statuswechsel und neue Tasks nach „Planungssystem“ im Git
 
 ## Worker beauftragen
 
-Gib jedem Worker genau einen begrenzten Auftrag. Setze die inhaltliche Lösung nicht selbst um, erledige aber
-kleine Status-, Integrations- und Verifikationsschritte selbst. Ausnahme: Besteht das gesamte
-Ergebnis eines Tasks aus einer kleinen, risikoarmen Änderung an wenigen Dateien, die du ohnehin vollständig
-prüfen musst, setze sie selbst um. Ein Umbau über viele Dateien gehört nicht dazu, auch wenn er mechanisch
-ist.
+Gib jedem Worker genau einen begrenzten Auftrag. Ein Worker lohnt sich, wenn die Umsetzung so umfangreich ist,
+dass sein Start und deine Abnahme sich auszahlen und dein Kontext für die weiteren Tasks des Pakets frei
+bleiben muss, etwa bei einem Umbau über viele Dateien, auch wenn er mechanisch ist. Setze selbst um, was du in
+wenigen Schritten erledigst und ohnehin vollständig prüfen musst. Status-, Integrations- und
+Verifikationsschritte erledigst du immer selbst.
 
 Beurteile vor jedem Start den tatsächlichen Auftrag und seinen Verifikationsaufwand: Welche Ergebnisse lassen
 sich unabhängig abnehmen, welche Schritte hängen voneinander ab, welche Sicherheits- und Zielgrenzen gelten,

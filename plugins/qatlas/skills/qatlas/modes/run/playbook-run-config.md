@@ -18,7 +18,7 @@ ohne Modell und Effort. Was er dann erbt, bestimmt der Host.
     "claude-code": {
       "lead": { "model": "opus", "effort": "medium" },
       "worker": {
-        "light": { "model": "haiku", "effort": null },
+        "light": { "model": "haiku", "effort": "low" },
         "standard": { "model": "sonnet", "effort": "high" },
         "demanding": { "model": "opus", "effort": "high" }
       }
@@ -61,9 +61,9 @@ Worker mit einem Profil. So:
   Subagent-Typ.
 - **Codex:** Setze Modell und Reasoning-Effort als Parameter des Starts explizit.
 
-Wähle nur eine Stufe, die Host und Modell unterstützen: `ultra` ist keine Effort-Stufe von Claude Code.
-Ersetzt der Host das Modell oder den gewählten Effort durch andere Werte, starte nicht mit dieser Rolle oder
-diesem Profil und weiche nicht auf eine andere Effort-Stufe aus.
+Wähle nur eine Stufe, die Host und Modell unterstützen. Ersetzt der Host das Modell oder den gewählten
+Effort durch andere Werte, starte nicht mit dieser Rolle oder diesem Profil und weiche nicht auf eine andere
+Effort-Stufe aus.
 
 ## Einrichten und prüfen
 

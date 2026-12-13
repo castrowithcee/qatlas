@@ -43,8 +43,8 @@ Lies jeden Block zum genannten Zeitpunkt vollständig:
 ## Umsetzen
 
 Arbeite deine Tasks nacheinander ab. Nennt dein Auftrag mehrere Tasks oder führst du als Supervisor das Paket
-selbst, und darfst du Subagents starten, gib die Umsetzung nach „Einen Task ausführen“ an Worker. Sonst setze
-selbst um und befolge dort alles außer der Pflicht zu Workern. Nimm die Ergebnisse deiner Worker nach „Abnehmen und integrieren“ ab, bevor du landest.
+selbst, und darfst du Subagents starten, entscheide nach „Einen Task ausführen“, ob ein Worker umsetzt. Sonst setze
+selbst um und befolge dort alles, was nicht den Einsatz von Workern betrifft. Nimm die Ergebnisse deiner Worker nach „Abnehmen und integrieren“ ab, bevor du landest.
 Hast du selbst umgesetzt, lass einen Worker mit frischem Kontext und dem Profil `light` abnehmen, der nur
 Taskvertrag und Diff erhält und dessen Auftrag „Abnahme“ lautet. Darfst du keine Subagents starten, prüfe selbst. Einen
 Task der Größe `sehr klein` prüfst du ebenfalls selbst, weil ein weiterer Agent mehr kostet als die Änderung
@@ -101,11 +101,10 @@ anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` 
    log --type conflict --task <id> --text "<Dateien>"`.
 5. **Rot:** Meldet der Status Rot, ordne den Fehlschlag nach „Abnahme prüfen“ in Abnehmen und integrieren
    ein und wende bei einem Flake dessen Regel zum Wiederholungslauf an. Protokolliere jeden Wiederholungslauf
-   mit `<run> log --type rerun --task <id> --text "<Prüfung>"`. Gib jeden anderen Fehlschlag im Rahmen des
-   [Korrekturbudgets](playbook-acceptance.md#korrekturbudget) mit Branch und dem Ausschnitt des roten
-   Schritts als Korrektur an einen Worker und lande erneut. Behebe selbst nur Mechanisches wie einen
-   Einzeiler oder neu erzeugte Snapshots, weil jeder Schritt in deinem großen Kontext teurer ist. Darfst du
-   keine Subagents starten, behebe ihn selbst.
+   mit `<run> log --type rerun --task <id> --text "<Prüfung>"`. Behebe jeden anderen Fehlschlag im Rahmen des
+   [Korrekturbudgets](playbook-acceptance.md#korrekturbudget): selbst, wenn die Korrektur in wenigen Schritten
+   erledigt ist, etwa ein Einzeiler oder neu erzeugte Snapshots, sonst über einen Worker mit Branch und dem
+   Ausschnitt des roten Schritts. Lande danach erneut. Darfst du keine Subagents starten, behebe ihn selbst.
 6. **Schranke:** Scheitert die Landung an einer Schranke außerhalb deiner Arbeit, etwa einer Grenze der
    Prüfung, einer fehlenden Voraussetzung oder einem Pull Request, für den keine Prüfung einen Status meldet,
    setze den Task bei einer fehlenden externen Voraussetzung selbst auf `waiting`, sonst übergib ihn nach „An
