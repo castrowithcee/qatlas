@@ -59,7 +59,7 @@ Antwort: 1, 2, eine eigene Richtung oder eine Rückfrage.
   Karte.
 
 Bevor in `shape` ein Task existiert, lautet die erste Zeile `Initiative: <Arbeitstitel>`. Eine Absicht, die
-der Nutzer erst beschreibt, gehört zu `goal`, nicht auf eine Karte.
+der Nutzer erst beschreibt, klärst du im Gespräch, nicht auf einer Karte.
 
 ## Antwort festhalten
 

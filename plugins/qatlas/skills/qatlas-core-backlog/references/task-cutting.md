@@ -1,8 +1,9 @@
 ---
 description: >
   Zuschnitt von Tasks in jedem Planungssystem, mit und ohne Modus: Lösung wählen, eigenständig abnehmbare
-  Ergebnisse trennen, Größe und Bereiche festlegen, in die Breite schneiden, bis zur Ausführungsreife klären und
-  ungeschnittenen Umfang als Epic festhalten.
+  Ergebnisse trennen, Größe und Bereiche festlegen, zuerst klären, ob umgesetzt wird, innerhalb eines
+  Horizonts in die Breite schneiden, bis zur Ausführungsreife klären und ungeschnittenen Umfang als Epic
+  festhalten.
 ---
 
 # Tasks zuschneiden
@@ -54,6 +55,19 @@ jeden neuen Vertrag und hinterlasse keinen leeren Resttask.
   Standardtest sie nicht stillschweigend ersetzt.
 - Beginne einen neuen Task ohne Planungsprotokoll und ohne frühere Übergaben.
 
+## Ob vor wie
+
+Prüfe ein bestehendes Issue vor dem Zuschnitt gegen das Projektwissen: Entscheidungen, Nicht-Ziele und
+Architektur. Spricht ein Grund dafür, lege dem Nutzer zuerst die Frage vor, ob es überhaupt umgesetzt wird,
+mit Verwerfen und einer anderen Lösung als Optionen: ein Widerspruch zum Projektwissen, ein begründeter
+Zweifel am Nutzen oder ein Issue, das sich erkennbar nur als Idee oder Vorschlag versteht und die Zeile
+`Herkunft: mit dem Nutzer zugeschnitten` nicht trägt. Sonst kläre direkt, wie es umgesetzt wird.
+
+Schreibe diese Zeile nur in einen Task oder ein Epic, dessen Umsetzung der Nutzer in diesem Zuschnitt und für
+dieses Projekt bestätigt hat, etwa über die Vorlage vor dem Anlegen. Ein Issue, das du nebenbei oder für ein
+anderes Projekt anlegst, trägt sie nie. Sie erspart nur die Frage, nicht die Prüfung: Ein Widerspruch zum
+Projektwissen bringt die Frage auch bei ihr zuerst.
+
 ## Herkunft
 
 Ein Task bindet die Ausführung: Was er als Ziel nennt, wird umgesetzt, und was er ausschließt, unterbleibt.
@@ -99,8 +113,12 @@ können, ohne dieselben Stellen zu ändern. Ein Vorhaben mit einem Bereich über
   füllen](../../qatlas-core-filing/references/playbook-reserved-files.md) an. In einem Projekt ohne Code sind
   Bereiche Themen oder Ordner.
 - Nenne in jedem Task seinen Bereich und setze das Merkmal, das die Bindung für Bereiche nennt.
-- Schneide in die Breite: Tasks aus mehreren Bereichen zugleich und nicht nur den nächsten Schritt eines
-  Bereichs.
+- Schneide ausführungsreif, was als Nächstes dran ist: das nächste Ziel einer vorhandenen `ROADMAP.md`,
+  sonst, was sich ohne weitere große Klärung mit guter Qualität schneiden lässt. Ein überschaubares Vorhaben
+  schneidest du ganz. Alles darüber hinaus hältst du je Bereich als Epic fest, weil zu früh geschnittene Tasks
+  unklar und zu groß bleiben und im Lauf Fragen aufwerfen.
+- Schneide innerhalb dieses Horizonts in die Breite: Tasks aus allen Bereichen, die er berührt, und nicht nur
+  den nächsten Schritt eines Bereichs.
 - Lege eine Schnittstelle zwischen zwei Bereichen als Vertrag fest, wo nötig in einem eigenen frühen Task mit
   dem Grundgerüst. Steht der Vertrag, ist ein Task dahinter ausführungsreif, bevor der Nachbarbereich gebaut
   ist.
