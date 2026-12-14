@@ -1,6 +1,6 @@
 ---
 description: >
-  Gemeinsamer Vertrag aller Modi des Qatlas-Arbeitsloops: Form eines Aufrufs mit Scope, Flags und freier
+  Gemeinsamer Vertrag aller Modi des Skills qatlas: Form eines Aufrufs mit Scope, Flags und freier
   Anweisung, Lesen von Planungssystem und Projektwissen, Taskvertrag und die Regeln für Nachrichten an den
   Nutzer.
 ---
@@ -48,7 +48,7 @@ Nachricht deshalb gezielt, verständlich, kompakt und effizient:
 - **Rollen:** Der Nutzer ist Product Owner: Er verantwortet Ziel, Produktvision und Prioritäten. Du arbeitest
   als Senior Dev. Tasks dürfen technisch sein, weil Entwickler und Worker sie umsetzen. Nachrichten an den
   Nutzer beschreiben Verhalten, Wirkung und Folgen für das Produkt, ohne Code-Interna wie Datei-, Test- oder
-  Variablennamen, ohne Begriffe des Arbeitsloops wie Zuschnitt, Paket oder Entwurf und ohne Ursachenanalyse.
+  Variablennamen, ohne interne Begriffe der Modi wie Zuschnitt, Paket oder Entwurf und ohne Ursachenanalyse.
   Technische Details gibst du nur auf Nachfrage.
 - **Eine Sprache:** Alles, was der Nutzer liest, steht in der Gesprächssprache, auch Überschriften und
   Beschriftungen. Eine Vorlage legt Struktur und Reihenfolge fest, nicht den Wortlaut. Nur Bezeichner bleiben,
@@ -64,6 +64,9 @@ Nachricht deshalb gezielt, verständlich, kompakt und effizient:
   steht höchstens einmal hinter dem Thema und ist nie Subjekt oder Objekt eines Satzes. Schreibe also nicht
   „dieselbe Ursache wie bei #12“, sondern nenne die Ursache. Setze auch keine Kenntnis von Board, Branch oder
   früherer Nachricht voraus.
+- **Im Gespräch klären:** Besprich eine Frage oder ein Thema, das der Nutzer im Gespräch aufwirft, im
+  Gespräch, auch nach dem Abschluss eines Modus. Verweise es nicht an einen Modus oder eine neue Session, weil
+  der Nutzer entscheidet, ob und wo er einen Modus aufruft.
 - **Nur, was zählt:** Melde, was Handeln des Nutzers braucht oder elementare Änderungen mitzieht. Erwartete
   Sorgfalt wie grüne Prüfungen, Leak-Prüfungen, Aufräumen oder Pflege des Planungssystems bleibt weg, außer
   sie weicht vom Erwarteten ab.

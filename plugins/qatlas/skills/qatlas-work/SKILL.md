@@ -1,8 +1,8 @@
 ---
 name: qatlas-work
 description: >
-  Steuert auf ausdrücklichen Aufruf die Qatlas-Schleife für Arbeit: ein Vorhaben klären, in Aufgaben
-  schneiden, Aufgaben eigenständig ausführen und Übergaben an den Menschen abschließen. Ohne Modus nur die
+  Startet auf ausdrücklichen Aufruf einen der zweckgebundenen Qatlas-Modi für Arbeit: ein Vorhaben klären,
+  in Aufgaben schneiden, Aufgaben eigenständig ausführen und Übergaben an den Menschen abschließen. Ohne Modus nur die
   Modus-Karte zeigen. Nie automatisch starten.
 disable-model-invocation: true
 argument-hint: "[goal|shape|run|review] [idea|task|file|backlog]"
@@ -10,8 +10,9 @@ argument-hint: "[goal|shape|run|review] [idea|task|file|backlog]"
 
 # Qatlas Work
 
-Die Schleife für Arbeit startet nur auf ausdrücklichen Aufruf. Ein Modus autorisiert nie stillschweigend den
-nächsten.
+Jeder Modus dient einem eigenen Zweck und startet nur auf ausdrücklichen Aufruf. Die Modi bilden keine feste
+Abfolge: Der Nutzer ruft sie in beliebiger Reihenfolge auf, in derselben Session oder in einer neuen. Ein
+Modus autorisiert nie stillschweigend einen anderen.
 
 ## Vorrang des Projekts
 

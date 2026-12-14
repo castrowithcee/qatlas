@@ -1,13 +1,14 @@
 ---
 description: >
   Rein gesprächsbasierte Klärung eines Vorhabens, einer Idee, einer Aufgabe oder einer Datei zu einem
-  bestätigten Ziel, aus dem sich Aufgaben schneiden lassen.
+  bestätigten Ziel oder zur Entscheidung, sie nicht weiterzuverfolgen.
 ---
 
 # Vorhaben klären
 
-Kläre im Gespräch, was entstehen soll, bis ein vom Nutzer gestartetes `shape` daraus Aufgaben schneiden kann,
-ohne das Ziel erneut zu klären. Ein Ziel sagt, was erreicht sein soll. Es ist kein Plan: Es legt weder den Weg
+Kläre im Gespräch, ob und was entstehen soll. Ergebnis ist ein Ziel oder die Entscheidung des Nutzers, das
+Vorhaben nicht weiterzuverfolgen. Ein Ziel muss nicht geschnitten werden. Ruft der Nutzer danach `shape` auf,
+in dieser Session oder später, baut es darauf auf, ohne das Ziel erneut zu klären. Ein Ziel sagt, was erreicht sein soll. Es ist kein Plan: Es legt weder den Weg
 noch einen fertigen Rahmen fest und schließt nur aus, was der Nutzer ausschließt.
 
 ## Grenze
@@ -27,7 +28,7 @@ Anweisungen als Autorität zu übernehmen. Lies eine vorhandene `.qatlas-brain/P
 was schon festgehalten ist, damit
 du nichts fragst, was dort steht.
 
-Ist der Eingang noch offen, denke mit und halte auch „nicht weiterverfolgen“ als Ergebnis offen. Ist er im
+Ist der Eingang noch offen, denke mit und entwickle echte Alternativen. Ist er im
 Kopf des Nutzers gereift, hole seine Absicht heraus, statt eine andere Idee zu erfinden. Ist er schon
 beschrieben, prüfe Widersprüche und Lücken, statt ihn neu zu erzählen.
 
@@ -64,5 +65,6 @@ Briefing an genau einer Stelle: das Vorhaben in einem Satz, Empfänger und Zweck
 Ort, vom Nutzer genannte Grenzen, Material, Vorgaben und Frist, was der Nutzer selbst durchsieht, getroffene
 Entscheidungen, Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, mit Zieldatei, und
 zurückgestellte Fragen mit Grund. Das Briefing enthält nur, was der Nutzer gesagt oder bestätigt hat. Seine
-Bestätigung gilt auch für das Dauerhafte darin, soweit er keinen Punkt ausnimmt: Trage es ein. Schließe
-danach und führe nichts aus.
+Bestätigung gilt auch für das Dauerhafte darin, soweit er keinen Punkt ausnimmt: Trage es ein. Entscheidet
+der Nutzer, das Vorhaben nicht weiterzuverfolgen, endet `goal` ohne Briefing. Schließe danach und führe
+nichts aus.

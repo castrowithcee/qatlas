@@ -1,6 +1,6 @@
 ---
 description: >
-  Lauf der Schleife für Arbeit: Der Supervisor wählt ausführbare Aufgaben, bildet Pakete nach echter Abfolge,
+  Lauf von qatlas-work: Der Supervisor wählt ausführbare Aufgaben, bildet Pakete nach echter Abfolge,
   führt sie selbst oder über Worker aus, prüft jedes Ergebnis gegen die Aufgabe, sichert es und übergibt am
   Ende gesammelt.
 ---
@@ -70,8 +70,8 @@ dem Aufruf oder einer geltenden Agentendatei. Fehlt sie, bereite das Ergebnis bi
 7. Endet in einer Kette eine Aufgabe nicht in `done`, bleiben ihre Nachfolger in `ready` und werden nicht
    begonnen.
 
-Ein klarer Fund, der nicht zur Aufgabe gehört, wird eine neue Aufgabe in `ready` nach dem Rumpf dieser
-Schleife und wird in diesem Lauf nicht ausgeführt.
+Ein klarer Fund, der nicht zur Aufgabe gehört, wird eine neue Aufgabe in `ready` nach dem Rumpf dieses
+Skills und wird in diesem Lauf nicht ausgeführt.
 
 ## Abschluss
 

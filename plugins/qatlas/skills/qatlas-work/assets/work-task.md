@@ -1,6 +1,6 @@
 ---
 description: >
-  Rumpf einer Aufgabe der Schleife für Arbeit für jedes Planungssystem, vom Warum bis zum Abschlussbericht.
+  Rumpf einer Aufgabe von qatlas-work für jedes Planungssystem, vom Warum bis zum Abschlussbericht.
 ---
 
 ## Warum

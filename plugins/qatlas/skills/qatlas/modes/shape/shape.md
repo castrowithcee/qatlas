@@ -24,8 +24,10 @@ Zuschnitt.
   zuschneiden](option-backlog.md). Nach `shape` ist das Wort `backlog` ein reservierter Scope, kein Datei-
   oder Taskname. `shape backlog` ohne weiteren Scope umfasst den gesamten offenen Arbeitsvorrat.
 
-Ein vorangegangenes `goal` ist nicht nötig: Kläre selbst, was dem Zuschnitt fehlt. Liegt ein Goal-Briefing
-vor, im Gespräch oder als Datei, baue darauf auf und kläre das Ziel nicht erneut.
+Ein vorangegangenes `goal` ist nicht nötig. Ist der Gegenstand noch unreif, kläre ihn selbst im Gespräch:
+was zu beachten ist, was es schon gibt und welche Entscheidungen fallen müssen. Ob er umgesetzt wird, steht
+dabei nicht in Frage, nur wie. Verweise ihn nicht an `goal`. Liegt ein Goal-Briefing vor, im Gespräch oder
+als Datei, baue darauf auf und kläre das Ziel nicht erneut.
 
 ## Leseliste
 

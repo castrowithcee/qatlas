@@ -1,6 +1,6 @@
 ---
 description: >
-  Gemeinsamer Vertrag aller Modi der Schleife für Arbeit: Form eines Aufrufs, Lesen von Planungssystem und
+  Gemeinsamer Vertrag aller Modi des Skills qatlas-work: Form eines Aufrufs, Lesen von Planungssystem und
   Projektwissen, die Form einer Aufgabe, Nachrichten an den Nutzer und die Karte für eine Entscheidung.
 ---
 
@@ -25,7 +25,7 @@ Reicht der beim Sessionstart geladene Einstieg nicht aus, öffne weiteres Projek
 
 ## Form einer Aufgabe
 
-Schreibe eine Aufgabe nach [dem Rumpf dieser Schleife](../assets/work-task.md). Er ersetzt den Rumpf der
+Schreibe eine Aufgabe nach [dem Rumpf dieses Skills](../assets/work-task.md). Er ersetzt den Rumpf der
 Backlog-Norm. Eine Aufgabe ist ausführbar, wenn Ergebnis, Umfang und „Erledigt, wenn“ ohne offene Frage
 dastehen und das genannte Material vorhanden ist. Halte sie so kurz, wie ihre Ausführung es erlaubt: Eine
 kleine Aufgabe braucht je Abschnitt oft nur eine Zeile.
@@ -45,6 +45,9 @@ Der Nutzer führt vieles parallel, seine Aufmerksamkeit je Nachricht ist knapp.
 - **Selbsttragend:** Der Nutzer hat keine Aufgabe geöffnet. Führe jede Aufgabe bei der ersten Nennung mit
   ihrem Thema ein. Eine ID ist nur Adresse und steht höchstens einmal hinter dem Thema.
 - **Ergebnis mit Ort:** Nenne zu jedem Ergebnis, wo es liegt, mit vollständigem Pfad oder voller Adresse.
+- **Im Gespräch klären:** Besprich eine Frage oder ein Thema, das der Nutzer im Gespräch aufwirft, im
+  Gespräch, auch nach dem Abschluss eines Modus. Verweise es nicht an einen Modus oder eine neue Session, weil
+  der Nutzer entscheidet, ob und wo er einen Modus aufruft.
 - **Nur, was zählt:** Melde, was Handeln des Nutzers braucht oder vom Erwarteten abweicht. Erwartete Sorgfalt
   bleibt weg.
 - **Eine Sprache:** Alles, was der Nutzer liest, steht in der Gesprächssprache. Nur Bezeichner wie Befehle,
