@@ -71,8 +71,9 @@ Zulässige Wege:
 - Wähle einen `deferred`-Task nie aus, auch nicht im Scope des ganzen Backlogs, außer der Aufruf nennt ihn
   ausdrücklich. Wo du Status zählst oder aufzählst, nenne die Zahl der `deferred`-Tasks einmal getrennt.
 - Technische Schwierigkeit allein macht einen Task weder zu `draft`, `review` noch `waiting`.
-- Ein Issue ohne erkennbaren Status hat keinen. Behandle es nicht als `draft`, wähle es nicht aus und
-  setze ihm ohne Auftrag keinen Status. Nenne die Anzahl, wo sie für Auswahl oder Übersicht zählt.
+- Ein Issue ohne erkennbaren Status hat keinen. Behandle es nicht als `draft`, wähle es nicht zur
+  Ausführung aus und setze ihm ohne Auftrag keinen Status. Ein Auftrag, den Backlog oder einen Abschnitt
+  davon zuzuschneiden, umfasst es. Nenne die Anzahl, wo sie für Auswahl oder Übersicht zählt.
 
 ## Planen und Zuschneiden
 

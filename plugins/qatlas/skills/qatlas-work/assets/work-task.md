@@ -12,7 +12,8 @@ System oder eine versandfertige Nachricht. Für wen es gedacht ist, wenn das den
 
 ## Umfang
 <!-- Was dazugehört. Was nicht dazugehört, nur mit Herkunft: vom Nutzer ausgeschlossen, Nicht-Ziel des
-Projekts oder Gegenstand einer anderen, hier genannten Aufgabe. Sonst kein Ausschluss. -->
+Projekts oder Gegenstand einer anderen, hier genannten Aufgabe. Sonst kein Ausschluss. Die Zeile zur
+Herkunft nur nach „Ob vor wie“ in den Zuschnittregeln. -->
 
 ## Material und Vorgaben
 <!-- Quellen, Vorlagen, Zahlen und Zugänge, die die Ausführung braucht, je mit Pfad oder Ort. Geltende
