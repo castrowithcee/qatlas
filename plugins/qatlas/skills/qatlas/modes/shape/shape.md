@@ -20,13 +20,13 @@ Zuschnitt.
   zuschneiden](../../../qatlas-core-backlog/references/task-cutting.md) neu im maßgeblichen Planungssystem.
   Lege für ein Vorhaben, das mehrere Tasks trägt, keine eigene Datei an: Gemeinsamen Kontext trägt das
   Planungssystem, soweit es Tasks bündeln kann, sonst jeder Task für sich.
-- `shape <eindeutiger Task>` und `shape backlog [Scope]` arbeiten nach [Bestehende Arbeit
-  zuschneiden](option-backlog.md). Nach `shape` ist das Wort `backlog` ein reservierter Scope, kein Datei-
+- `shape <eindeutiger Task>` und `shape backlog [Scope]` sind Backlog Refinement und arbeiten nach
+  [Bestehende Arbeit zuschneiden](option-backlog.md). Nach `shape` ist das Wort `backlog` ein reservierter Scope, kein Datei-
   oder Taskname. `shape backlog` ohne weiteren Scope umfasst den gesamten offenen Arbeitsvorrat.
 
 Ein vorangegangenes `goal` ist nicht nötig. Ist der Gegenstand noch unreif, kläre ihn selbst im Gespräch:
-was zu beachten ist, was es schon gibt und welche Entscheidungen fallen müssen. Ob er umgesetzt wird, steht
-dabei nicht in Frage, nur wie. Verweise ihn nicht an `goal`. Liegt ein Goal-Briefing vor, im Gespräch oder
+was zu beachten ist, was es schon gibt und welche Entscheidungen fallen müssen. Ob er umgesetzt wird, klärst
+du nach „Ob vor wie“ in den Zuschnittregeln. Verweise ihn nicht an `goal`. Liegt ein Goal-Briefing vor, im Gespräch oder
 als Datei, baue darauf auf und kläre das Ziel nicht erneut.
 
 ## Leseliste
@@ -67,6 +67,8 @@ Dazu: <was danach vorliegt oder anders ist>
 Nicht dazu: <Ausschluss> (<Herkunft>)
 Meine Lesart, nicht besprochen: a) <Ziel oder Ausschluss ohne Quelle> b) <...>
 
+Als Epic für später: <Bereich>, <Bereich>
+
 Antwort: ok, oder eine Korrektur je Nummer und Buchstabe.
 ```
 
@@ -76,6 +78,8 @@ Antwort: ok, oder eine Korrektur je Nummer und Buchstabe.
   schon fest, etwa aus einem Goal-Briefing, genügt ihre Themenzeile.
 - `Nicht dazu` nennt nur Ausschlüsse nach „Herkunft“ der Zuschnittregeln, mit der Herkunft in Worten wie „von
   dir ausgeschlossen“ oder „Nicht-Ziel des Projekts“.
+- `Als Epic für später` nennt die Bereiche außerhalb des Horizonts der Zuschnittregeln und entfällt, wenn
+  alles geschnitten wird.
 - `Meine Lesart` nennt jede Stelle, an der du zwischen zwei Lesarten gewählt oder etwas ohne Quelle ergänzt
   hast.
 - `ok` bestätigt auch die Lesarten. Eine bestätigte Lesart gilt als Aussage des Nutzers. Eine abgelehnte

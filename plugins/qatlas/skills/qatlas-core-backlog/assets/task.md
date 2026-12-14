@@ -23,7 +23,8 @@ des Projekts oder Arbeit eines anderen, hier genannten Tasks. Keine Nachbarschaf
 <!-- Erforderlicher Projektkontext, geltende Architektur- und Qualitätsgrenzen sowie relevante Daten-,
 Sicherheits- oder Kompatibilitätsanforderungen. Stabile Repo-Quellen exakt nennen und nur den für die
 Ausführung nötigen Inhalt zusammenfassen, nicht umfangreich duplizieren. Hat das Projekt Bereiche, den Bereich
-dieser Aufgabe als eigene Zeile `Bereich: <Name>` nennen. -->
+dieser Aufgabe als eigene Zeile `Bereich: <Name>` nennen. Die Zeile zur Herkunft nur nach „Ob vor wie“ in den
+Zuschnittregeln. -->
 
 ## Ausführungsgrundlage
 <!-- Belegter Ist-Stand für Arbeit an einem vorhandenen System. Bei einer Aufgabe ohne vorhandenen Bestand

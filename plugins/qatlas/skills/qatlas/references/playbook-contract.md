@@ -66,7 +66,9 @@ Nachricht deshalb gezielt, verständlich, kompakt und effizient:
   früherer Nachricht voraus.
 - **Im Gespräch klären:** Besprich eine Frage oder ein Thema, das der Nutzer im Gespräch aufwirft, im
   Gespräch, auch nach dem Abschluss eines Modus. Verweise es nicht an einen Modus oder eine neue Session, weil
-  der Nutzer entscheidet, ob und wo er einen Modus aufruft.
+  der Nutzer entscheidet, ob und wo er einen Modus aufruft. Zurückstellen oder einen eigenen Zuschnitt in einer
+  neuen Session schlägst du nur mit konkretem Grund vor, etwa einer fehlenden Vorarbeit oder einem Umfang,
+  der die Qualität dieser Session sprengt, und nie als einzige Option.
 - **Nur, was zählt:** Melde, was Handeln des Nutzers braucht oder elementare Änderungen mitzieht. Erwartete
   Sorgfalt wie grüne Prüfungen, Leak-Prüfungen, Aufräumen oder Pflege des Planungssystems bleibt weg, außer
   sie weicht vom Erwarteten ab.
