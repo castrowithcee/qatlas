@@ -31,8 +31,10 @@ der Task `draft` mit der genauen fehlenden Information.
 ## Epics weiterschneiden
 
 Schneide nach den Entwürfen aus jedem offenen Epic des Scopes, was inzwischen ausreichend verstanden ist,
-über mehrere Bereiche zugleich. Kürze das Epic um den geschnittenen Teil und schließe ein leeres. Was noch
-nicht schneidbar ist, bleibt mit dem, was dafür fehlt, im Epic.
+über mehrere Bereiche zugleich. Fehlt dafür eine Entscheidung oder Klärung, die das Gespräch liefern kann,
+lege sie im Gespräch vor und schneide danach. Kürze das Epic um den geschnittenen Teil und schließe ein
+leeres. Im Epic bleibt mit dem, was dafür fehlt, nur, was das Gespräch nicht beantworten kann oder der Nutzer
+zurückstellt.
 
 ## Abschluss
 
@@ -40,4 +42,3 @@ Beende erst, wenn jeder anfangs gewählte Entwurf `ready` ist, mit seiner konkre
 Frage `draft` bleibt oder nach der Backlog-Norm `deferred` ist und jedes offene Epic des Scopes geprüft ist.
 Das Ergebnis des Abschlussblocks nennt, wie viele dieser Entwürfe nun `ready`, `draft` und `deferred` sind,
 wie viele Tasks aus Epics entstanden und wie viele Epics offen bleiben.
-Seine letzte Zeile nennt den ersten ausführbaren Scope.

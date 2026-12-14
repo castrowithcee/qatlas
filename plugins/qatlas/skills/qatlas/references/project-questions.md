@@ -1,6 +1,6 @@
 ---
 description: >
-  Karte der Fragen, die ein Projekt für den Arbeitsloop beantwortet, je mit dem Ort der Antwort, dazu der
+  Karte der Fragen, die ein Projekt für die Modi beantwortet, je mit dem Ort der Antwort, dazu der
   Umgang jedes Modus mit einer fehlenden Antwort.
 ---
 

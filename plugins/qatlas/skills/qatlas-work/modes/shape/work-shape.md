@@ -6,7 +6,10 @@ description: >
 
 # In Aufgaben schneiden
 
-Mache aus dem, was geklärt ist, Aufgaben, die ohne weitere Rückfrage ausgeführt werden können.
+Mache aus dem, was geklärt ist, Aufgaben, die ohne weitere Rückfrage ausgeführt werden können. Ein
+vorangegangenes `goal` ist nicht nötig. Ist der Gegenstand noch unreif, kläre ihn selbst im Gespräch: was zu
+beachten ist, was es schon gibt und welche Entscheidungen fallen müssen. Ob er umgesetzt wird, steht dabei
+nicht in Frage, nur wie. Verweise ihn nicht an `goal`.
 
 ## Aufruf
 

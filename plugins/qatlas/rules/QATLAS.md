@@ -61,5 +61,10 @@ Schreibe deutsche Texte im Chat wie in Dateien ohne Gedankenstrich und ohne Semi
 sind englische Muster. Setze für eine eigenständige Aussage einen Punkt und beginne einen neuen Satz, verbinde
 Abhängiges mit Komma und Konjunktion und leite eine Erläuterung oder Folge mit Doppelpunkt ein.
 
+Verwende im Chat wie in Dateien nur Wörter, die in der Sprache gebräuchlich oder im Fachgebiet üblich sind.
+Erfinde keine Begriffe, Komposita oder Etiketten. Gibt es einen etablierten Fachbegriff, verwende ihn, auch
+einen englischen, und nenne ein Objekt eines Planungssystems oder Werkzeugs so, wie es selbst oder seine
+Bindung es nennt, ein Epic also Epic.
+
 Nennst du im Gespräch eine Datei, schreibe ihren Pfad aus und nie nur den Dateinamen: für eine Datei des
 Projekts mindestens den Pfad ab dessen Root, für jede andere den absoluten Pfad.

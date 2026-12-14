@@ -1,18 +1,20 @@
 ---
 description: >
-  Arbeitsablauf mit Qatlas von Init über Goal, Shape und Run bis zur Pflege, mit Review als eigenem
-  Einstieg, und die zweite Schleife für Arbeit ohne Code-Plattform.
+  Arbeiten mit Qatlas von Init über die zweckgebundenen Modi goal, shape, run und review bis zur Pflege,
+  wie sie in einer oder mehreren Sessions ineinandergreifen, und qatlas-work für Arbeit ohne Code-Plattform.
 ---
 
 # Arbeitsablauf
 
 1. **Einrichten:** `qatlas-core init` legt Git-Repo, Projektzustand, Projektanweisungen und die Nutzer-Library
    an, ohne etwas Vorhandenes zu ersetzen. `qatlas-core doctor` prüft den Zustand jederzeit.
-2. **Ziel klären:** `qatlas goal <Idee>` macht aus einer Idee im Gespräch ein Ziel mit beantworteten Fragen,
-   aus dem `shape` Tasks schneidet. Das Ziel bleibt im Gespräch. Eine Datei entsteht nur mit deiner Zustimmung.
+2. **Ziel klären:** `qatlas goal <Idee>` klärt im Gespräch eine Idee, ein Vorhaben oder ein neues Feature,
+   auch zum Start eines Projekts. Ergebnis ist ein Ziel mit beantworteten Fragen oder die Entscheidung, die
+   Idee zu verwerfen. Das Ziel bleibt im Gespräch. Eine Datei entsteht nur auf deinen Wunsch.
    Mit `--check` bewerten vorab mehrere unabhängige Subagents die Idee, bevor ein Ziel geklärt wird.
 3. **Shape:** `qatlas shape` hält bestätigtes Wissen aus dem geklärten Gesprächskontext fest und schneidet
-   kleine, ausführungsreife Tasks zu. Vor dem Anlegen legt es dir einmal vor, was dazugehört und was nicht.
+   kleine, ausführungsreife Tasks zu. Ist ein Thema noch unreif, klärt es dieses selbst im Gespräch. Vor dem
+   Anlegen legt es dir einmal vor, was dazugehört und was nicht.
    `qatlas shape <Datei>` tut das für eine Datei. Trägt ein Vorhaben
    mehrere Bereiche, schneidet es über mehrere zugleich, damit parallel gearbeitet werden kann, und hält den
    noch nicht geschnittenen Umfang je Bereich als Epic im Planungssystem fest. `qatlas shape <Task>` schärft
@@ -41,16 +43,18 @@ description: >
    und einem Planungssystem außer dem lokalen Backlog. Veröffentlichung, Deployment oder unumkehrbare
    Schritte löst er nie aus.
 
-Jeder Schritt braucht einen eigenen Aufruf. Keiner startet von selbst den nächsten. `goal` ist optional, und
-der direkte Einstieg mit `shape` ist gültig.
+Die Modi sind zweckgebundene Aufrufe, keine feste Abfolge. Du rufst jeden selbst auf, wenn sein Zweck
+ansteht, oft mehrere nacheinander in derselben Session, etwa `shape` direkt nach `goal` oder `run` nach
+`shape`. Ob ein Modus in einer neuen Session startet, entscheidest du. Keiner startet von selbst einen anderen.
+`goal` ist optional, und ein Thema kannst du jederzeit im Gespräch besprechen, auch ohne Modus.
 
-`qatlas review` ist ein eigener Einstieg neben diesem Ablauf: Es legt einzeln vor, was nur der Nutzer
+`qatlas review` legt einzeln vor, was nur der Nutzer
 entscheiden, erproben oder tun kann, bei einer Erprobung Schritt für Schritt mit Ort und erwartetem Ergebnis,
 hält die Antwort fest und setzt den Status. Es setzt nichts um und integriert nichts.
 
 ## Arbeit ohne Code-Plattform
 
-`qatlas-work` ist die zweite Schleife, mit denselben vier Schritten und eigenem Ablauf. Du wählst mit dem
+`qatlas-work` bietet dieselben vier Modi mit eigenem Ablauf. Du wählst mit dem
 Aufruf, welche zu deiner Arbeit passt, etwa für Texte, Konzepte, Vorlagen oder Büroarbeit. Qatlas prüft keine
 Projektart.
 
@@ -64,9 +68,9 @@ Projektart.
 
 Der lokale Backlog trägt `qatlas-work`. Der Lauf von `qatlas` braucht ein anderes Planungssystem.
 
-## Ohne die Schleife
+## Ohne Modus
 
-Auch ohne eine der Schleifen arbeitet der Agent mit Qatlas: Er findet Wissen über die Navigation, legt Dokumente
+Auch ohne Modus arbeitet der Agent mit Qatlas: Er findet Wissen über die Navigation, legt Dokumente
 nach den Regeln ab, arbeitet im maßgeblichen Planungssystem und prüft Git vor Eingriffen.
 
 ## Pflege

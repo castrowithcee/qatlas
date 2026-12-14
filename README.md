@@ -15,7 +15,7 @@ weiß die nächste Sitzung, der andere Agent und das zweite Gerät, was im Proje
 Drei Dinge gelten immer:
 
 - Deine Anweisungen und die des Projekts gehen vor.
-- Von selbst wirkt nur Kontext. Werkzeuge und Arbeitsschleifen startest du.
+- Von selbst wirkt nur Kontext. Werkzeuge und Modi startest du.
 - Qatlas ordnet und erklärt. Es entscheidet nicht für dich.
 
 ## Installation
@@ -60,18 +60,19 @@ Einen Skill rufst du in Claude Code mit `/<name>` auf, in Codex mit `$<name>` od
 2. `qatlas-help` führt dich durch alles Weitere.
 3. `qatlas-core doctor` prüft den Zustand und ändert nichts.
 
-## Die Arbeitsschleife
+## Die Modi
 
-Vier Schritte, jeder mit eigenem Aufruf. Keiner startet den nächsten.
+Vier Modi, jeder für einen eigenen Zweck. Du rufst sie in beliebiger Reihenfolge auf, in einer Session oder
+in mehreren. Keiner startet einen anderen.
 
-| Schritt | Aufruf | Was passiert |
+| Modus | Aufruf | Was passiert |
 |---|---|---|
-| Ziel klären | `qatlas goal [Idee, Task oder Datei] [--check]` | Im Gespräch wird aus einer Idee ein bestätigtes Ziel |
-| Zuschneiden | `qatlas shape [Datei, Task oder backlog]` | Aus dem Ziel werden kleine, ausführungsreife Aufgaben im Planungssystem |
+| Ziel klären | `qatlas goal [Idee, Task oder Datei] [--check]` | Im Gespräch wird eine Idee zu einem bestätigten Ziel oder verworfen |
+| Zuschneiden | `qatlas shape [Datei, Task oder backlog]` | Aus Gespräch, Datei oder Backlog werden kleine, ausführungsreife Aufgaben im Planungssystem |
 | Ausführen | `qatlas run [Scope] [--limit <n\|0>]` | Agenten arbeiten die Aufgaben parallel ab, ohne dass du dabei bist |
 | Abschließen | `qatlas review [Scope]` | Du bekommst einzeln vorgelegt, was nur du entscheiden, ausprobieren oder tun kannst |
 
-`goal` ist freiwillig. Wer weiß, was er will, beginnt mit `shape`.
+`goal` ist freiwillig. Wer weiß, was er will, beginnt mit `shape`, und Unreifes klärt `shape` selbst.
 
 Ein Lauf bringt jede Aufgabe über einen Pull Request auf den Branch, den dein Projekt dafür nennt, sonst auf
 den Hauptbranch. Als Nachweis zählt der Status, den eine Prüfung deines Projekts am Commit meldet. Der Lauf
@@ -83,7 +84,7 @@ in seinen eigenen Dateien. Qatlas fragt danach, bevor es darauf aufbaut, und tr�
 
 ### Arbeit ohne Pull Request
 
-`qatlas-work` ist eine zweite Schleife mit denselben vier Schritten, für Texte, Konzepte, Vorlagen oder
+`qatlas-work` bietet dieselben vier Modi für Texte, Konzepte, Vorlagen oder
 Büroarbeit. Der Lauf arbeitet Aufgaben, die aufeinander aufbauen, der Reihe nach ab und Unabhängiges parallel.
 In einem Git-Repo sichert er jede Aufgabe als eigenen Commit und pusht nichts. Die mitgelieferte Aufgabenliste
 im Repo genügt dafür.
