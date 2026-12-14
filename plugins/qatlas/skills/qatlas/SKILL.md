@@ -1,17 +1,18 @@
 ---
 name: qatlas
 description: >
-  Steuert auf ausdrücklichen Aufruf den Qatlas-Arbeitsloop: Ziele klären, Arbeit zuschneiden und einplanen,
-  Tasks eigenständig ausführen und menschliche Übergaben abschließen. Ohne Modus nur die Modus-Karte zeigen.
-  Nie automatisch starten.
+  Startet auf ausdrücklichen Aufruf einen der zweckgebundenen Qatlas-Modi für Softwareentwicklung: Ideen und
+  Ziele klären, Arbeit zuschneiden, Tasks vom Agent-Team ausführen lassen und menschliche Übergaben
+  abschließen. Ohne Modus nur die Modus-Karte zeigen. Nie automatisch starten.
 disable-model-invocation: true
 argument-hint: "[goal|shape|run|review] [idea|task|file|backlog] [--check] [--limit <n|0>]"
 ---
 
 # Qatlas
 
-Der Qatlas-Arbeitsloop startet nur auf ausdrücklichen Aufruf.
-Ein Modus autorisiert nie stillschweigend den nächsten.
+Jeder Modus dient einem eigenen Zweck und startet nur auf ausdrücklichen Aufruf. Die Modi bilden keine feste
+Abfolge: Der Nutzer ruft sie in beliebiger Reihenfolge auf, in derselben Session oder in einer neuen. Ein
+Modus autorisiert nie stillschweigend einen anderen.
 
 ## Vorrang des Projekts
 

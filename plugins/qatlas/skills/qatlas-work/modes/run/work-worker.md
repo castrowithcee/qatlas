@@ -1,6 +1,6 @@
 ---
 description: >
-  Auftrag an einen Worker im Lauf der Schleife für Arbeit: die Aufgaben eines Pakets der Reihe nach
+  Auftrag an einen Worker im Lauf von qatlas-work: die Aufgaben eines Pakets der Reihe nach
   ausführen, in den genannten Grenzen bleiben und je Aufgabe knapp zurückmelden.
 ---
 
