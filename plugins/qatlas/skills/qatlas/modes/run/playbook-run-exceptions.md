@@ -21,7 +21,10 @@ Merge und externe Wirkung bleiben, wie sie beim Start galten.
 ## Ende eines Subagents
 
 - **Lead `done` mit `rest`:** Starte für dasselbe Paket einen Nachfolger mit genau den Tasks aus `rest`. Er
-  zählt nicht gegen die Paketgrenze.
+  zählt nicht gegen die Paketgrenze. Teile vorher den `rest` in seiner Reihenfolge mit `pack` in Abschnitte
+  wie die Kandidaten in Schritt 3 von [Tasks auswählen](playbook-task-selection.md). Nennt die Ausgabe
+  `sections`, ergänze im Auftrag des Nachfolgers den Abschnitts-Hinweis aus „Pakete bilden“ dort mit dem
+  ersten Abschnitt.
 - **Lead endet ohne `done`:** Protokolliere es mit `<run> done --package <package> --rest <id,id,...>` für die
   Tasks des Pakets, die `report` nicht als `integrated` führt, und starte einen Nachfolger wie bei `rest`.
   Endet auch er ohne `done`, bleiben nie begonnene Tasks `ready`. Sichere nur Tasks mit eigener Arbeit, wie
