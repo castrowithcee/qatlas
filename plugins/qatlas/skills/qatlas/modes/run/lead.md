@@ -117,7 +117,7 @@ anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` 
    die Erprobung fehlt. Räume nach „Integrieren“ im Git-Workflow auf.
 
 Solange du nur wartest, auf Status oder Landung eines Pull Requests, auf einen Worker oder auf eine lange
-eigene Prüfung, darfst du einen nachweislich unabhängigen Task dieses Pakets von der aktuellen `<basis>` aus
+eigene Prüfung, darfst du einen nachweislich unabhängigen Task deines Auftrags von der aktuellen `<basis>` aus
 beginnen oder einen abhängigen vorbauen. Gib einem Konflikt oder roten Status am wartenden Pull Request
 Vorrang: Sichere den laufenden Task am nächsten geprüften Meilenstein als Checkpoint, bearbeite den Befund,
 lande und mach danach weiter.
