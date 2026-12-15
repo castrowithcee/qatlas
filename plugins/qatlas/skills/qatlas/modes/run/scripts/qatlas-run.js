@@ -15,7 +15,9 @@
 //     Distributes tasks over packages by size; reads and writes no run file. One --group per task or per set of
 //     tasks that must stay together, in their order; --solo gives its tasks a package of their own, placed first.
 //     Sizes: the keys of SIZE_POINTS. --limit is the highest number of packages to form, 0 for none.
-//     Output: {"packages":[{"tasks","points"}],"rest":[id,...]}; rest is what fits no package, in its order.
+//     Output: {"packages":[{"tasks","points"[,"sections"]}],"rest":[id,...]}; rest is what fits no package, in its
+//     order. A package above PACKAGE_POINTS gets sections: its tasks in order, cut at task boundaries into runs
+//     of at most PACKAGE_POINTS (a single larger task alone), one lead after another.
 //   qatlas-run.js plan --repo <root> --package <package> --tasks <id,id,...>
 //   qatlas-run.js ask --repo <root> --package <package> --question <text> [--timeout <s>]
 //     Waits 100 s for the answer unless --timeout says otherwise.
@@ -47,9 +49,11 @@
 //     If ~/.qatlas/plugins/hooks/run-end.js exists, runs it once with node and one JSON line on stdin: {"event":"run-end","project","repo","text","duration","tasks","integrated",
 //     "decisions","risks","drafts"}. The file is the switch; a failing or slow hook never fails close.
 //     Output: {"closed":true,"hook":"none"|"ok"|"failed"|"skipped"[,"detail"]}; "skipped" on a repeated close.
-//   qatlas-run.js cut --repo <root> [--code-repo <path>] --branch <branch> --base <ref> [--exception <reason>]
-//     Squash cut check before the first push: exactly one non-merge commit over the base; --exception accepts
-//     more for a justified reason and echoes it.
+//   qatlas-run.js cut --repo <root> [--code-repo <path>] --branch <branch> --base <ref> --method <merge|squash|rebase>
+//     [--exception <reason>]
+//     Cut check before the first push, --method is the merge form of the run (no default): squash needs exactly
+//     one non-merge commit over the base, the other forms at least one; --exception accepts more for a justified
+//     reason and echoes it.
 //   qatlas-run.js stop-hook
 //     Stop hook of the host, input on stdin (no --repo). Blocks a stop once while the run of this session is
 //     not closed and no background work runs; allows it silently (exit 0) in every other case and on any error.
@@ -75,6 +79,7 @@ const TASK_ID = /^[A-Za-z0-9#_][A-Za-z0-9#_-]*$/;
 const BLOCK_BYTES = 64000;
 const SIZE_POINTS = { 'sehr-klein': 1, klein: 5, mittel: 10, groß: 25 };
 const PACKAGE_POINTS = 50;
+const MERGE_METHODS = ['merge', 'squash', 'rebase'];
 
 const opts = process.argv.slice(3);
 const command = process.argv[2];
@@ -200,7 +205,7 @@ function packageLimit(raw) {
 }
 
 // First fit in the given order: a group goes to the first package it does not overfill, else to a new one.
-// A group above PACKAGE_POINTS therefore ends up alone.
+// A group above PACKAGE_POINTS therefore ends up alone and is worked in sections.
 function pack() {
   const limit = packageLimit(need('--limit')[0]);
   const sizes = Object.keys(SIZE_POINTS).join(', ');
@@ -218,7 +223,7 @@ function pack() {
       seen.add(id);
       return { id, points: SIZE_POINTS[size] };
     });
-    groups.push({ solo: name === '--solo', ids: tasks.map(t => t.id), points: tasks.reduce((sum, t) => sum + t.points, 0) });
+    groups.push({ solo: name === '--solo', tasks, ids: tasks.map(t => t.id), points: tasks.reduce((sum, t) => sum + t.points, 0) });
   });
   if (!groups.length) fail('Missing: --group or --solo', 2);
   const packages = [];
@@ -227,10 +232,22 @@ function pack() {
   for (const group of [...groups.filter(g => g.solo), ...groups.filter(g => !g.solo)]) {
     const fit = group.solo ? null : packages.find(p => !p.solo && p.points + group.points <= PACKAGE_POINTS);
     if (fit) { fit.tasks.push(...group.ids); fit.points += group.points; }
-    else if (room()) packages.push({ solo: group.solo, tasks: [...group.ids], points: group.points });
+    else if (room()) packages.push({ solo: group.solo, tasks: [...group.ids], points: group.points, sized: group.tasks });
     else rest.push(...group.ids);
   }
-  out({ packages: packages.map(({ tasks, points }) => ({ tasks, points })), rest });
+  out({ packages: packages.map(({ tasks, points, sized }) => (points > PACKAGE_POINTS
+    ? { tasks, points, sections: sections(sized) } : { tasks, points })), rest });
+}
+
+function sections(tasks) {
+  const cut = [];
+  let points = 0;
+  for (const task of tasks) {
+    if (!cut.length || points + task.points > PACKAGE_POINTS) { cut.push([]); points = 0; }
+    cut[cut.length - 1].push(task.id);
+    points += task.points;
+  }
+  return cut;
 }
 
 function plan() {
@@ -506,11 +523,14 @@ function checkCut(repo, given, tip, label, exception, bad, squash = true) {
 function cut(repo) {
   const bad = message => fail('Cut rejected: ' + message, 2);
   const [branch, base] = need('--branch', '--base');
+  // No default: the form decides how many commits a pull request may carry.
+  const method = flag('--method');
+  if (!MERGE_METHODS.includes(method)) bad('--method must be one of ' + MERGE_METHODS.join(', ') + '.');
   const exception = flag('--exception');
   if (opts.includes('--exception') && !(exception && exception.trim())) bad('--exception needs a non-empty reason.');
   resolveCommit(repo, branch, 'branch', bad);
   resolveCommit(repo, base, 'base', bad);
-  checkCut(repo, base, branch, `branch ${branch}`, exception === null ? undefined : exception, bad);
+  checkCut(repo, base, branch, `branch ${branch}`, exception === null ? undefined : exception, bad, method === 'squash');
   out({ result: 'ok', branch, base, ...(exception ? { exception } : {}) });
 }
 

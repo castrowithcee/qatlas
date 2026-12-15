@@ -91,8 +91,9 @@ anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` 
    aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser
    Merge-Commit ist keine fremde Änderung. Führe auf diesem Stand die schnellen Prüfungen aus der
    Teststrategie des Projekts aus.
-2. **Zuschnitt:** Prüfe bei Squash-Merge den Zuschnitt vor dem ersten Push mit `<run> cut --branch
-   <task-branch> --base <basis>`. Ergänze bei einer Ausnahme von der Zuschnittsregel `--exception <Grund>`.
+2. **Zuschnitt:** Prüfe den Zuschnitt vor dem ersten Push mit `<run> cut --branch <task-branch> --base
+   <basis> --method <Form>`, mit der Merge-Form aus der `regel` des Laufs als `merge`, `squash` oder
+   `rebase`. Ergänze bei einer Ausnahme von der Zuschnittsregel `--exception <Grund>`.
 3. **Pull Request:** Pushe, öffne den Pull Request und lande ihn nach „Integration über Pull Requests“.
 4. **Konflikt:** Prüfe vor jeder Landung mit `<tools> probe --branch <task-branch> --base <basis>`, ob der
    Pull Request konfliktfrei auf die Basis geht. Zeigt es einen Konflikt, auch einen, der erst nach dem Push
@@ -117,7 +118,7 @@ anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` 
    die Erprobung fehlt. Räume nach „Integrieren“ im Git-Workflow auf.
 
 Solange du nur wartest, auf Status oder Landung eines Pull Requests, auf einen Worker oder auf eine lange
-eigene Prüfung, darfst du einen nachweislich unabhängigen Task dieses Pakets von der aktuellen `<basis>` aus
+eigene Prüfung, darfst du einen nachweislich unabhängigen Task deines Auftrags von der aktuellen `<basis>` aus
 beginnen oder einen abhängigen vorbauen. Gib einem Konflikt oder roten Status am wartenden Pull Request
 Vorrang: Sichere den laufenden Task am nächsten geprüften Meilenstein als Checkpoint, bearbeite den Befund,
 lande und mach danach weiter.
@@ -149,11 +150,12 @@ geht, bring den vorgebauten Task bis zu einem geprüften Stand, sichere ihn als 
 Checkpoints“ im Git-Workflow und setze ihn auf `ready`. Ein folgender Lauf setzt dort fort. Nimm ihn nicht in
 `--rest`, denn auch ein Nachfolger könnte ihn in diesem Lauf nicht landen.
 
-Beende deine Arbeit, wenn jeder Task abgeschlossen, an `review` übergeben, auf `waiting` gesetzt, als
-vorgebauter Task gesichert oder durch einen gescheiterten Task blockiert ist, oder wenn du nach einer
+Beende deine Arbeit, wenn jeder Task deines Auftrags abgeschlossen, an `review` übergeben, auf `waiting`
+gesetzt, als vorgebauter Task gesichert oder durch einen gescheiterten Task blockiert ist, oder wenn du nach einer
 Verdichtung keinen neuen Task beginnst. Protokolliere dein Ende mit `<run> done`, bei einer Verdichtung mit
 `--text "Kontext verdichtet"`, mit `--rest <id,id,...>` für die Tasks, die du weder abgeschlossen noch auf
-`review` oder `waiting` gesetzt hast. Ein Task, den nur ein gescheiterter Task blockiert, bleibt `ready` und
+`review` oder `waiting` gesetzt hast, einschließlich der Tasks, die dein Auftrag einem späteren Abschnitt
+zuweist. Ein Task, den nur ein gescheiterter Task blockiert, bleibt `ready` und
 kommt nicht in `--rest`, denn auch ein Nachfolger könnte ihn in diesem Lauf nicht ausführen. Halte deine Schlussmeldung bei wenigen Zeilen: je Task abgeschlossen,
 an `review` übergeben, auf `waiting` gesetzt, vorgebaut gesichert oder Rest, für jeden vorgebauten und jeden
 Rest-Task Branch und Worktree. Alles andere steht im Protokoll. Führst du als Supervisor das Paket selbst,

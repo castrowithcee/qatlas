@@ -439,26 +439,41 @@ try {
 
   // Two milestones: cut rejects before the first push.
   c = setup('cut', { extra: ['d.txt'] });
-  const cutRun = (cc, branch = 'task') => spawnSync(process.execPath, [runner, 'cut', '--repo', cc.repo, '--branch', branch,
-    '--base', 'main'], { encoding: 'utf8', env: env(cc.stubDir) });
+  const cutRun = (cc, branch = 'task', method = 'squash') => spawnSync(process.execPath, [runner, 'cut', '--repo', cc.repo,
+    '--branch', branch, '--base', 'main', '--method', method], { encoding: 'utf8', env: env(cc.stubDir) });
   r = cutRun(c);
   assert.strictEqual(r.status, 2);
   assert.match(r.stderr, /Cut rejected: branch task has 2 non-merge commits over main/);
   assert.ok(!fs.existsSync(path.join(c.repo, '.qatlas')));
   const cutWith = (...more) => spawnSync(process.execPath, [runner, 'cut', '--repo', c.repo, '--branch', 'task',
     '--base', 'main', ...more], { encoding: 'utf8', env: env(c.stubDir) });
-  r = cutWith('--exception', 'tests travel with the refactoring');
+  r = cutWith('--method', 'squash', '--exception', 'tests travel with the refactoring');
   assert.strictEqual(r.status, 0, r.stderr);
   assert.strictEqual(json(r).exception, 'tests travel with the refactoring');
-  assert.strictEqual(cutWith('--exception', ' ').status, 2);
+  assert.strictEqual(cutWith('--method', 'squash', '--exception', ' ').status, 2);
+  // Merge-commit and rebase forms keep the task's own commit cut: several commits pass without an exception.
+  for (const method of ['merge', 'rebase']) {
+    r = cutRun(c, 'task', method);
+    assert.strictEqual(r.status, 0, r.stderr);
+    assert.strictEqual(json(r).result, 'ok');
+  }
+  // No default form: a missing or unknown --method is rejected.
+  r = cutWith();
+  assert.strictEqual(r.status, 2);
+  assert.match(r.stderr, /--method must be one of merge, squash, rebase/);
+  r = cutRun(c, 'task', 'fast-forward');
+  assert.strictEqual(r.status, 2);
+  assert.match(r.stderr, /--method must be one of merge, squash, rebase/);
   c = setup('cut-ok');
   r = cutRun(c);
   assert.strictEqual(r.status, 0, r.stderr);
   assert.strictEqual(json(r).result, 'ok');
   assert.ok(!fs.existsSync(path.join(c.repo, '.qatlas')));
-  r = cutRun(c, 'main');
-  assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /0 non-merge commits/);
+  for (const method of ['merge', 'squash', 'rebase']) {
+    r = cutRun(c, 'main', method);
+    assert.strictEqual(r.status, 2);
+    assert.match(r.stderr, /0 non-merge commits/);
+  }
   assert.strictEqual(cutRun(c, '-x').status, 2);
 
   // A local base that lags behind its upstream is cut against the upstream; without one it stays local.
@@ -485,7 +500,7 @@ try {
     return { ...code, ops, codeDir: path.join(ops, 'x') };
   };
   const hand = (e, ...more) => spawnSync(process.execPath, [runner, 'cut', '--repo', e.ops, '--branch', 'task',
-    '--base', 'main', ...more], { encoding: 'utf8', env: env(e.stubDir) });
+    '--base', 'main', '--method', 'squash', ...more], { encoding: 'utf8', env: env(e.stubDir) });
   c = embedded('embed-bad', ['d.txt']);
   r = hand(c, '--code-repo', c.codeDir);
   assert.strictEqual(r.status, 2);
@@ -535,13 +550,18 @@ try {
     refused(/already planned/, 'plan', '--package', 'a', '--tasks', '9');
     refused(/comma-separated ids/, 'plan', '--package', 'c', '--tasks', '1,,2');
 
-    // pack: first fit by size in the given order, solo packages first, a group above the package alone.
+    // pack: first fit by size in the given order, solo packages first, a group above the package alone and in sections.
     assert.deepStrictEqual(ok('pack', '--limit', '4', '--group', '1:klein', '--group', '2:mittel,3:groß', '--solo', '9:groß',
       '--group', '4:groß', '--group', '5:sehr-klein', '--group', '6:groß,7:groß,8:groß'), {
       packages: [{ tasks: ['9'], points: 25 }, { tasks: ['1', '2', '3', '5'], points: 41 }, { tasks: ['4'], points: 25 },
-        { tasks: ['6', '7', '8'], points: 75 }],
+        { tasks: ['6', '7', '8'], points: 75, sections: [['6', '7'], ['8']] }],
       rest: [],
     });
+    // A long chain keeps its order across sections of at most one package each; a cut never splits a task.
+    assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', 'a:groß,b:groß,c:groß,d:groß,e:groß').packages,
+      [{ tasks: ['a', 'b', 'c', 'd', 'e'], points: 125, sections: [['a', 'b'], ['c', 'd'], ['e']] }]);
+    assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', 'a:mittel,b:groß,c:mittel,d:klein,e:mittel').packages[0].sections,
+      [['a', 'b', 'c', 'd'], ['e']]);
     // The limit leaves what fits no package in rest; five very small tasks weigh one small task.
     assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', '1:gross,2:gross', '--group', '3:klein', '--group', '4:Sehr klein'),
       { packages: [{ tasks: ['1', '2'], points: 50 }], rest: ['3', '4'] });

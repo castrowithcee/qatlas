@@ -15,9 +15,10 @@ description: >
 3. **Shape:** `qatlas shape` hält bestätigtes Wissen aus dem geklärten Gesprächskontext fest und schneidet
    kleine, ausführungsreife Tasks zu. Ist ein Thema noch unreif, klärt es dieses selbst im Gespräch. Vor dem
    Anlegen legt es dir einmal vor, was dazugehört und was nicht.
-   `qatlas shape <Datei>` tut das für eine Datei. Es schneidet ausführungsreif, was als Nächstes dran ist,
-   darin über alle berührten Bereiche zugleich, damit parallel gearbeitet werden kann, und hält weiter
-   Entferntes je Bereich als Epic im Planungssystem fest. Ist ein Issue nur eine Idee oder widerspricht es
+   `qatlas shape <Datei>` tut das für eine Datei. Es schneidet zuerst ausführungsreif, was als Nächstes dran
+   ist, darin über alle berührten Bereiche zugleich, damit parallel gearbeitet werden kann, und darüber hinaus,
+   solange es den Gegenstand gut genug versteht. Nur den Rest hält es je Bereich als Epic im Planungssystem
+   fest. Ist ein Issue nur eine Idee oder widerspricht es
    dem Projektwissen, fragt es zuerst, ob es überhaupt umgesetzt wird. `qatlas shape <Task>` und
    `qatlas shape backlog` sind Backlog Refinement: Entwürfe und Issues ohne Status reifen, offene Epics werden
    weiter geschnitten.
