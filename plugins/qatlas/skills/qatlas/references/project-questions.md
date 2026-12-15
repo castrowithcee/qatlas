@@ -12,7 +12,7 @@ nur, wo die Antwort steht.
 | Frage | Ort der Antwort |
 |---|---|
 | Was soll das Projekt sein, und was nicht? | `PROJECT.md` |
-| Welches Ziel kommt als Nächstes, in welcher Reihenfolge und warum? | `ROADMAP.md` |
+| Was steht im Fokus, und welche Reihenfolgen sind zwingend? | `ROADMAP.md` |
 | Was muss ein Zuschnitt mitziehen? | `PLANNING.md` |
 | Wo liegt die Planung, und woran zeigt sie einen Status und den Bereich eines Tasks? | `backlog/BACKLOG.md` |
 | In welchem Repo liegt der Code, den ein Task ändert? | `AGENTS.md` oder `ARCHITECTURE.md` |

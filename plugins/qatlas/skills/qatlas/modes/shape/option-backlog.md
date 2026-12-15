@@ -15,8 +15,8 @@ ausdrücklich nennt.
 
 1. Löse den Scope im maßgeblichen Planungssystem auf: einen Task, ein Projekt oder eine andere Teilmenge,
    die das Planungssystem eindeutig bestimmt. Frage nicht nach einem Scope, nur weil keiner angegeben wurde.
-2. Bilde aus den Entwürfen und Issues ohne Status die Gesprächs-Queue, in der Reihenfolge einer vorhandenen
-   `ROADMAP.md`, sonst in inhaltlich sinnvoller.
+2. Bilde aus den Entwürfen und Issues ohne Status die Gesprächs-Queue: zuerst den Fokus einer vorhandenen
+   `ROADMAP.md` unter Einhaltung ihrer festen Reihenfolgen, sonst in inhaltlich sinnvoller Reihenfolge.
 3. Lies einen Task erst vollständig, wenn er an der Reihe ist. Halte bei großem Bestand nur einen sinnvollen
    Ausschnitt und den aktuellen Task im Kontext. Die Größe des Bestands ist kein Grund, nach der Übersicht
    aufzuhören oder Entwürfe ungeprüft zu überspringen.

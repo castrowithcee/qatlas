@@ -37,7 +37,7 @@ nicht ohnehin durchsetzen.
 | Datei | Aufgabe | Standard-Lesebedingung | Standard-`edit` |
 |---|---|---|---|
 | `PROJECT.md` | was das Projekt sein soll: Zweck, Zielgruppe, Zielbild, Nicht-Ziele und bindende Produktentscheidungen mit ihrem Grund | vor dem Klären, Planen oder Zuschneiden von Arbeit | `locked` |
-| `ROADMAP.md` | was als Nächstes entstehen soll: je Bereich die anstehenden Ziele, ihre Reihenfolge und der Grund dafür, ohne Tasks und ohne Stand | vor der Wahl, was als Nächstes geklärt, geschnitten oder umgesetzt wird | `shared` |
+| `ROADMAP.md` | wohin das Projekt gerade will: die Wirkungen im Fokus und die zwingenden Reihenfolgen, je mit Grund, ohne Tasks und ohne Stand | vor der Wahl, was als Nächstes geklärt, geschnitten oder umgesetzt wird | `shared` |
 | `PLANNING.md` | was beim Planen und Zuschneiden mitzudenken ist: Kopplungen zwischen Teilen des Projekts, mitzuziehende Flächen, wiederkehrende und externe Abhängigkeiten und Pflichtteile der Abnahmekriterien | vor dem Klären, Planen oder Zuschneiden von Arbeit | `locked` |
 | `CONVENTIONS.md` | wie gearbeitet wird: Codestil, Benennung, Muster, Ablage, verbotene Praktiken | vor dem Schreiben von Code oder Dateien | `locked` |
 | `ARCHITECTURE.md` | wie das System gebaut ist: Module, Datenflüsse, Abhängigkeiten, Grenzen und die Bereiche, in denen parallel gearbeitet werden kann, mit dem Grund jeder bindenden Entscheidung | vor dem Ändern von Struktur, Modulen oder Schnittstellen | `shared` |
@@ -68,16 +68,17 @@ ohne es nicht verständlich ist. Die Tatsache hinter einer Anweisung, etwa ein g
 oder eine Prüfvorgabe, steht in der reservierten Datei, zu deren Aufgabe sie gehört, und `PLANNING.md` nennt
 nur die Folge für den Zuschnitt.
 
-`ROADMAP.md` nennt nur, was noch ansteht, in der Reihenfolge, in der es drankommt. Die Bereiche selbst stehen
-in `ARCHITECTURE.md`. Ein Projekt ohne Bereiche führt seine Ziele ohne diese Gliederung.
+`ROADMAP.md` nennt nur zwei bis drei Wirkungen, die gerade im Fokus stehen, ohne Rangfolge untereinander,
+und die Reihenfolgen, die zwingend sind, je mit Grund. Alles Übrige ist beweglich und ordnet die Priorität im
+Planungssystem. Sie ist eine Richtung, keine Abfolge von Etappen.
 
 - Sie nennt weder Tasks noch einen Stand. Wie weit ein Bereich ist, liest du bei Bedarf im Planungssystem
   ab, über das Merkmal, das die Bindung für Bereiche nennt. Die Reihenfolge der Tasks bleibt die des
   Planungssystems.
-- Ändere Ziele und ihre Reihenfolge nur auf Entscheidung des Nutzers.
-- Ein Ziel bleibt stehen, bis es erreicht ist, und wird dann entfernt, nicht als erledigt markiert. Hat ein
-  Bereich weder offene Tasks noch ein Epic, schlage dem Nutzer vor, sein Ziel zu streichen, und streiche erst
-  nach seiner Bestätigung.
+- Ändere Fokus und feste Reihenfolgen nur auf Entscheidung des Nutzers.
+- Eine Wirkung oder Reihenfolge bleibt stehen, bis sie erreicht ist, und wird dann entfernt, nicht als
+  erledigt markiert. Bestehen für eine Wirkung im Fokus weder offene Tasks noch ein Epic, schlage dem Nutzer
+  vor, sie zu streichen, und streiche erst nach seiner Bestätigung.
 
 Fehlt `PROJECT.md` in einem eingerichteten Projekt, entsteht sie im Gespräch, in neuen wie in bestehenden
 Projekten nach derselben Regel: Verfahren und Bestätigung stehen unter `PROJECT.md` in
