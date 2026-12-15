@@ -64,8 +64,8 @@ Zweifel am Nutzen oder ein Issue, das sich erkennbar nur als Idee oder Vorschlag
 `Herkunft: mit dem Nutzer zugeschnitten` nicht trägt. Sonst kläre direkt, wie es umgesetzt wird.
 
 Schreibe diese Zeile nur in einen Task oder ein Epic, dessen Umsetzung der Nutzer in diesem Zuschnitt und für
-dieses Projekt bestätigt hat, etwa über die Vorlage vor dem Anlegen. Ein Issue, das du nebenbei oder für ein
-anderes Projekt anlegst, trägt sie nie. Sie erspart nur die Frage, nicht die Prüfung: Ein Widerspruch zum
+dieses Projekt im Gespräch bestätigt hat, einzeln oder mit dem Vorhaben. Ein Issue, das du nebenbei oder für
+ein anderes Projekt anlegst, trägt sie nie. Sie erspart nur die Frage, nicht die Prüfung: Ein Widerspruch zum
 Projektwissen bringt die Frage auch bei ihr zuerst.
 
 ## Herkunft
