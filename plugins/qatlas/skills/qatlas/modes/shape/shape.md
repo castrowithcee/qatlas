@@ -56,13 +56,13 @@ Besprich einzeln an jedem Task, was an ihm offen ist, und lege ihn danach ohne w
 Gelegenheit gegenzusteuern.
 
 - **Offen:** eine Entscheidung, die nach eigener Prüfung bleibt, jede Stelle, an der du zwischen zwei Lesarten
-  gewählt hast, und jedes Ziel, jeder Ausschluss und jeder Vorbehalt ohne Quelle. Lege eine Entscheidung als
-  Karte vor und die Lesarten eines Tasks zusammen in einer Nachricht. Hebe nichts davon für eine Sammelliste
-  über mehrere Tasks auf.
-- **Lesarten:** Eine bestätigte gilt als Aussage des Nutzers. Eine abgelehnte steht nicht im Task, weder als
-  Ziel noch als Ausschluss.
-- **Nichts offen:** Tragen Gespräch, Quelle oder Projektkontext einen Task vollständig, lege ihn ohne Vorlage
-  an.
+  gewählt hast, und jede Ergänzung ohne Quelle, etwa ein Ziel, ein Umfang, ein Ausschluss, ein
+  Abnahmekriterium oder ein Vorbehalt. Lege eine Entscheidung als Karte vor und die Lesarten und Ergänzungen
+  eines Tasks zusammen in einer Nachricht. Hebe nichts davon für eine Sammelliste über mehrere Tasks auf.
+- **Antwort:** Eine bestätigte Lesart oder Ergänzung gilt als Aussage des Nutzers. Eine abgelehnte steht in
+  keiner Form im Task.
+- **Nichts offen:** Tragen Gespräch, Quelle oder Projektkontext einen Task vollständig, lege ihn ohne
+  Rückfrage an.
 - **Erneut besprechen:** Komme auf einen besprochenen Task nur zurück, wenn eine spätere Entscheidung ihn
   verändert, und nur mit dem, was sich an ihm ändert. Passe ihn danach an, auch wenn er schon angelegt ist.
 - **Keine Sammelbestätigung:** Lege den Umfang weder vor dem Anlegen noch am Ende zusammengefasst zur

@@ -57,13 +57,13 @@ Bestätigung an. Der Nutzer liest die Aufgaben in der Regel nicht: Dieses Gespr�
 gegenzusteuern. `draft` bleibt nur, was das Gespräch nicht beantworten kann.
 
 - **Offen:** eine Entscheidung, die nach eigener Prüfung bleibt, jede Stelle, an der du zwischen zwei Lesarten
-  gewählt hast, und jedes Ziel, jeder Ausschluss und jeder Vorbehalt ohne Quelle. Lege eine Entscheidung als
-  Karte vor und die Lesarten einer Aufgabe zusammen in einer Nachricht. Hebe nichts davon für eine Sammelliste
-  über mehrere Aufgaben auf.
-- **Lesarten:** Eine bestätigte gilt als Aussage des Nutzers. Eine abgelehnte steht nicht in der Aufgabe, weder
-  als Ziel noch als Ausschluss.
-- **Nichts offen:** Tragen Gespräch, Quelle oder Projektkontext eine Aufgabe vollständig, lege sie ohne Vorlage
-  an.
+  gewählt hast, und jede Ergänzung ohne Quelle, etwa ein Ziel, ein Umfang, ein Ausschluss, ein
+  Abnahmekriterium oder ein Vorbehalt. Lege eine Entscheidung als Karte vor und die Lesarten und Ergänzungen
+  einer Aufgabe zusammen in einer Nachricht. Hebe nichts davon für eine Sammelliste über mehrere Aufgaben auf.
+- **Antwort:** Eine bestätigte Lesart oder Ergänzung gilt als Aussage des Nutzers. Eine abgelehnte steht in
+  keiner Form in der Aufgabe.
+- **Nichts offen:** Tragen Gespräch, Quelle oder Projektkontext eine Aufgabe vollständig, lege sie ohne
+  Rückfrage an.
 - **Erneut besprechen:** Komme auf eine besprochene Aufgabe nur zurück, wenn eine spätere Entscheidung sie
   verändert, und nur mit dem, was sich an ihr ändert. Passe sie danach an, auch wenn sie schon angelegt ist.
 - **Keine Sammelbestätigung:** Lege den Umfang weder vor dem Anlegen noch am Ende zusammengefasst zur
