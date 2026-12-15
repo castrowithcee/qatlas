@@ -16,7 +16,7 @@ weiß die nächste Sitzung, der andere Agent und das zweite Gerät, was im Proje
 | Parallele Agenten überschreiben sich | Jede Aufgabe bekommt einen eigenen Arbeitsbaum und einen eigenen Pull Request |
 | Zugangsdaten rutschen in einen Commit | Eine Prüfung sucht vor jedem Commit nach Zugangsdaten und personenbezogenen Daten |
 
-Drei Dinge gelten immer:
+Immer gilt:
 
 - Deine Anweisungen und die des Projekts gehen vor.
 - Von selbst wirkt nur Kontext. Werkzeuge und Modi startest du.
