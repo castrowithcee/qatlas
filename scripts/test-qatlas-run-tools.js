@@ -704,6 +704,8 @@ try {
     fs.chmodSync(outside, 0o555);
     fs.mkdirSync(sealed, { recursive: true });
     fs.writeFileSync(path.join(sealed, 'f'), '');
+    // Only Linux file systems accept a name that is no valid UTF-8.
+    if (process.platform === 'linux') fs.writeFileSync(Buffer.concat([Buffer.from(sealed + path.sep), Buffer.from([0x4d, 0xfc])]), '');
     fs.symlinkSync(outside, path.join(sealed, 'link'));
     fs.chmodSync(sealed, 0o555);
     fs.chmodSync(path.dirname(sealed), 0o555);

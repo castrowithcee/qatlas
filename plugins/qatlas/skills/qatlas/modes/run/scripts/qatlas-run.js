@@ -173,11 +173,14 @@ const closed = all => all.some(e => e.type === 'close');
 // The begin or resume that last took control of the run.
 const controller = all => all.filter(e => e.type === 'begin' || e.type === 'resume').pop();
 
-// lstat keeps symlinks out: their targets lie outside run/tmp.
+// lstat keeps symlinks out: their targets lie outside run/tmp. Best effort per entry, such as a name that is no
+// valid UTF-8 or a folder of another owner: whether it blocks the removal shows the next rmSync.
 function makeFoldersWritable(file) {
-  if (!fs.lstatSync(file).isDirectory()) return;
-  fs.chmodSync(file, 0o700);
-  fs.readdirSync(file).forEach(name => makeFoldersWritable(path.join(file, name)));
+  try {
+    if (!fs.lstatSync(file).isDirectory()) return;
+    fs.chmodSync(file, 0o700);
+    fs.readdirSync(file).forEach(name => makeFoldersWritable(path.join(file, name)));
+  } catch { /* see above */ }
 }
 
 // rmSync cannot empty a read-only folder, as the Go module cache leaves them.
