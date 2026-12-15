@@ -508,7 +508,9 @@ function checkCut(repo, given, tip, label, exception, bad, squash = true) {
 // The cut check alone, before the first push; writes no run files.
 function cut(repo) {
   const bad = message => fail('Cut rejected: ' + message, 2);
-  const [branch, base, method] = need('--branch', '--base', '--method');
+  const [branch, base] = need('--branch', '--base');
+  // No default: the form decides how many commits a pull request may carry.
+  const method = flag('--method');
   if (!MERGE_METHODS.includes(method)) bad('--method must be one of ' + MERGE_METHODS.join(', ') + '.');
   const exception = flag('--exception');
   if (opts.includes('--exception') && !(exception && exception.trim())) bad('--exception needs a non-empty reason.');

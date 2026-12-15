@@ -460,7 +460,7 @@ try {
   // No default form: a missing or unknown --method is rejected.
   r = cutWith();
   assert.strictEqual(r.status, 2);
-  assert.match(r.stderr, /Missing: --method/);
+  assert.match(r.stderr, /--method must be one of merge, squash, rebase/);
   r = cutRun(c, 'task', 'fast-forward');
   assert.strictEqual(r.status, 2);
   assert.match(r.stderr, /--method must be one of merge, squash, rebase/);
