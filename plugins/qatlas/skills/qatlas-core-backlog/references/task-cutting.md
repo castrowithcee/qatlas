@@ -113,10 +113,13 @@ können, ohne dieselben Stellen zu ändern. Ein Vorhaben mit einem Bereich über
   füllen](../../qatlas-core-filing/references/playbook-reserved-files.md) an. In einem Projekt ohne Code sind
   Bereiche Themen oder Ordner.
 - Nenne in jedem Task seinen Bereich und setze das Merkmal, das die Bindung für Bereiche nennt.
-- Schneide ausführungsreif, was als Nächstes dran ist: das nächste Ziel einer vorhandenen `ROADMAP.md`,
-  sonst, was sich ohne weitere große Klärung mit guter Qualität schneiden lässt. Ein überschaubares Vorhaben
-  schneidest du ganz. Alles darüber hinaus hältst du je Bereich als Epic fest, weil zu früh geschnittene Tasks
-  unklar und zu groß bleiben und im Lauf Fragen aufwerfen.
+- Schneide zuerst ausführungsreif, was als Nächstes dran ist: den Fokus einer vorhandenen `ROADMAP.md` unter
+  Einhaltung ihrer festen Reihenfolgen, sonst, was sich ohne weitere große Klärung mit guter Qualität
+  schneiden lässt. Ein überschaubares Vorhaben schneidest du ganz.
+- Schneide darüber hinaus weiter, solange der Gegenstand ausreichend verstanden ist und dein Kontext Platz
+  hat, ohne dass die Qualität leidet, weil eine spätere Session denselben Kontext sonst teuer neu aufbaut.
+  Halte nur den Rest je Bereich als Epic fest, weil zu früh geschnittene Tasks unklar und zu groß bleiben und
+  im Lauf Fragen aufwerfen.
 - Schneide innerhalb dieses Horizonts in die Breite: Tasks aus allen Bereichen, die er berührt, und nicht nur
   den nächsten Schritt eines Bereichs.
 - Lege eine Schnittstelle zwischen zwei Bereichen als Vertrag fest, wo nötig in einem eigenen frühen Task mit
