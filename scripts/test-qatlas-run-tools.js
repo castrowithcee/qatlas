@@ -695,6 +695,27 @@ try {
     assert.strictEqual(archives(), 2);
     assert.deepStrictEqual(ok('report').packages, {});
 
+    // A read-only folder in run/tmp, as the Go module cache leaves them, does not stop begin. The target of a
+    // symlink keeps content and mode. Root ignores the write protection, so the case proves nothing there.
+    const outside = path.join(root, 'outside');
+    const sealed = path.join(path.dirname(tmpFile), 'mod', 'sealed');
+    fs.mkdirSync(outside);
+    fs.writeFileSync(path.join(outside, 'keep'), 'keep');
+    fs.chmodSync(outside, 0o555);
+    fs.mkdirSync(sealed, { recursive: true });
+    fs.writeFileSync(path.join(sealed, 'f'), '');
+    fs.symlinkSync(outside, path.join(sealed, 'link'));
+    fs.chmodSync(sealed, 0o555);
+    fs.chmodSync(path.dirname(sealed), 0o555);
+    const sealedBegin = run('begin', '--discard');
+    const outsideMode = fs.statSync(outside).mode & 0o777;
+    // Writable again before any assertion, else the cleanup of a red run hides its message.
+    [outside, path.dirname(sealed), sealed].filter(dir => fs.existsSync(dir)).forEach(dir => fs.chmodSync(dir, 0o755));
+    assert.strictEqual(sealedBegin.status, 0, sealedBegin.stderr);
+    assert.ok(!fs.existsSync(path.dirname(path.dirname(tmpFile))), 'read-only folders are cleared');
+    assert.strictEqual(fs.readFileSync(path.join(outside, 'keep'), 'utf8'), 'keep');
+    assert.strictEqual(outsideMode, 0o555, 'a symlink target keeps its mode');
+
     // Lock: first come first served, a repeated call keeps its place, unlock and done leave the queue.
     assert.deepStrictEqual(ok('lock', '--package', 'b', '--name', 'tui'), { locked: true, name: 'tui' });
     assert.deepStrictEqual(ok('lock', '--package', 'c', '--name', 'tui', '--timeout', '0.1'),
