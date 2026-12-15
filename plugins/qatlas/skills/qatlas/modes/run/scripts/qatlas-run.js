@@ -15,7 +15,9 @@
 //     Distributes tasks over packages by size; reads and writes no run file. One --group per task or per set of
 //     tasks that must stay together, in their order; --solo gives its tasks a package of their own, placed first.
 //     Sizes: the keys of SIZE_POINTS. --limit is the highest number of packages to form, 0 for none.
-//     Output: {"packages":[{"tasks","points"}],"rest":[id,...]}; rest is what fits no package, in its order.
+//     Output: {"packages":[{"tasks","points"[,"sections"]}],"rest":[id,...]}; rest is what fits no package, in its
+//     order. A package above PACKAGE_POINTS gets sections: its tasks in order, cut at task boundaries into runs
+//     of at most PACKAGE_POINTS (a single larger task alone), one lead after another.
 //   qatlas-run.js plan --repo <root> --package <package> --tasks <id,id,...>
 //   qatlas-run.js ask --repo <root> --package <package> --question <text> [--timeout <s>]
 //     Waits 100 s for the answer unless --timeout says otherwise.
@@ -200,7 +202,7 @@ function packageLimit(raw) {
 }
 
 // First fit in the given order: a group goes to the first package it does not overfill, else to a new one.
-// A group above PACKAGE_POINTS therefore ends up alone.
+// A group above PACKAGE_POINTS therefore ends up alone and is worked in sections.
 function pack() {
   const limit = packageLimit(need('--limit')[0]);
   const sizes = Object.keys(SIZE_POINTS).join(', ');
@@ -218,7 +220,7 @@ function pack() {
       seen.add(id);
       return { id, points: SIZE_POINTS[size] };
     });
-    groups.push({ solo: name === '--solo', ids: tasks.map(t => t.id), points: tasks.reduce((sum, t) => sum + t.points, 0) });
+    groups.push({ solo: name === '--solo', tasks, ids: tasks.map(t => t.id), points: tasks.reduce((sum, t) => sum + t.points, 0) });
   });
   if (!groups.length) fail('Missing: --group or --solo', 2);
   const packages = [];
@@ -227,10 +229,22 @@ function pack() {
   for (const group of [...groups.filter(g => g.solo), ...groups.filter(g => !g.solo)]) {
     const fit = group.solo ? null : packages.find(p => !p.solo && p.points + group.points <= PACKAGE_POINTS);
     if (fit) { fit.tasks.push(...group.ids); fit.points += group.points; }
-    else if (room()) packages.push({ solo: group.solo, tasks: [...group.ids], points: group.points });
+    else if (room()) packages.push({ solo: group.solo, tasks: [...group.ids], points: group.points, sized: group.tasks });
     else rest.push(...group.ids);
   }
-  out({ packages: packages.map(({ tasks, points }) => ({ tasks, points })), rest });
+  out({ packages: packages.map(({ tasks, points, sized }) => (points > PACKAGE_POINTS
+    ? { tasks, points, sections: sections(sized) } : { tasks, points })), rest });
+}
+
+function sections(tasks) {
+  const cut = [];
+  let points = 0;
+  for (const task of tasks) {
+    if (!cut.length || points + task.points > PACKAGE_POINTS) { cut.push([]); points = 0; }
+    cut[cut.length - 1].push(task.id);
+    points += task.points;
+  }
+  return cut;
 }
 
 function plan() {

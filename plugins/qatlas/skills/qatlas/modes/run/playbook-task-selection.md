@@ -16,8 +16,12 @@ Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
    Abhängigkeiten, fachlichem Wert, früher Risikoklärung und sinnvoller Integration.
 3. Lies die gewählten Tasks nicht selbst, außer nach Schritt 4. Ein einzelner Task bildet ohne Lesen ein
    Paket. Zeigt die Übersicht für mehrere Größe, Abhängigkeiten und Kopplung, weil die Bindung Merkmale dafür
-   nennt, paketiere sie ohne Lesen. Fehlt eine dieser Angaben, gib die betroffenen Tasks einem
-   lesenden Worker mit dem Profil `standard`, der jeden dieser Tasks und seine echten Blocker vollständig
+   nennt, paketiere sie ohne Lesen. Fehlt eine dieser Angaben, lass nur lesen, was diese Runde starten kann,
+   weil Tasks späterer Runden bis dahin veralten können: Bestimme die Kandidaten der Runde mit `<run> pack`,
+   mit der Zahl der Pakete dieser Runde nach „Pakete bilden“ plus eins als `--limit` und je Task einem
+   `--group <id>:<Größe>` aus der Übersicht, `mittel` für einen Task ohne sichtbare Größe. Kandidaten sind die
+   Tasks in den Paketen der Ausgabe, ohne Tasks, deren Angaben du aus einer früheren Runde schon hast. Gib sie
+   einem lesenden Worker mit dem Profil `standard`, der jeden dieser Tasks und seine echten Blocker vollständig
    liest, keine weiteren Kandidaten, und je Task in einer Zeile zurückgibt: Abhängigkeiten, Kopplung mit
    anderen gewählten Tasks samt Grund, jede Datei, die er mit einem anderen gewählten Task teilt, mit der Art
    (dieselben Stellen umbauen, verschiedene Stellen ändern oder nur Einträge ergänzen), das Repo, dessen
@@ -64,7 +68,11 @@ Dateien und geänderte Repos aus der Übersicht, sonst aus den Angaben des lesen
   `--group` für einen Task mit eigenem Paket nach „Serielle Integration“ und der Zahl der Pakete dieser Runde
   von oben als `--limit`. Schreibe die Größe wie in der Norm, mit Bindestrich statt Leerzeichen. Die Ausgabe nennt je Paket
   seine Tasks und unter `rest`, was in kein Paket passt: Das bleibt `ready` für das Nachziehen oder spätere
-  Läufe.
+  Läufe. Nennt sie für ein Paket `sections`, ist seine Gruppe zu groß für einen Lead: Plane das Paket mit
+  allen Tasks, und jeder Abschnitt bekommt einen eigenen Lead. Ergänze im Auftrag jedes Leads dieses Pakets
+  „Bearbeite nur die Tasks <id,id,...> und gib die übrigen mit `--rest` zurück.“ mit den Tasks aus seinem
+  Rest bis zum Ende des nächsten offenen Abschnitts. Führst du das Paket selbst, gilt derselbe Hinweis für
+  dich, und den Rest übernimmt ein Lead als Nachfolger.
   Nimm weniger Tasks nur bei einer ausdrücklichen Mengenvorgabe.
 
 ## Pakete nachziehen
@@ -73,5 +81,6 @@ Die Paketgrenze ist Ziel und Deckel: Bilde so viele Pakete, wie ausführbare Tas
 Endet ein Paket, ohne dass ein Nachfolger übernimmt, wähle nach den Schritten oben erneut aus, solange die
 Paketgrenze nicht erreicht ist: aus Tasks, die inzwischen ausführbar sind, etwa weil ihr Blocker gelandet ist,
 übrigen Tasks des Scopes und `ready` angelegten neuen Tasks dieses Laufs. Nimm keinen Task, der schon in einem
-Paket dieses Laufs steht, und bilde Pakete nach „Pakete bilden“. Führst du selbst ein Paket, starte für jedes
+Paket dieses Laufs steht, lass nach Schritt 3 nur Tasks lesen, deren Angaben dir noch fehlen, und bilde Pakete
+nach „Pakete bilden“. Führst du selbst ein Paket, starte für jedes
 neue einen Lead und führe dein eigenes zu Ende.

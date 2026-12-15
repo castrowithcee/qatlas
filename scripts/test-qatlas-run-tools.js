@@ -535,13 +535,18 @@ try {
     refused(/already planned/, 'plan', '--package', 'a', '--tasks', '9');
     refused(/comma-separated ids/, 'plan', '--package', 'c', '--tasks', '1,,2');
 
-    // pack: first fit by size in the given order, solo packages first, a group above the package alone.
+    // pack: first fit by size in the given order, solo packages first, a group above the package alone and in sections.
     assert.deepStrictEqual(ok('pack', '--limit', '4', '--group', '1:klein', '--group', '2:mittel,3:groß', '--solo', '9:groß',
       '--group', '4:groß', '--group', '5:sehr-klein', '--group', '6:groß,7:groß,8:groß'), {
       packages: [{ tasks: ['9'], points: 25 }, { tasks: ['1', '2', '3', '5'], points: 41 }, { tasks: ['4'], points: 25 },
-        { tasks: ['6', '7', '8'], points: 75 }],
+        { tasks: ['6', '7', '8'], points: 75, sections: [['6', '7'], ['8']] }],
       rest: [],
     });
+    // A long chain keeps its order across sections of at most one package each; a cut never splits a task.
+    assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', 'a:groß,b:groß,c:groß,d:groß,e:groß').packages,
+      [{ tasks: ['a', 'b', 'c', 'd', 'e'], points: 125, sections: [['a', 'b'], ['c', 'd'], ['e']] }]);
+    assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', 'a:mittel,b:groß,c:mittel,d:klein,e:mittel').packages[0].sections,
+      [['a', 'b', 'c', 'd'], ['e']]);
     // The limit leaves what fits no package in rest; five very small tasks weigh one small task.
     assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', '1:gross,2:gross', '--group', '3:klein', '--group', '4:Sehr klein'),
       { packages: [{ tasks: ['1', '2'], points: 50 }], rest: ['3', '4'] });
