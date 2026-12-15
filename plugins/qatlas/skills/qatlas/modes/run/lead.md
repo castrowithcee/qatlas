@@ -91,8 +91,9 @@ anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` 
    aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser
    Merge-Commit ist keine fremde Änderung. Führe auf diesem Stand die schnellen Prüfungen aus der
    Teststrategie des Projekts aus.
-2. **Zuschnitt:** Prüfe bei Squash-Merge den Zuschnitt vor dem ersten Push mit `<run> cut --branch
-   <task-branch> --base <basis>`. Ergänze bei einer Ausnahme von der Zuschnittsregel `--exception <Grund>`.
+2. **Zuschnitt:** Prüfe den Zuschnitt vor dem ersten Push mit `<run> cut --branch <task-branch> --base
+   <basis> --method <Form>`, mit der Merge-Form aus der `regel` des Laufs als `merge`, `squash` oder
+   `rebase`. Ergänze bei einer Ausnahme von der Zuschnittsregel `--exception <Grund>`.
 3. **Pull Request:** Pushe, öffne den Pull Request und lande ihn nach „Integration über Pull Requests“.
 4. **Konflikt:** Prüfe vor jeder Landung mit `<tools> probe --branch <task-branch> --base <basis>`, ob der
    Pull Request konfliktfrei auf die Basis geht. Zeigt es einen Konflikt, auch einen, der erst nach dem Push

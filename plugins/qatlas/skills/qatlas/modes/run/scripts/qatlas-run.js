@@ -47,9 +47,11 @@
 //     If ~/.qatlas/plugins/hooks/run-end.js exists, runs it once with node and one JSON line on stdin: {"event":"run-end","project","repo","text","duration","tasks","integrated",
 //     "decisions","risks","drafts"}. The file is the switch; a failing or slow hook never fails close.
 //     Output: {"closed":true,"hook":"none"|"ok"|"failed"|"skipped"[,"detail"]}; "skipped" on a repeated close.
-//   qatlas-run.js cut --repo <root> [--code-repo <path>] --branch <branch> --base <ref> [--exception <reason>]
-//     Squash cut check before the first push: exactly one non-merge commit over the base; --exception accepts
-//     more for a justified reason and echoes it.
+//   qatlas-run.js cut --repo <root> [--code-repo <path>] --branch <branch> --base <ref> --method <merge|squash|rebase>
+//     [--exception <reason>]
+//     Cut check before the first push, --method is the merge form of the run (no default): squash needs exactly
+//     one non-merge commit over the base, the other forms at least one; --exception accepts more for a justified
+//     reason and echoes it.
 //   qatlas-run.js stop-hook
 //     Stop hook of the host, input on stdin (no --repo). Blocks a stop once while the run of this session is
 //     not closed and no background work runs; allows it silently (exit 0) in every other case and on any error.
@@ -75,6 +77,7 @@ const TASK_ID = /^[A-Za-z0-9#_][A-Za-z0-9#_-]*$/;
 const BLOCK_BYTES = 64000;
 const SIZE_POINTS = { 'sehr-klein': 1, klein: 5, mittel: 10, groß: 25 };
 const PACKAGE_POINTS = 50;
+const MERGE_METHODS = ['merge', 'squash', 'rebase'];
 
 const opts = process.argv.slice(3);
 const command = process.argv[2];
@@ -505,12 +508,13 @@ function checkCut(repo, given, tip, label, exception, bad, squash = true) {
 // The cut check alone, before the first push; writes no run files.
 function cut(repo) {
   const bad = message => fail('Cut rejected: ' + message, 2);
-  const [branch, base] = need('--branch', '--base');
+  const [branch, base, method] = need('--branch', '--base', '--method');
+  if (!MERGE_METHODS.includes(method)) bad('--method must be one of ' + MERGE_METHODS.join(', ') + '.');
   const exception = flag('--exception');
   if (opts.includes('--exception') && !(exception && exception.trim())) bad('--exception needs a non-empty reason.');
   resolveCommit(repo, branch, 'branch', bad);
   resolveCommit(repo, base, 'base', bad);
-  checkCut(repo, base, branch, `branch ${branch}`, exception === null ? undefined : exception, bad);
+  checkCut(repo, base, branch, `branch ${branch}`, exception === null ? undefined : exception, bad, method === 'squash');
   out({ result: 'ok', branch, base, ...(exception ? { exception } : {}) });
 }
 

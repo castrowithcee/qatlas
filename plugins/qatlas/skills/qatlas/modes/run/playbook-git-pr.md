@@ -50,7 +50,8 @@ Lauf. Gleiche eine Warnung des Hosts zu einem Merge damit ab.
   einen eigenen Task-Branch desselben Tasks mit eigenem Slug. Sorge dafür, dass ein vorbereitender Pull
   Request, zum Beispiel ein mechanisches Refactoring, vor der darauf aufbauenden Änderung integriert wird.
   Als Lead: Prüfe vor dem ersten Push den Zuschnitt des Pull Requests gegen die Commit-Grenze aus deiner
-  Abnahme und mit `cut`, ohne den Diff erneut zu lesen, und teile ihn vorher.
+  Abnahme und mit `cut` wie im Schritt „Zuschnitt“ deiner Rolle, ohne den Diff erneut zu lesen, und teile ihn
+  vorher.
 - **Status:** Schreibe gepushte Historie nie um und rebase nie einen gepushten Branch. Behebe einen roten
   Status mit Folge-Commits, die nicht gegen den Zuschnitt zählen.
 - **Abhängige Arbeit:** Pushe einen vorgebauten Task erst, wenn du ihn nach „Vorbauen“ in den
