@@ -173,6 +173,26 @@ const closed = all => all.some(e => e.type === 'close');
 // The begin or resume that last took control of the run.
 const controller = all => all.filter(e => e.type === 'begin' || e.type === 'resume').pop();
 
+// lstat keeps symlinks out: their targets lie outside run/tmp. Best effort per entry, such as a name that is no
+// valid UTF-8 or a folder of another owner: whether it blocks the removal shows the next rmSync.
+function makeFoldersWritable(file) {
+  try {
+    if (!fs.lstatSync(file).isDirectory()) return;
+    fs.chmodSync(file, 0o700);
+    fs.readdirSync(file).forEach(name => makeFoldersWritable(path.join(file, name)));
+  } catch { /* see above */ }
+}
+
+// rmSync cannot empty a read-only folder, as the Go module cache leaves them.
+function clearTmp(dir) {
+  const remove = () => fs.rmSync(dir, { recursive: true, force: true });
+  try { remove(); } catch (error) {
+    if (error.code !== 'EACCES' && error.code !== 'EPERM') throw error;
+    makeFoldersWritable(dir);
+    remove();
+  }
+}
+
 function begin() {
   const repo = repoKey();
   const all = events(repo);
@@ -192,7 +212,7 @@ function begin() {
     fs.renameSync(eventsFile(repo), path.join(runDir(repo, true), `events-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`));
   }
   fs.rmSync(path.join(runDir(repo, true), 'disk-low'), { force: true });
-  fs.rmSync(path.join(repo, '.qatlas', 'local', 'run', 'tmp'), { recursive: true, force: true });
+  clearTmp(path.join(repo, '.qatlas', 'local', 'run', 'tmp'));
   excludeLocal(repo);
   record(repo, 'begin', { session: process.env.CLAUDE_CODE_SESSION_ID, limit: flag('--limit') === null ? undefined : packageLimit(flag('--limit')) });
   out({ begun: true, cursor: 1 });

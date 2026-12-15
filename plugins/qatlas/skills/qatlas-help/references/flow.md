@@ -13,8 +13,9 @@ description: >
    Idee zu verwerfen. Das Ziel bleibt im Gespräch. Eine Datei entsteht nur auf deinen Wunsch.
    Mit `--check` bewerten vorab mehrere unabhängige Subagents die Idee, bevor ein Ziel geklärt wird.
 3. **Shape:** `qatlas shape` hält bestätigtes Wissen aus dem geklärten Gesprächskontext fest und schneidet
-   kleine, ausführungsreife Tasks zu. Ist ein Thema noch unreif, klärt es dieses selbst im Gespräch. Vor dem
-   Anlegen legt es dir einmal vor, was dazugehört und was nicht.
+   kleine, ausführungsreife Tasks zu. Ist ein Thema noch unreif, klärt es dieses selbst im Gespräch. Was an
+   einem Task offen ist, bespricht es einzeln an diesem Task und legt ihn danach an. Auf einen besprochenen
+   Task kommt es nur zurück, wenn eine spätere Entscheidung ihn verändert.
    `qatlas shape <Datei>` tut das für eine Datei. Es schneidet zuerst ausführungsreif, was als Nächstes dran
    ist, darin über alle berührten Bereiche zugleich, damit parallel gearbeitet werden kann, und darüber hinaus,
    solange es den Gegenstand gut genug versteht. Nur den Rest hält es je Bereich als Epic im Planungssystem

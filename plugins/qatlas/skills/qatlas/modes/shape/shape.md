@@ -49,46 +49,26 @@ Lauf. Lies jeden vollständig zum genannten Zeitpunkt:
 4. **Vor dem Abschluss:** [der Abschlussblock](../../references/playbook-closing-block.md) und, falls noch
    nicht gelesen, das Vorlegen von Entscheidungen.
 
-## Umfang vorlegen
+## Tasks besprechen
 
-Lege dem Nutzer einmal vor, was du schneiden wirst, bevor du einen neuen Task anlegst, und lege erst nach
-seiner Antwort an. Er liest die Tasks in der Regel nicht: Diese Nachricht ist seine Gelegenheit
-gegenzusteuern. Kläre vorher, was du selbst klären kannst, und jede offene Entscheidung als Karte. Reift nur
-ein bestehender Entwurf oder lässt sich ein Task vollständig aus dem Projektkontext ausführungsreif schneiden,
-entfällt die Vorlage für ihn.
+Besprich einzeln an jedem Task, was an ihm offen ist, und lege ihn danach ohne weitere Bestätigung an, als
+`ready`, wenn er ausführungsreif ist. Der Nutzer liest die Tasks in der Regel nicht: Dieses Gespräch ist seine
+Gelegenheit gegenzusteuern.
 
-Gib die Vorlage als normalen Text aus, nie in einem Code-Block:
+- **Offen:** eine Entscheidung, die nach eigener Prüfung bleibt, jede Stelle, an der du zwischen zwei Lesarten
+  gewählt hast, und jede Ergänzung ohne Quelle, etwa ein Ziel, ein Umfang, ein Ausschluss, ein
+  Abnahmekriterium oder ein Vorbehalt. Lege eine Entscheidung als Karte vor und die Lesarten und Ergänzungen
+  eines Tasks zusammen in einer Nachricht. Hebe nichts davon für eine Sammelliste über mehrere Tasks auf.
+- **Antwort:** Eine bestätigte Lesart oder Ergänzung gilt als Aussage des Nutzers. Eine abgelehnte steht in
+  keiner Form im Task.
+- **Nichts offen:** Tragen Gespräch, Quelle oder Projektkontext einen Task vollständig, lege ihn ohne
+  Rückfrage an.
+- **Erneut besprechen:** Komme auf einen besprochenen Task nur zurück, wenn eine spätere Entscheidung ihn
+  verändert, und nur mit dem, was sich an ihm ändert. Passe ihn danach an, auch wenn er schon angelegt ist.
+- **Keine Sammelbestätigung:** Lege den Umfang weder vor dem Anlegen noch am Ende zusammengefasst zur
+  Bestätigung vor. Zum Umfang berichtet der Abschluss nur, was entstanden ist.
 
-```markdown
-<Projekt> · shape · <n> Aufgaben geplant, noch nichts angelegt
-
-**1. <Thema in einfachen Worten>**
-Dazu: <was danach vorliegt oder anders ist>
-Nicht dazu: <Ausschluss> (<Herkunft>)
-Meine Lesart, nicht besprochen: a) <Ziel oder Ausschluss ohne Quelle> b) <...>
-
-Als Epic für später: <Bereich>, <Bereich>
-
-Antwort: ok, oder eine Korrektur je Nummer und Buchstabe.
-```
-
-- Halte jede Aufgabe bei wenigen Zeilen in den Worten des Nutzers. Eine leere Zeile `Dazu`, `Nicht dazu` oder
-  `Meine Lesart` entfällt.
-- `Dazu` nennt nur, was der Nutzer noch nicht entschieden oder bestätigt hat. Steht der Inhalt einer Aufgabe
-  schon fest, etwa aus einem Goal-Briefing, genügt ihre Themenzeile.
-- `Nicht dazu` nennt nur Ausschlüsse nach „Herkunft“ der Zuschnittregeln, mit der Herkunft in Worten wie „von
-  dir ausgeschlossen“ oder „Nicht-Ziel des Projekts“.
-- `Als Epic für später` nennt die Bereiche außerhalb des Horizonts der Zuschnittregeln und entfällt, wenn
-  alles geschnitten wird.
-- `Meine Lesart` nennt jede Stelle, an der du zwischen zwei Lesarten gewählt oder etwas ohne Quelle ergänzt
-  hast.
-- `ok` bestätigt auch die Lesarten. Eine bestätigte Lesart gilt als Aussage des Nutzers. Eine abgelehnte
-  steht nicht im Task, weder als Ziel noch als Ausschluss.
-- Arbeite eine Korrektur ein. Lege nur erneut vor, wenn sie ändert, welche Aufgaben entstehen.
-
-## Entscheidungen und Analyse
-
-Nur eine Entscheidung, die nach eigener Prüfung offen bleibt, geht an den Nutzer.
+## Analyse
 
 Du darfst Subagents für getrennte Analyse des Bestands, Sammeln von Nachweisen, Risikoprüfungen und eine
 unabhängige Vollständigkeitsprüfung starten. Delegiere nur unabhängige Fragen mit echtem Mehrwert. Lass

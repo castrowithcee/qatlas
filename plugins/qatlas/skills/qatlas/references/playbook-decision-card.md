@@ -58,7 +58,8 @@ Antwort: 1, 2, eine eigene Richtung oder eine Rückfrage.
 - Warte nur auf diese Antwort und kläre nur diese Entscheidung. Gehe dann ohne Zwischenbericht zur nächsten
   Karte.
 
-Bevor in `shape` ein Task existiert, lautet die erste Zeile `Initiative: <Arbeitstitel>`. Eine Absicht, die
+Bevor in `shape` ein Task existiert, lautet die erste Zeile `Initiative: <Arbeitstitel>`. Ist nur der
+besprochene Task noch nicht angelegt, entfällt in der Kopfzeile die Nummer. Eine Absicht, die
 der Nutzer erst beschreibt, klärst du im Gespräch, nicht auf einer Karte.
 
 ## Antwort festhalten
