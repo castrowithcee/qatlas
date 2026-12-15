@@ -50,37 +50,24 @@ Zeilen messen, gilt hier: Eine Aufgabe hat ein Ergebnis, das für sich abgenomme
 - **Material prüfen:** Öffne das genannte Material, bevor du eine Aufgabe ausführbar nennst. Fehlt es, ist
   die Aufgabe `waiting` mit dem Signal, das sie wieder aufnimmt.
 
-## Umfang vorlegen
+## Aufgaben besprechen
 
-Lege dem Nutzer einmal vor, was du schneiden wirst, bevor du eine neue Aufgabe anlegst, und lege erst nach
-seiner Antwort an. Er liest die Aufgaben in der Regel nicht: Diese Nachricht ist seine Gelegenheit
-gegenzusteuern. Gib sie als normalen Text aus, nie in einem Code-Block:
+Besprich einzeln an jeder Aufgabe, was an ihr offen ist, bis sie `ready` ist, und lege sie danach ohne weitere
+Bestätigung an. Der Nutzer liest die Aufgaben in der Regel nicht: Dieses Gespräch ist seine Gelegenheit
+gegenzusteuern. `draft` bleibt nur, was das Gespräch nicht beantworten kann.
 
-```markdown
-<Projekt> · shape · <n> Aufgaben geplant, noch nichts angelegt
-
-**1. <Thema in einfachen Worten>**
-Dazu: <was danach vorliegt und wo>
-Nicht dazu: <Ausschluss> (<Herkunft>)
-Meine Lesart, nicht besprochen: a) <Ziel oder Ausschluss ohne Quelle> b) <...>
-
-Antwort: ok, oder eine Korrektur je Nummer und Buchstabe.
-```
-
-- Bleibt Umfang außerhalb des Horizonts der Zuschnittregeln für später, nenne ihn in einer Zeile.
-- Fasse viele gleichartige Aufgaben zu einer Zeile mit ihrer Zahl zusammen. Eine leere Zeile `Dazu`, `Nicht
-  dazu` oder `Meine Lesart` entfällt.
-- `Dazu` nennt nur, was der Nutzer noch nicht entschieden oder bestätigt hat. Steht der Inhalt einer Aufgabe
-  schon fest, etwa aus einem Briefing, genügt ihre Themenzeile.
-- `Nicht dazu` nennt nur Ausschlüsse nach „Herkunft“ der Zuschnittregeln, mit der Herkunft in Worten.
-- `Meine Lesart` nennt jede Stelle, an der du zwischen zwei Lesarten gewählt oder etwas ohne Quelle ergänzt
-  hast. `ok` bestätigt auch sie. Eine abgelehnte Lesart steht nicht in der Aufgabe, weder als Ziel noch als
-  Ausschluss.
-
-## Reife
-
-Kläre jede Aufgabe im Gespräch bis `ready`. Nur eine Frage, die nach eigener Prüfung offen bleibt, geht als
-Karte an den Nutzer. `draft` bleibt nur, was das Gespräch nicht beantworten kann.
+- **Offen:** eine Entscheidung, die nach eigener Prüfung bleibt, jede Stelle, an der du zwischen zwei Lesarten
+  gewählt hast, und jede Ergänzung ohne Quelle, etwa ein Ziel, ein Umfang, ein Ausschluss, ein
+  Abnahmekriterium oder ein Vorbehalt. Lege eine Entscheidung als Karte vor und die Lesarten und Ergänzungen
+  einer Aufgabe zusammen in einer Nachricht. Hebe nichts davon für eine Sammelliste über mehrere Aufgaben auf.
+- **Antwort:** Eine bestätigte Lesart oder Ergänzung gilt als Aussage des Nutzers. Eine abgelehnte steht in
+  keiner Form in der Aufgabe.
+- **Nichts offen:** Tragen Gespräch, Quelle oder Projektkontext eine Aufgabe vollständig, lege sie ohne
+  Rückfrage an.
+- **Erneut besprechen:** Komme auf eine besprochene Aufgabe nur zurück, wenn eine spätere Entscheidung sie
+  verändert, und nur mit dem, was sich an ihr ändert. Passe sie danach an, auch wenn sie schon angelegt ist.
+- **Keine Sammelbestätigung:** Lege den Umfang weder vor dem Anlegen noch am Ende zusammengefasst zur
+  Bestätigung vor. Zum Umfang berichtet der Abschluss nur, was entstanden ist.
 
 ## Grenzen und Abschluss
 
