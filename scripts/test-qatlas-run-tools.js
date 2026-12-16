@@ -557,6 +557,17 @@ try {
         { tasks: ['6', '7', '8'], points: 75, sections: [['6', '7'], ['8']] }],
       rest: [],
     });
+    // Large groups get separate packages while one is free, smaller ones fill up in either order.
+    const packed = (limit, ...groups) => ok('pack', '--limit', limit, ...groups.flatMap(g => ['--group', g]));
+    assert.deepStrictEqual(packed('2', '12:groß', '37:groß'),
+      { packages: [{ tasks: ['12'], points: 25 }, { tasks: ['37'], points: 25 }], rest: [] });
+    assert.deepStrictEqual(packed('1', '12:groß', '37:groß'), { packages: [{ tasks: ['12', '37'], points: 50 }], rest: [] });
+    assert.deepStrictEqual(packed('2', '1:groß', '2:groß', '3:groß', '4:groß', '5:groß'),
+      { packages: [{ tasks: ['1', '3'], points: 50 }, { tasks: ['2', '4'], points: 50 }], rest: ['5'] });
+    assert.deepStrictEqual(packed('4', '1:klein', '2:klein', '3:klein', '4:klein'),
+      { packages: [{ tasks: ['1', '2', '3', '4'], points: 20 }], rest: [] });
+    assert.deepStrictEqual(packed('4', '1:klein', '2:groß'), { packages: [{ tasks: ['1', '2'], points: 30 }], rest: [] });
+    assert.deepStrictEqual(packed('4', '2:groß', '1:klein'), { packages: [{ tasks: ['2', '1'], points: 30 }], rest: [] });
     // A long chain keeps its order across sections of at most one package each; a cut never splits a task.
     assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', 'a:groß,b:groß,c:groß,d:groß,e:groß').packages,
       [{ tasks: ['a', 'b', 'c', 'd', 'e'], points: 125, sections: [['a', 'b'], ['c', 'd'], ['e']] }]);
