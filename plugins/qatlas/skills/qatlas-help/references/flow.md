@@ -40,14 +40,16 @@ description: >
    ausführbaren und übrigen Tasks weitere, solange die Grenze es erlaubt. Was danach übrig ist, bleibt für den
    nächsten Lauf. Nennst du während des Laufs ausdrücklich weitere Tasks, nimmt er sie wie einen neuen Aufruf
    auf. Stößt er bei der Arbeit auf einen Defekt, ein Sicherheitsrisiko oder falsche Dokumentation außerhalb
-   des Tasks, legt er dafür einen neuen Task an: ausführbar, wenn nichts mehr zu klären ist, sonst als
-   Entwurf. Ein ausführbarer kann noch im selben Lauf nachrücken, ein Entwurf nicht. Bestehende Entwürfe und
-   Epics fasst der Lauf nicht an. Der Lauf arbeitet immer ohne erreichbaren Nutzer: Er entscheidet, nimmt an
-   oder übergibt an `review`, nachdem integriert ist, was geprüft ist, und setzt einen unfertigen vorigen Lauf
-   ohne Rückfrage fort. Brichst du einen Lauf ab, sichert er jeden begonnenen Task so, dass der nächste Lauf
-   ihn fortsetzt. Er startet nur mit einem Remote, einer Code-Plattform, einer Nutzer- oder Projektvorgabe,
-   die Push, Pull Request und Merge erlaubt, einer Prüfung mit Status am Commit und einem Planungssystem außer
-   dem lokalen Backlog. Veröffentlichung, Deployment oder unumkehrbare Schritte löst er nie aus.
+   des Tasks oder bleibt nach dem Lauf etwas zu tun, zu prüfen oder zu entscheiden, legt er dafür einen neuen
+   Task an: ausführbar, wenn nichts mehr zu klären ist, sonst als Entwurf, zur Entscheidung durch dich oder
+   wartend auf etwas Externes. Nur ein ausführbarer kann noch im selben Lauf nachrücken. Bestehende Entwürfe
+   und Epics fasst der Lauf nicht an. Der Lauf arbeitet immer ohne erreichbaren Nutzer: Er entscheidet, nimmt
+   an oder übergibt an `review`, nachdem integriert ist, was geprüft ist, und setzt einen unfertigen vorigen
+   Lauf ohne Rückfrage fort. Brichst du einen Lauf ab, sichert er jeden begonnenen Task so, dass der nächste
+   Lauf ihn fortsetzt. Er startet nur mit einem Remote, einer Code-Plattform, einer Nutzer- oder
+   Projektvorgabe, die Push, Pull Request und Merge erlaubt, einer Prüfung mit Status am Commit und einem
+   Planungssystem außer dem lokalen Backlog. Veröffentlichung, Deployment oder unumkehrbare Schritte löst er
+   nie aus.
 
 Die Modi sind zweckgebundene Aufrufe, keine feste Abfolge. Du rufst jeden selbst auf, wenn sein Zweck
 ansteht, oft mehrere nacheinander in derselben Session, etwa `shape` direkt nach `goal` oder `run` nach

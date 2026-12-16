@@ -40,7 +40,8 @@ für jedes Profil `model` und `effort`, jeweils als Text oder `null`.
 Existiert der Block, lies ihn vor der Task-Auswahl. Seine `profiles` ersetzen die Profilbeschreibungen aus
 „Einen Task ausführen“. Ist der Block ungültig oder verlangt es der Nutzer, richte ihn nach „Einrichten und
 prüfen“ ein und starte keinen Task, bis das geklärt ist. Ein gültiger Eintrag hält den Lauf nicht an, auch
-wenn ein Modell dir veraltet erscheint: Lege das im Abschlussblock unter `Entscheiden` vor.
+wenn ein Modell dir veraltet erscheint: Halte das nach „Nebenbefunde festhalten“ in [Einen Task
+ausführen](playbook-task-execution.md) als Task fest und lege es im Abschlussblock unter `Entscheiden` vor.
 
 Behandle die eingetragenen Rollen und Profile als Allowlist: Verwende weder ein anderes Modell noch einen
 anderen Effort als eingetragen. `null` heißt, dass du den Wert beim Start weglässt und der Host ihn vererbt.
