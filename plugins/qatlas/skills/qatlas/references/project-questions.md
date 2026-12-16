@@ -23,6 +23,7 @@ nur, wo die Antwort steht.
 | Welche Prüfungen laufen vor einem Push, und welche Ressource ist exklusiv? | `TESTING.md` |
 | Wie entstehen Version, Tag, Release und Auslieferung, und wer gibt sie frei? | `OPERATIONS.md` |
 | Ab welchem freien Platz wird bereinigt, und womit? | `OPERATIONS.md` |
+| Nach welcher Vorgabe richtet sich die Bedienung? | `CONVENTIONS.md` |
 | In welcher Sprache und nach welchen Mustern entstehen Code und Dateien? | `CONVENTIONS.md` |
 
 Die reservierten Dateien liegen in `.qatlas-brain/`. Eine Antwort gilt auch, wenn sie in den nativen

@@ -75,8 +75,8 @@ unabhängige Vollständigkeitsprüfung starten. Delegiere nur unabhängige Frage
 Subagents keine Tasks schreiben, keine Produktentscheidung treffen und keinen konkurrierenden Plan bauen.
 Führe Befunde, Gespräch, Dokumentation und Zuschnitt selbst zusammen.
 Lass einen Subagent für den Bestand nur lesend arbeiten und mindestens Ausgangslage, Einstiegspunkte,
-erwartete Änderungsflächen, Prüfwege, Dokumentationswirkung, offene Vertragsfragen und eine begründete
-Empfehlung für `draft` oder `ready` liefern. Kleine, bereits klar belegte Tasks brauchen keinen Subagent, die
+erwartete Änderungsflächen, Voraussetzungen außerhalb des Repos, Prüfwege, Dokumentationswirkung, offene
+Vertragsfragen und eine begründete Empfehlung für `draft` oder `ready` liefern. Kleine, bereits klar belegte Tasks brauchen keinen Subagent, die
 Ausführungsgrundlage bleibt trotzdem Pflicht.
 
 ## Grenzen und Abschluss
