@@ -31,8 +31,8 @@ Temp-Verzeichnis, lass ihn aus, weil dort Arbeit anderer laufen kann, und nenne 
 `Risiken` mit dem Befehl, den der Nutzer später ausführen kann.
 
 Prüfe vor dem Abschlussblock, dass jeder Punkt der `notes`, der noch eine Handlung braucht, einen offenen Task
-nennt, und lege einen fehlenden nach „Nebenbefunde festhalten“ an. Ausgenommen ist nur ein Sicherheitsrisiko,
-das dort kein Task tragen darf.
+nennt oder nach der Vorgabe des Projekts festgehalten ist, und lege einen fehlenden nach „Nebenbefunde
+festhalten“ an. Ausgenommen ist nur ein Sicherheitsrisiko, das dort kein Task tragen darf.
 
 Schließe dann mit genau einem Abschlussblock über alle Pakete: Einträge aus den `notes` von `report`, jede
 `pruefen`-Notiz unter `Prüfen`, jede `erfasst`-Notiz unter `Neu` mit dem Status des Tasks, bei `draft` mit der
