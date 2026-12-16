@@ -159,7 +159,39 @@ function testDoctorRunBlock() {
   write(path.join(f.project, '.claude', 'settings.json'), { autoCompactWindow: 300000 });
   assert.ok(compact().includes('auto-compact window is 300000'), 'The project setting wins over the user setting.');
   assert.ok(!compact({ CLAUDE_CODE_AUTO_COMPACT_WINDOW: '700000' }).includes('auto-compact'), 'The variable wins over all.');
+  assert.ok(!compact({ CLAUDE_CODE_AUTO_COMPACT_WINDOW: '900k' }).includes('auto-compact'), 'The variable may carry a suffix.');
   fs.rmSync(path.join(f.project, '.claude'), { recursive: true });
+  // /autocompact saves per model; only the model of the leads counts, and its entry wins over the general key.
+  const settings = path.join(f.home, '.claude', 'settings.json');
+  const saved = (opus, general) => write(settings, { model: 'opus[1m]', autoCompactWindow: general,
+    modelSettings: { 'claude-sonnet-5-5': { autoCompactWindow: 200000 }, 'claude-opus-5-5': { autoCompactWindow: opus } } });
+  saved(900000);
+  assert.ok(!compact().includes('auto-compact'), 'The window saved for the model of the leads counts.');
+  saved(300000, 900000);
+  assert.ok(compact().includes('auto-compact window is 300000'), 'The entry of the model wins over the general key.');
+  saved('auto', 900000);
+  assert.ok(compact().includes('auto-compact window is the default'), 'A model on auto uses the default.');
+  write(config, { format: 1, run: { ...VALID_RUN, hosts: { 'claude-code': { ...VALID_RUN.hosts['claude-code'], lead: { model: 'sonnet', effort: 'high' } } } } });
+  saved(900000);
+  assert.ok(compact().includes('auto-compact window is 200000'), 'The run block names the model of the leads.');
+  fs.rmSync(config);
+  write(settings, { modelSettings: { 'claude-opus-5-5': { autoCompactWindow: 900000 } } });
+  assert.ok(!compact().includes('auto-compact'), 'Without a model setting, /autocompact alone silences the note.');
+  for (const broken of ['{bad', 'null', '[]', '5', '{"model":5,"modelSettings":"x"}', '{"modelSettings":{"claude-opus-5-5":null}}']) {
+    write(settings, broken);
+    assert.ok(compact().includes('auto-compact window is the default'), 'Unusable settings mean the default: ' + broken);
+  }
+  // The session start says it once, and again only after the value changed.
+  const starts = codex => hookOutput(f, 'qatlas', codex).includes('QATLAS NOTICE');
+  saved(300000);
+  assert.ok(!starts(true), 'Codex has no such window.');
+  assert.deepStrictEqual([starts(), starts()], [true, false], 'The notice appears once.');
+  saved(200000);
+  assert.deepStrictEqual([starts(), starts()], [true, false], 'A changed value is noticed again.');
+  saved(900000);
+  assert.ok(!starts(), 'A raised window is silent.');
+  saved(200000);
+  assert.ok(starts(), 'A window lowered again is noticed.');
   fs.rmSync(path.join(f.home, '.claude'), { recursive: true });
   write(config, { format: 1, run: VALID_RUN });
   const ok = check();

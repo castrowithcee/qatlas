@@ -44,6 +44,20 @@ codex plugin add qatlas@qatlas
 
 Starte danach eine neue Sitzung. Ein Update holt `codex plugin marketplace upgrade qatlas`.
 
+**Empfohlen für Claude Code: Verdichtung später auslösen**
+
+Claude Code fasst lange Sitzungen bei Modellen mit 1M-Kontext ohne eigene Einstellung schon bei rund 400.000
+Tokens zusammen. In langen Läufen von `qatlas run` gehen dabei Details verloren. Am sichersten hebst du die Grenze
+vor dem ersten Lauf an, auf jedem Gerät einmal, in `~/.claude/settings.json`:
+
+```json
+"autoCompactWindow": 900000
+```
+
+Für das gerade gewählte Modell geht es auch mit `/autocompact 900k`, und dieser Wert hat dort Vorrang. Das ist
+keine Voraussetzung. Lange Sitzungen können damit mehr Tokens verbrauchen. Liegt die Grenze unter 600.000, weist
+Qatlas dich einmal je Gerät und bei jedem Start von `qatlas run` darauf hin.
+
 ## Erste Schritte
 
 Einen Skill rufst du in Claude Code mit `/<name>` auf, in Codex mit `$<name>` oder über das Menü `/skills`.
