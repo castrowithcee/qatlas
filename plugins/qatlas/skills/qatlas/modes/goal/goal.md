@@ -85,10 +85,15 @@ Kläre gemeinsam alle Punkte, die das Ziel tragen:
 - **Nutzer und Nutzen:** Für wen entsteht welcher konkrete Wert?
 - **Zielzustand:** Was soll nach erfolgreicher Verwirklichung beobachtbar anders sein?
 - **Fähigkeiten:** Welche Fähigkeiten braucht der Zielzustand, ohne sie schon in technische Schritte oder Arbeitspakete zu zerlegen?
+- **Voraussetzungen:** Was braucht das Ziel von außerhalb des Projekts, und was zieht dessen Übernahme nach sich?
+- **Bedienung:** Wie wird bedient, was neu entsteht oder sich wesentlich ändert, und nach welcher Vorgabe?
 - **Grenzen:** Was schließt der Nutzer von sich aus aus, und welches Nicht-Ziel des Projekts trifft das Ziel? Frage nicht reihum nach Ausschlüssen und schlage keine vor, um das Ziel zu rahmen. Was nicht besprochen ist, bleibt offen und gilt nicht als ausgeschlossen.
 - **Stufen:** Will der Nutzer das Ziel in Stufen erreichen, was erreicht die erste beobachtbar? Hältst du eine Stufe für sinnvoll, lege sie als Entscheidung vor und verkleinere das Ziel nicht von dir aus.
 - **Entscheidungen:** Welche Richtungs-, Produkt- oder grundlegenden Architekturentscheidungen legen das Ziel fest? Lege sie mit echten Alternativen und begründeter Empfehlung vor und hole die Entscheidung ein.
 - **Annahmen und Risiken:** Welche Annahme könnte Nutzen oder Richtung hinfällig machen, und trägt der Nutzer dieses Risiko?
+
+Kläre Voraussetzungen und Bedienung nach „Ausführungsreife“ in [der
+Backlog-Norm](../../../qatlas-core-backlog/SKILL.md), soweit das Ziel sie berührt.
 
 Trenne das gewünschte Ergebnis von einer vorschnellen Lösung. Erzeuge weder eine Roadmap mit
 Scheingenauigkeit noch Schätzungen, Meilensteine, Taskschnitt, Taskreihenfolgen oder einen technischen
@@ -113,6 +118,7 @@ Gib ein kompaktes Goal-Briefing ausschließlich im Chat aus. Jede Aussage steht 
 - Ziel in einem Satz,
 - Problem, Nutzer und erwarteter Nutzen,
 - Zielzustand und seine notwendigen Fähigkeiten,
+- Voraussetzungen außerhalb des Projekts und die Vorgabe für die Bedienung, soweit das Ziel sie berührt,
 - Grenzen, die der Nutzer genannt oder bestätigt hat, sonst keine,
 - vom Nutzer festgelegte Stufen,
 - getroffene Entscheidungen mit knapper Begründung, soweit Zielzustand und Fähigkeiten sie nicht schon nennen,

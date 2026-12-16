@@ -121,9 +121,17 @@ Secrets benannt und entweder verfügbar oder im Taskvertrag beschaffbar.
   Ausführung beim Start ab.
 - Die Dokumentationswirkung lautet `Ändern`, `Prüfen` oder `Keine` mit Begründung. `Ungeklärt` mit der
   fehlenden Information hält den Task in `draft`.
+- Braucht der Task etwas außerhalb seines Repos oder Arbeitsbereichs, etwa die Version eines anderen Projekts,
+  eine Bibliothek oder einen Dienst, ist geprüft, dass es in der benötigten Form vorliegt und was seine
+  Übernahme erzwingt. Kläre im Gespräch, was fehlt oder dazukommt, schneide es als eigenen Task oder halte es
+  als Abhängigkeit fest.
+- Entsteht eine neue Bedienung oder ändert sie sich wesentlich, steht fest, nach welcher Vorgabe sie sich
+  richtet. Demo, Beispiel oder Nachbarprojekt gelten nur als Vorgabe, wenn Nutzer oder Projektwissen das
+  sagen.
+- Beides gilt für jedes Vorhaben, auch große Epics, Features und Themen aus `goal`.
 - Eine fehlende externe Voraussetzung führt zu `waiting`, eine ungeklärte Berechtigung oder Vertragsfrage zu
   `draft`. Reversible technische Details im ausdrücklichen Entscheidungsspielraum verhindern die Reife nicht.
-- Beurteile Reife nach dem tatsächlichen Inhalt, nie nach einer bestimmten Überschrift oder Vorlage.
+- Beurteile Reife nach dem Inhalt, nie nach Überschrift oder Vorlage.
 
 ## Umfang und Verweise
 
