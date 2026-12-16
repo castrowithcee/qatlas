@@ -78,6 +78,15 @@ Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit 
 `werkzeug` (Steuerskript, Lauf-Werkzeuge oder diese Anweisungen verhalten sich anders, als sie selbst
 beschreiben, oder zwei ihrer Regeln widersprechen sich, mit Nachweis).
 
+## Hinweise an andere Leads
+
+Änderst du etwas, das andere Pakete betreffen kann, etwa eine gemeinsame Datei, eine Schnittstelle, eine
+Konfiguration oder eine Abhängigkeit, schreibe sofort eine Zeile mit `<run> log --type hinweis --text
+"<Bereich oder Datei>: <Wirkung auf andere Pakete>"`. Lies an den Stellen unter „Landen“ neue Hinweise mit
+`<run> report --notes hinweis --since <cursor>`, zuerst mit `0`, danach mit dem `cursor` der letzten Ausgabe.
+Überspringe die deines eigenen Pakets und prüfe, was die übrigen für deinen Task bedeuten. Eine Vorgabe des
+Projekts zur Abstimmung geht vor. Besteht der Lauf nur aus deinem Paket, entfällt beides.
+
 ## Landen
 
 Bring jeden abgenommenen Task über seinen Pull Request auf `origin/<control-branch>`. Liegt der Code in einem
@@ -85,21 +94,22 @@ anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` 
 `--code-repo <code-repo>` mit. Dann beziehen sich `<basis>` und der Kontroll-Branch auf dieses Repo.
 
 1. **Nachziehen:** Nennt eine Projektvorgabe für die Änderungen deines Pull Requests einen Bereich, der nur
-   nacheinander landet, nimm vorher seine Sperre mit `<run> lock --name <Bereich>` als Hintergrundbefehl
-   ohne eigenes `--timeout`, wiederhole ihn bis `locked: true` und gib sie nach der Landung oder wenn du die
+   nacheinander landet, nimm vorher seine Sperre mit `<run> lock --name <Bereich>` als Hintergrundbefehl ohne
+   eigenes `--timeout`, wiederhole ihn bis `locked: true` und gib sie nach der Landung oder wenn du die
    Landung aufgibst mit `<run> unlock --name <Bereich>` frei. Frage dafür nicht den Supervisor. Hole die
-   aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser
-   Merge-Commit ist keine fremde Änderung. Führe auf diesem Stand die schnellen Prüfungen aus der
-   Teststrategie des Projekts aus.
+   aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser Merge-Commit ist keine fremde
+   Änderung. Lies neue Hinweise. Führe auf diesem Stand die schnellen Prüfungen aus der Teststrategie des
+   Projekts aus.
 2. **Zuschnitt:** Prüfe den Zuschnitt vor dem ersten Push mit `<run> cut --branch <task-branch> --base
    <basis> --method <Form>`, mit der Merge-Form aus der `regel` des Laufs als `merge`, `squash` oder
    `rebase`. Ergänze bei einer Ausnahme von der Zuschnittsregel `--exception <Grund>`.
-3. **Pull Request:** Pushe, öffne den Pull Request und lande ihn nach „Integration über Pull Requests“.
+3. **Pull Request:** Lies unmittelbar davor neue Hinweise, pushe, öffne den Pull Request und lande ihn nach
+   „Integration über Pull Requests“.
 4. **Konflikt:** Prüfe vor jeder Landung mit `<tools> probe --branch <task-branch> --base <basis>`, ob der
    Pull Request konfliktfrei auf die Basis geht. Zeigt es einen Konflikt, auch einen, der erst nach dem Push
-   entstanden ist, hole `<basis>` erneut per Merge in den Task-Branch, löse jeden Konflikt selbst, führe die
-   schnellen Prüfungen erneut aus, pushe den Merge-Commit und lande. Protokolliere jeden Konflikt mit `<run>
-   log --type conflict --task <id> --text "<Dateien>"`.
+   entstanden ist, hole `<basis>` erneut per Merge in den Task-Branch, löse jeden Konflikt selbst, lies neue
+   Hinweise, führe die schnellen Prüfungen erneut aus, pushe den Merge-Commit und lande. Protokolliere jeden
+   Konflikt mit `<run> log --type conflict --task <id> --text "<Dateien>"`.
 5. **Rot:** Meldet der Status Rot, ordne den Fehlschlag nach „Abnahme prüfen“ in Abnehmen und integrieren
    ein und wende bei einem Flake dessen Regel zum Wiederholungslauf an. Protokolliere jeden Wiederholungslauf
    mit `<run> log --type rerun --task <id> --text "<Prüfung>"`. Behebe jeden anderen Fehlschlag im Rahmen des
@@ -144,11 +154,6 @@ frühere Nachrichten durch eine Zusammenfassung ersetzt hat und dir der Wortlaut
 einzelner Hinweis des Hosts belegt das nicht. Lande auch dann jeden Pull Request, den du schon geöffnet hast.
 Braucht er dafür eine Korrektur, sichere seinen Task stattdessen als Checkpoint am bestehenden Ort und nimm
 ihn in den Rest.
-
-Landet der Vorgänger eines vorgebauten Tasks in diesem Lauf nicht, etwa weil er an `review` oder `waiting`
-geht, bring den vorgebauten Task bis zu einem geprüften Stand, sichere ihn als Checkpoint nach „Commits und
-Checkpoints“ im Git-Workflow und setze ihn auf `ready`. Ein folgender Lauf setzt dort fort. Nimm ihn nicht in
-`--rest`, denn auch ein Nachfolger könnte ihn in diesem Lauf nicht landen.
 
 Beende deine Arbeit, wenn jeder Task deines Auftrags abgeschlossen, an `review` übergeben, auf `waiting`
 gesetzt, als vorgebauter Task gesichert oder durch einen gescheiterten Task blockiert ist, oder wenn du nach einer

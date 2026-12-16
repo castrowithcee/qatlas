@@ -38,7 +38,9 @@
 //   qatlas-run.js done --repo <root> --package <package> [--rest <id,id,...>] [--text <text>]
 //   qatlas-run.js log --repo <root> --type <type> [--package <package>] [--task <id>] [--text <text>]
 //     Type integrated: a lead records a task it landed and closed; report counts it as integrated.
-//   qatlas-run.js report --repo <root> [--notes <type> | --closing]
+//     Type hinweis: a note from one lead to the others; only report --notes hinweis shows it.
+//   qatlas-run.js report --repo <root> [--notes <type> [--since <seq>] | --closing]
+//     --since gives only the notes from that log index on and adds the cursor for the next call.
 //     --closing gives only the closing block that close stored, null before close.
 //     Besides the log: limit of the run, parallel (run.parallel of the user config or its default) and running,
 //     the packages without done or with a successor for their rest.
@@ -347,6 +349,17 @@ async function waitLead(repo, name) {
   }
 }
 
+function sinceFlag() {
+  const since = Number(flag('--since') ?? 0);
+  if (!Number.isInteger(since) || since < 0) fail('--since must be an integer from 0', 2);
+  return since;
+}
+
+// A new run starts a new log, so an old cursor would match nothing and its reader would miss every event.
+function checkSince(since, length) {
+  if (since > length) fail(`--since ${since} is past the end of the log (${length} events); a new run started, pass --since 0`, 2);
+}
+
 async function wait() {
   const repo = repoKey();
   if (flag('--package') !== null) {
@@ -354,16 +367,14 @@ async function wait() {
     return waitLead(repo, flag('--package'));
   }
   if ((flag('--role') ?? 'supervisor') !== 'supervisor') fail('--role must be supervisor', 2);
-  const since = Number(flag('--since') ?? 0);
-  if (!Number.isInteger(since) || since < 0) fail('--since must be an integer from 0', 2);
+  const since = sinceFlag();
   const end = Date.now() + positive('--timeout', WAIT_TIMEOUT) * 1000;
   const minFree = positive('--min-free', 5);
   for (;;) {
     beat(repo);
     checkDisk(repo, minFree);
     const all = events(repo);
-    // A new run starts a new log, so an old cursor would match nothing and wait would hang silently.
-    if (since > all.length) fail(`--since ${since} is past the end of the log (${all.length} events); a new run started, pass --since 0`, 2);
+    checkSince(since, all.length);
     const hits = all.filter(e => e.seq >= since && SUPERVISOR_WAKES.has(e.type));
     if (hits.length || Date.now() >= end) return out({ events: hits, cursor: all.length, timeout: !hits.length });
     await sleep(2000);
@@ -440,7 +451,7 @@ function end() {
 }
 
 // Times in seconds.
-function reportData(repo) {
+function reportData(repo, since = 0) {
   const all = events(repo);
   const time = e => Date.parse(e.at);
   const secs = ms => Math.round(ms) / 1000;
@@ -450,7 +461,7 @@ function reportData(repo) {
   const notes = {};
   for (const e of all) {
     if (Object.hasOwn(counts, e.type)) counts[e.type]++;
-    else if (!RESERVED.has(e.type) && e.type !== 'unreadable') {
+    else if (e.seq >= since && !RESERVED.has(e.type) && e.type !== 'unreadable') {
       (notes[e.type] ||= []).push(Object.fromEntries(['package', 'task', 'text'].filter(k => e[k]).map(k => [k, e[k]])));
     }
     if (e.type === 'plan') packages[e.package] = { tasks: e.tasks, questions: 0, finished: 0 };
@@ -472,10 +483,18 @@ function reportData(repo) {
 function report() {
   const repo = repoKey();
   if (opts.includes('--closing')) return out({ closing: (events(repo).filter(e => e.type === 'close').pop() || {}).block || null });
-  const data = reportData(repo);
-  if (!opts.includes('--notes')) return out(data);
+  const continued = opts.includes('--since');
+  if (!opts.includes('--notes')) {
+    if (continued) fail('--since needs --notes <type>', 2);
+    const data = reportData(repo);
+    delete data.notes.hinweis; // between leads only, neither for the supervisor nor for the closing block
+    return out(data);
+  }
   const [type] = need('--notes');
-  out({ notes: { [type]: data.notes[type] || [] } });
+  const since = sinceFlag();
+  const { notes, cursor } = reportData(repo, since);
+  checkSince(since, cursor);
+  out({ notes: { [type]: notes[type] || [] }, ...(continued ? { cursor } : {}) });
 }
 
 // The user's hook is optional and foreign code: it gets data on stdin only, and nothing it does fails the run.

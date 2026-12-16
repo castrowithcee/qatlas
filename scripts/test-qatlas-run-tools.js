@@ -9,6 +9,7 @@ const { execFileSync, spawn, spawnSync } = require('child_process');
 
 const skill = path.resolve(__dirname, '..', 'plugins', 'qatlas', 'skills', 'qatlas');
 const tools = path.join(skill, 'modes', 'run', 'scripts', 'qatlas-run-tools.js');
+const github = path.join(skill, 'modes', 'run', 'scripts', 'qatlas-run-github.js');
 const runner = path.join(skill, 'modes', 'run', 'scripts', 'qatlas-run.js');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'qatlas-run-tools-'));
 const store = require(path.join(skill, '..', '..', 'scripts', 'runtime', 'project-store.js'));
@@ -136,13 +137,13 @@ function setup(name, { checks = green, mode = 'same', failFirst = false, failAft
 // PATH holds only the stub as gh, git and node: no real GitHub call is possible.
 const env = stubDir => ({ ...process.env, ...identity, STUB_DIR: stubDir,
   PATH: [bin, gitDir, path.dirname(process.execPath)].join(':') });
-const land = c => spawnSync(process.execPath, [tools, 'land', '--pr', '16', '--report', c.report,
+const land = c => spawnSync(process.execPath, [github, 'land', '--pr', '16', '--report', c.report,
   '--interval', '0.1', '--timeout', '2', '--repo', c.repo], { encoding: 'utf8', env: env(c.stubDir) });
 const json = r => JSON.parse(r.stdout.trim().split('\n').pop());
 const proof = (c, ...args) => spawnSync(process.execPath, [tools, 'proof', '--repo', c.repo, ...args],
   { encoding: 'utf8', env: env(c.stubDir) });
 const mergeCalls = c => { try { return fs.readFileSync(path.join(c.stubDir, 'merge-calls'), 'utf8').trim().split('\n'); } catch { return []; } };
-const landWith = (c, ...more) => spawnSync(process.execPath, [tools, 'land', '--pr', '16', '--report', c.report,
+const landWith = (c, ...more) => spawnSync(process.execPath, [github, 'land', '--pr', '16', '--report', c.report,
   '--interval', '0.1', '--timeout', '30', '--repo', c.repo, ...more], { encoding: 'utf8', env: env(c.stubDir) });
 // Remote branch update (as GitHub "Update branch" or a push): clone, run fn, push to task and pull/16/head.
 const remoteUpdate = (c, fn) => {
@@ -356,7 +357,7 @@ try {
 
   // No check at all counts as a pending one: land waits, ends with timeout and never merges.
   c = setup('no-ci', { checks: null });
-  r = spawnSync(process.execPath, [tools, 'land', '--pr', '16', '--report', c.report, '--interval', '0.1', '--timeout', '1',
+  r = spawnSync(process.execPath, [github, 'land', '--pr', '16', '--report', c.report, '--interval', '0.1', '--timeout', '1',
     '--repo', c.repo], { encoding: 'utf8', env: env(c.stubDir) });
   assert.strictEqual(r.status, 4, r.stderr);
   o = json(r);
@@ -436,6 +437,21 @@ try {
   remoteUpdate(c, other => { git(other, 'merge', '-q', '--no-edit', 'origin/main'); commit(other, 'e.txt', 'e\n'); });
   assert.strictEqual(landWith(c, '--resolved').status, 5);
   assert.deepStrictEqual(mergeCalls(c), []);
+
+  // A remote with another name: land and proof read it from the repo, as the only one or as the one main tracks.
+  for (const others of [false, true]) {
+    c = setup('remote-name-' + others, { moved: true });
+    git(c.repo, 'remote', 'rename', 'origin', 'upstream');
+    if (others) git(c.repo, 'remote', 'add', 'fork', path.join(root, 'missing.git'));
+    else git(c.repo, 'config', '--unset', 'branch.main.remote');
+    updated = remoteUpdate(c, other => git(other, 'merge', '-q', '--no-edit', 'origin/main'));
+    r = land(c);
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    o = json(r);
+    assert.strictEqual(o.branch_deleted, true);
+    assert.ok(!hasBranch(c));
+    assert.strictEqual(json(proof(c, '--merge', o.merge_sha, '--head', updated, '--base', 'main')).proof, 'tree');
+  }
 
   // Two milestones: cut rejects before the first push.
   c = setup('cut', { extra: ['d.txt'] });
@@ -660,6 +676,20 @@ try {
     assert.deepStrictEqual(ok('report', '--notes', 'regel'), { notes: { regel: [{ text: 'Flaky test: rerun once' }] } });
     assert.deepStrictEqual(ok('report', '--notes', 'skipped'), { notes: { skipped: [] } });
 
+    // Leads inform each other through hinweis: read from a cursor, without waking the supervisor or filling report.
+    ok('log', '--type', 'hinweis', '--package', 'a', '--text', 'x.go: renamed');
+    const hints = ok('report', '--notes', 'hinweis', '--since', '0');
+    assert.deepStrictEqual(hints, { notes: { hinweis: [{ package: 'a', text: 'x.go: renamed' }] }, cursor: rep.cursor + 1 });
+    ok('log', '--type', 'hinweis', '--package', 'b', '--text', 'y.go: new parameter');
+    assert.deepStrictEqual(ok('report', '--notes', 'hinweis', '--since', String(hints.cursor)),
+      { notes: { hinweis: [{ package: 'b', text: 'y.go: new parameter' }] }, cursor: rep.cursor + 2 });
+    assert.deepStrictEqual(supervise(rep.cursor), { events: [], cursor: rep.cursor + 2, timeout: true });
+    const hinted = ok('report');
+    assert.deepStrictEqual(hinted.notes, rep.notes);
+    refused(/--since needs --notes/, 'report', '--since', '0');
+    refused(/--since must be an integer/, 'report', '--notes', 'hinweis', '--since', 'x');
+    refused(/past the end of the log/, 'report', '--notes', 'hinweis', '--since', String(hinted.cursor + 1));
+
     // An unfinished run is resumed: nothing is archived, the events stay and resume is no note.
     const archives = () => fs.readdirSync(path.join(stateOf(repo), 'run')).filter(n => /^events-.*\.jsonl$/.test(n)).length;
     assert.strictEqual(archives(), 0);
@@ -668,14 +698,14 @@ try {
     fs.writeFileSync(tmpFile, '');
     // A run with activity inside the grace is not resumed by a session that cannot prove it is its own.
     refused(/Run not resumed: a session still controls it/, 'begin');
-    assert.strictEqual(ok('report').cursor, rep.cursor, 'a refused begin writes no event');
+    assert.strictEqual(ok('report').cursor, hinted.cursor, 'a refused begin writes no event');
     abandon();
-    assert.deepStrictEqual(ok('begin'), { resumed: true, cursor: rep.cursor + 1 });
+    assert.deepStrictEqual(ok('begin'), { resumed: true, cursor: hinted.cursor + 1 });
     assert.ok(fs.existsSync(tmpFile), 'resume keeps run/tmp');
     const resumed = ok('report');
-    assert.deepStrictEqual([resumed.cursor, resumed.ended, resumed.packages, resumed.notes], [rep.cursor + 1, false, rep.packages, rep.notes]);
+    assert.deepStrictEqual([resumed.cursor, resumed.ended, resumed.packages, resumed.notes], [hinted.cursor + 1, false, rep.packages, rep.notes]);
     assert.strictEqual(archives(), 0);
-    assert.deepStrictEqual(types(supervise(rep.cursor + 1)), []);
+    assert.deepStrictEqual(types(supervise(hinted.cursor + 1)), []);
     // end closes the run; a new run archives the log and needs --since 0.
     ok('end');
     refused(/start one with begin/, 'plan', '--package', 'z', '--tasks', '1');

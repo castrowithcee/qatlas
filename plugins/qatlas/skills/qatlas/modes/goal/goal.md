@@ -117,9 +117,9 @@ Gib ein kompaktes Goal-Briefing ausschließlich im Chat aus. Jede Aussage steht 
 - vom Nutzer festgelegte Stufen,
 - getroffene Entscheidungen mit knapper Begründung, soweit Zielzustand und Fähigkeiten sie nicht schon nennen,
 - bestätigte Annahmen und akzeptierte Risiken,
-- Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, nach dem gemeinsamen Vertrag: je Punkt
-  Zieldatei, Abschnitt und was er ersetzt. Steht die Aussage schon im Briefing, verweise auf sie, statt sie
-  zu wiederholen,
+- Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, nach „Wortlaut zeigen“ in
+  [Projektwissen aktuell halten](../../../qatlas-core-filing/references/playbook-keep-current.md). Steht ein
+  Punkt schon mit diesem Wortlaut im Briefing, verweise auf ihn, statt ihn zu wiederholen,
 - nur ausdrücklich zurückgestellte oder erst beim Zuschnitt beantwortbare Fragen, jeweils mit Grund.
 
 Das Briefing ist die Quelle des Zuschnitts. Es enthält nur, was der Nutzer gesagt oder bestätigt hat, und
