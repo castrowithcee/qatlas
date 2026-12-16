@@ -793,6 +793,16 @@ try {
       const withSession = (id, ...args) => { const res = spawnSync(process.execPath, [runner, args[0], '--repo', repo, ...args.slice(1)],
         { encoding: 'utf8', env: id ? { ...cleanEnv, CLAUDE_CODE_SESSION_ID: id } : cleanEnv }); assert.strictEqual(res.status, 0, res.stderr); };
       ok('end');
+      // A low auto-compact window is named at begin, only in Claude Code, and never holds the run.
+      const claudeHome = path.join(process.env.HOME, '.claude');
+      fs.mkdirSync(claudeHome);
+      const begun = env => JSON.parse(spawnSync(process.execPath, [runner, 'begin', '--repo', repo, '--discard'],
+        { encoding: 'utf8', env: { ...cleanEnv, CLAUDE_CONFIG_DIR: '', CLAUDE_CODE_AUTO_COMPACT_WINDOW: '', ...env } }).stdout);
+      assert.match(begun({ CLAUDE_CODE_SESSION_ID: 's1' }).notice, /auto-compact window is the default/);
+      assert.strictEqual(begun({}).notice, undefined);
+      assert.strictEqual(begun({ CLAUDE_CODE_SESSION_ID: 's1', CLAUDE_CODE_AUTO_COMPACT_WINDOW: '900000' }).notice, undefined);
+      fs.rmdirSync(claudeHome);
+      ok('end');
       withSession('s1', 'begin');
       assert.strictEqual(lines().pop().session, 's1');
       const res = hook({});
