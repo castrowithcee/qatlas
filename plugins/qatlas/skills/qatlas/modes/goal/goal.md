@@ -88,7 +88,7 @@ Kläre gemeinsam alle Punkte, die das Ziel tragen:
 - **Voraussetzungen:** Was braucht das Ziel von außerhalb des Projekts, und was zieht dessen Übernahme nach sich?
 - **Bedienung:** Wie wird bedient, was neu entsteht oder sich wesentlich ändert, und nach welcher Vorgabe?
 - **Grenzen:** Was schließt der Nutzer von sich aus aus, und welches Nicht-Ziel des Projekts trifft das Ziel? Frage nicht reihum nach Ausschlüssen und schlage keine vor, um das Ziel zu rahmen. Was nicht besprochen ist, bleibt offen und gilt nicht als ausgeschlossen.
-- **Stufen:** Will der Nutzer das Ziel in Stufen erreichen, was erreicht die erste beobachtbar? Hältst du eine Stufe für sinnvoll, lege sie als Entscheidung vor und verkleinere das Ziel nicht von dir aus.
+- **Bereiche:** Welche fachlichen Bereiche braucht der Zielzustand, die sich unabhängig voneinander entwickeln lassen? Sie ordnen das Ziel und geben keine Reihenfolge vor, ihre technischen Grenzen legt `shape` fest. Bei nur einem Bereich entfällt der Punkt. Verkleinere das Ziel nicht und schlage keine Stufen vor. Nennt der Nutzer selbst welche, halte sie fest.
 - **Entscheidungen:** Welche Richtungs-, Produkt- oder grundlegenden Architekturentscheidungen legen das Ziel fest? Lege sie mit echten Alternativen und begründeter Empfehlung vor und hole die Entscheidung ein.
 - **Annahmen und Risiken:** Welche Annahme könnte Nutzen oder Richtung hinfällig machen, und trägt der Nutzer dieses Risiko?
 
@@ -120,7 +120,7 @@ Gib ein kompaktes Goal-Briefing ausschließlich im Chat aus. Jede Aussage steht 
 - Zielzustand und seine notwendigen Fähigkeiten,
 - Voraussetzungen außerhalb des Projekts und die Vorgabe für die Bedienung, soweit das Ziel sie berührt,
 - Grenzen, die der Nutzer genannt oder bestätigt hat, sonst keine,
-- vom Nutzer festgelegte Stufen,
+- seine fachlichen Bereiche ohne Reihenfolge, sofern es mehrere sind, und Stufen nur, wenn der Nutzer sie vorgibt,
 - getroffene Entscheidungen mit knapper Begründung, soweit Zielzustand und Fähigkeiten sie nicht schon nennen,
 - bestätigte Annahmen und akzeptierte Risiken,
 - Dauerhaftes fürs Projekt, das noch eine Bestätigung braucht, nach „Wortlaut zeigen“ in
