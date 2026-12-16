@@ -65,16 +65,17 @@ Dateien und geänderte Repos aus der Übersicht, sonst aus den Angaben des lesen
   Pfadumstellung, ein eigenes Paket und starte es zuerst.
 - **Größe:** Tasks, die nach den Regeln oben in ein Paket gehören, etwa eine Abhängigkeitskette, bilden eine
   Gruppe, die zusammenbleibt. Lass das Steuerskript nach Größe verteilen: `<run> pack --limit <n> --group
-  <id>:<Größe>[,<id>:<Größe>...]`, mit einem `--group` je Task oder Gruppe in ihrer Reihenfolge, `--solo` statt
-  `--group` für einen Task mit eigenem Paket nach „Serielle Integration“ und der Zahl der Pakete dieser Runde
-  von oben als `--limit`. Schreibe die Größe wie in der Norm, mit Bindestrich statt Leerzeichen. Die Ausgabe nennt je Paket
-  seine Tasks und unter `rest`, was in kein Paket passt: Das bleibt `ready` für das Nachziehen oder spätere
-  Läufe. Nennt sie für ein Paket `sections`, ist seine Gruppe zu groß für einen Lead: Plane das Paket mit
-  allen Tasks, und jeder Abschnitt bekommt einen eigenen Lead. Ergänze im Auftrag seines ersten Leads
-  „Bearbeite nur die Tasks <id,id,...> und gib die übrigen mit `--rest` zurück.“ mit den Tasks des ersten
-  Abschnitts. Führst du das Paket selbst, gilt derselbe Hinweis für dich, und den Rest übernimmt ein Lead als
-  Nachfolger.
-  Nimm weniger Tasks nur bei einer ausdrücklichen Mengenvorgabe.
+  <id>:<Größe>[,<id>:<Größe>...]`, mit einem `--group` je Task oder Gruppe in ihrer Reihenfolge, `--solo`
+  statt `--group` für einen Task mit eigenem Paket nach „Serielle Integration“ und der Zahl der Pakete dieser
+  Runde von oben als `--limit`. Das Skript legt unabhängige Gruppen mit einem Task der Größe `groß` in
+  getrennte Pakete, solange eines frei ist, und füllt mit kleineren auf. Schreibe die Größe wie in der Norm,
+  mit Bindestrich statt Leerzeichen. Die Ausgabe nennt je Paket seine Tasks und unter `rest`, was in kein
+  Paket passt: Das bleibt `ready` für das Nachziehen oder spätere Läufe. Nennt sie für ein Paket `sections`,
+  ist seine Gruppe zu groß für einen Lead: Plane das Paket mit allen Tasks, und jeder Abschnitt bekommt einen
+  eigenen Lead. Ergänze im Auftrag seines ersten Leads „Bearbeite nur die Tasks <id,id,...> und gib die
+  übrigen mit `--rest` zurück.“ mit den Tasks des ersten Abschnitts. Führst du das Paket selbst, gilt derselbe
+  Hinweis für dich, und den Rest übernimmt ein Lead als Nachfolger. Nimm weniger Tasks nur bei einer
+  ausdrücklichen Mengenvorgabe.
 
 ## Pakete nachziehen
 

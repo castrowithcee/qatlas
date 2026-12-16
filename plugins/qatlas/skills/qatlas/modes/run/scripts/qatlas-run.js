@@ -14,6 +14,8 @@
 //   qatlas-run.js pack --limit <n|0> (--group | --solo) <id:size[,id:size...]> ...
 //     Distributes tasks over packages by size; reads and writes no run file. One --group per task or per set of
 //     tasks that must stay together, in their order; --solo gives its tasks a package of their own, placed first.
+//     A group with a task of size groß goes to a package without one while a package is free; every other group
+//     fills the first package with room.
 //     Sizes: the keys of SIZE_POINTS. --limit is the highest number of packages to form, 0 for none.
 //     Output: {"packages":[{"tasks","points"[,"sections"]}],"rest":[id,...]}; rest is what fits no package, in its
 //     order. A package above PACKAGE_POINTS gets sections: its tasks in order, cut at task boundaries into runs
@@ -245,16 +247,19 @@ function pack() {
       seen.add(id);
       return { id, points: SIZE_POINTS[size] };
     });
-    groups.push({ solo: name === '--solo', tasks, ids: tasks.map(t => t.id), points: tasks.reduce((sum, t) => sum + t.points, 0) });
+    groups.push({ solo: name === '--solo', large: tasks.some(t => t.points === SIZE_POINTS.groß), tasks,
+      ids: tasks.map(t => t.id), points: tasks.reduce((sum, t) => sum + t.points, 0) });
   });
   if (!groups.length) fail('Missing: --group or --solo', 2);
   const packages = [];
   const rest = [];
   const room = () => limit === 0 || packages.length < limit;
   for (const group of [...groups.filter(g => g.solo), ...groups.filter(g => !g.solo)]) {
-    const fit = group.solo ? null : packages.find(p => !p.solo && p.points + group.points <= PACKAGE_POINTS);
-    if (fit) { fit.tasks.push(...group.ids); fit.points += group.points; }
-    else if (room()) packages.push({ solo: group.solo, tasks: [...group.ids], points: group.points, sized: group.tasks });
+    const fits = group.solo ? [] : packages.filter(p => !p.solo && p.points + group.points <= PACKAGE_POINTS);
+    // Large groups run in parallel while a package is free, because a lead works through its tasks one by one.
+    const fit = (group.large && fits.find(p => !p.large)) || (group.large && room() ? null : fits[0]);
+    if (fit) { fit.tasks.push(...group.ids); fit.points += group.points; fit.large ||= group.large; }
+    else if (room()) packages.push({ solo: group.solo, large: group.large, tasks: [...group.ids], points: group.points, sized: group.tasks });
     else rest.push(...group.ids);
   }
   out({ packages: packages.map(({ tasks, points, sized }) => (points > PACKAGE_POINTS
