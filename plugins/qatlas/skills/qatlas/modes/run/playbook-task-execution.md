@@ -10,11 +10,19 @@ Schreibe Anspruch, Statuswechsel und neue Tasks nach „Planungssystem“ im Git
 
 ## Worker beauftragen
 
-Gib jedem Worker genau einen begrenzten Auftrag. Ein Worker lohnt sich, wenn die Umsetzung so umfangreich ist,
-dass sein Start und deine Abnahme sich auszahlen und dein Kontext für die weiteren Tasks des Pakets frei
-bleiben muss, etwa bei einem Umbau über viele Dateien, auch wenn er mechanisch ist. Setze selbst um, was du in
-wenigen Schritten erledigst und ohnehin vollständig prüfen musst. Status-, Integrations- und
-Verifikationsschritte erledigst du immer selbst.
+Wer einen Task umsetzt, richtet sich nach seiner Größe, weil Genauigkeit und Erinnerung mit wachsendem Kontext
+sinken und deiner über das ganze Paket trägt:
+
+- **`groß`:** Lass Worker umsetzen, auch wenn er der einzige Task des Pakets ist, bei Bedarf in geordneten
+  Aufträgen mit je einem eigenen Meilenstein.
+- **`klein` und `sehr klein`:** Setze selbst um.
+- **`mittel` oder ohne Größe:** Entscheide nach dem tatsächlichen Auftrag. Ein Worker lohnt sich, wenn die
+  Umsetzung so umfangreich ist, dass sein Start und deine Abnahme sich auszahlen, etwa bei einem Umbau über
+  viele Dateien, auch wenn er mechanisch ist. Setze selbst um, was du in wenigen Schritten erledigst und
+  ohnehin vollständig prüfen musst.
+
+Status-, Integrations- und Verifikationsschritte erledigst du immer selbst. Gib jedem Worker genau einen
+begrenzten Auftrag.
 
 Beurteile vor jedem Start den tatsächlichen Auftrag und seinen Verifikationsaufwand: Welche Ergebnisse lassen
 sich unabhängig abnehmen, welche Schritte hängen voneinander ab, welche Sicherheits- und Zielgrenzen gelten,
@@ -65,8 +73,8 @@ nicht. Lädt der Host diese Datei nicht selbst, wie Claude Code über den Subage
 Worker an, sie zuerst vollständig zu lesen. Übernimm die Nacharbeit zu seinen Dokumentationsbefunden nach
 „Dokumentationswirkung“ in „Abnehmen und integrieren“.
 
-Setze für einen kleinen Task normalerweise einen Worker ein. Braucht derselbe Task berechtigt mehrere
-getrennte Rollen oder Zielbereiche, setze mehrere ein. Lass schreibende Worker nacheinander arbeiten, nie
+Setzen Worker einen Task um, genügt normalerweise einer. Braucht derselbe Task berechtigt mehrere getrennte
+Rollen oder Zielbereiche, setze mehrere ein. Lass schreibende Worker nacheinander arbeiten, nie
 gleichzeitig. Nur schreibgeschützte Analysen und Reviews dürfen parallel laufen, solange sie nachweislich
 nichts verändern. Achte darauf, dass sich die Aufträge nachweislich ergänzen, keine konkurrierenden Lösungen
 bauen und zusammen im Korrekturbudget dieses einen Tasks bleiben.
