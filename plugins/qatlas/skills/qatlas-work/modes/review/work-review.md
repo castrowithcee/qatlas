@@ -38,5 +38,7 @@ löse keine Außenwirkung aus und lass keine Entwürfe reifen.
 ## Abschluss
 
 Lege, sobald jede Übergabe beantwortet oder übersprungen ist, das Dauerhafte fürs Projekt, das noch eine
-Bestätigung braucht, als letzte Karte mit nummerierten Punkten vor. Hat der Lauf Dateien in einem Git-Repo geändert, lege
-nach [der Git-Norm](../../../qatlas-core-git/SKILL.md) genau einen lokalen Commit darüber an. Pushe nichts.
+Bestätigung braucht, als letzte Karte mit nummerierten Punkten vor. Dazu gehört der Vorschlag, eine Wirkung aus
+dem Fokus einer vorhandenen `.qatlas-brain/ROADMAP.md` zu streichen, für die weder offene Aufgaben noch ein
+Epic bestehen. Hat der Lauf Dateien in einem Git-Repo geändert, lege nach [der
+Git-Norm](../../../qatlas-core-git/SKILL.md) genau einen lokalen Commit darüber an. Pushe nichts.
