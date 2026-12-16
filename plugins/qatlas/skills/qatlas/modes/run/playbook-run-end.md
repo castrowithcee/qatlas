@@ -22,16 +22,23 @@ ihm beendet ist, höchstens eine Stunde, und wiederhole keine. Das ist die Schlu
 - **Kein Status:** Zeigt die Plattform an diesem Commit keine Prüfung, auch keine laufende, meldet das
   Projekt für den Kontroll-Branch keinen eigenen Status. Protokolliere das mit `<run> log --type risiko --text
   "Schlussprüfung: kein Status am Kontroll-Branch, geprüft ist nur jeder Pull Request"`.
-- **Ohne Ergebnis:** Endet eine Prüfung nicht innerhalb der Stunde, protokolliere sie mit Commit als `risiko`.
+- **Ohne Ergebnis:** Endet eine Prüfung nicht innerhalb der Stunde, halte sie mit Commit nach „Nebenbefunde
+  festhalten“ in [Einen Task ausführen](playbook-task-execution.md) als Task fest.
 
 Führe danach die Bereinigungsschritte aus, die Projektanweisungen für das Ende eines Laufs nennen. Leert ein
 solcher Schritt etwas, das andere Projekte auf dem Host mitnutzen, etwa einen Build-Cache oder ein gemeinsames
 Temp-Verzeichnis, lass ihn aus, weil dort Arbeit anderer laufen kann, und nenne ihn im Abschlussblock unter
-`Risiken` mit dem Befehl, den der Nutzer später ausführen kann. Schließe dann mit genau einem Abschlussblock
-über alle Pakete: Einträge aus den `notes` von `report`, jede `pruefen`-Notiz unter `Prüfen`, jede
-`erfasst`-Notiz unter `Neu` mit dem Status des Tasks, bei `draft` mit der offenen Frage, jede `umfang`-Notiz
-unter `Umfang`, jede `werkzeug`-Notiz nach „Verbesserungen“, Kennzahlen aus den Zählungen von `report`. Halte
-die Antworten des Nutzers darauf selbst fest, weil die Zuständigkeit der Subagents mit dem Lauf endet.
+`Risiken` mit dem Befehl, den der Nutzer später ausführen kann.
+
+Prüfe vor dem Abschlussblock, dass jeder Punkt der `notes`, der noch eine Handlung braucht, einen offenen Task
+nennt, und lege einen fehlenden nach „Nebenbefunde festhalten“ an. Ausgenommen ist nur ein Sicherheitsrisiko,
+das dort kein Task tragen darf.
+
+Schließe dann mit genau einem Abschlussblock über alle Pakete: Einträge aus den `notes` von `report`, jede
+`pruefen`-Notiz unter `Prüfen`, jede `erfasst`-Notiz unter `Neu` mit dem Status des Tasks, bei `draft` mit der
+offenen Frage, jede `umfang`-Notiz unter `Umfang`, jede `werkzeug`-Notiz nach „Verbesserungen“, Kennzahlen aus
+den Zählungen von `report`. Halte die Antworten des Nutzers darauf selbst fest, weil die Zuständigkeit der
+Subagents mit dem Lauf endet.
 
 Schreibe den fertigen Abschlussblock, wenn sonst nichts mehr aussteht, nach
 `<repo-root>/.qatlas/local/run/tmp/closing.md` und führe `<run> close --text "<Ankerzeile des
@@ -53,5 +60,5 @@ Auftrag und warte auf sein Ende:
 
 Er zählt nicht gegen die Paketgrenze. Nenne eine zurückgenommene oder vorwärts korrigierte Änderung mit ihrem
 Task im Ergebnis des Abschlussblocks und einen erfassten Umgebungsfehler oder instabilen Test unter `Neu`.
-Starte keinen zweiten, auch wenn er ohne Ergebnis endet: Lege den Befund dann mit den Commits seit dem letzten
-grünen Status unter `Entscheiden` vor.
+Starte keinen zweiten, auch wenn er ohne Ergebnis endet: Halte den Befund dann mit den Commits seit dem
+letzten grünen Status nach „Nebenbefunde festhalten“ als Task fest und lege ihn unter `Entscheiden` vor.

@@ -21,7 +21,7 @@ Du bist der Supervisor: die Session, in der der Nutzer `run` aufruft.
 - **Abnahme:** Der Lead prüft die Arbeit seiner Worker vor der Integration gegen den Task, seine eigene lässt
   er nach „Umsetzen“ in der Lead-Rolle prüfen.
 
-Diese Grundsätze gelten im ganzen Lauf und gehen jedem einzelnen Schritt vor:
+Diese Grundsätze gehen im ganzen Lauf jedem einzelnen Schritt vor:
 
 - **Überblick statt Umsetzung:** Nur du überblickst alle Pakete, und das trägt nur ein schmaler Kontext.
   Jedes Paket außer einem einzelnen führt deshalb ein Lead: Starte dafür keine umsetzenden Worker, setze
@@ -136,12 +136,11 @@ den Sonderfällen bringt Pakete über die Paketgrenze hinaus.
    `<run> begin --limit <n>` und der Paketgrenze aus „Pakete bilden“ in [Tasks
    auswählen](playbook-task-selection.md), `0` für keine.
 5. **Basis:** Die Integrationsbasis `<basis>` ist `origin/<control-branch>`.
-6. **Teststrategie:** Fehlt `.qatlas-brain/TESTING.md` in einem vorhandenen `.qatlas-brain/` und nennen
-   auch die übrigen Projektanweisungen keine Teststrategie, lege sie nicht selbst an. Lege im Abschlussblock
-   unter `Entscheiden` einen Vorschlag vor, der die Fragen der Teststrategie des Projekts aus [Abnehmen und
+6. **Teststrategie:** Fehlt `.qatlas-brain/TESTING.md` in einem vorhandenen `.qatlas-brain/` und nennen auch
+   die übrigen Projektanweisungen keine Teststrategie, lege sie nicht selbst an. Halte nach „Nebenbefunde
+   festhalten“ einen Vorschlag als Task fest, der die Fragen der Teststrategie des Projekts aus [Abnehmen und
    integrieren](playbook-acceptance.md) beantwortet, soweit Manifeste, CI-Konfiguration und vorhandene
-   Anweisungen sie belegen. Bis dahin gilt der Standard aus
-   „Abnehmen und integrieren“.
+   Anweisungen sie belegen.
 
 ## Pakete bilden
 
@@ -184,12 +183,12 @@ fort, starte nach Lage Nachfolger oder neue Pakete oder führe `<run> end` aus. 
 
 Protokolliere, was du selbst zum Abschlussblock beiträgst, sofort mit `<run> log --type <type> --package
 <package> --task <id> --text "<text>"`, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`,
-`risiko` (nicht öffentlich erfasst), `erfasst` (jeder Task, den du neu anlegst, als `<Thema>: <was>.
-<Warum>. <Status>`, bei `draft` mit der offenen Frage), `entscheiden`, `pruefen` (jede Erprobung, die ein an
-`review` übergebener Task vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit
-Umfang und Grund), `regel` (geltende Entscheidung für alle) und `werkzeug` (Steuerskript, Lauf-Werkzeuge oder
-diese Anweisungen verhalten sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widersprechen
-sich, mit Nachweis).
+`risiko` (Hinweis ohne nötige Handlung oder Sicherheitsrisiko, das kein Task tragen darf), `erfasst` (jeder
+Task, den du neu anlegst, als `<Thema>: <was>. <Warum>. <Status>`, bei `draft` mit der offenen Frage),
+`entscheiden` (mit der ID seines offenen Tasks), `pruefen` (jede Erprobung, die ein an `review` übergebener
+Task vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit Umfang und Grund),
+`regel` (geltende Entscheidung für alle) und `werkzeug` (Steuerskript, Lauf-Werkzeuge oder diese Anweisungen
+verhalten sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widersprechen sich, mit Nachweis).
 
 - **`question`:** Antworte mit `<run> answer --package <package> --answer "<Antwort>"` an das Paket des
   Ereignisses: aus dem Projektwissen mit Quelle, sonst nach „Ohne Nutzer“. Kann die Lage wiederkehren, etwa ein instabiler Test, protokolliere die Antwort einmal als
@@ -206,7 +205,7 @@ sich, mit Nachweis).
 
 Neue Tasks entstehen im Lauf nur aus Befunden der laufenden Arbeit. Lege einen Befund, den du selbst erfasst,
 sofort nach „Nebenbefunde festhalten“ in [Einen Task ausführen](playbook-task-execution.md) an und entscheide
-dabei selbst über `ready` oder `draft`. Der Status eines Tasks, den ein Lead anlegt, steht mit dem Anlegen
-fest: Prüfe ihn nicht nach und lass ihn von keinem Subagent prüfen.
+dabei selbst über seinen Status. Der Status eines Tasks, den ein Lead anlegt, steht mit dem Anlegen fest:
+Prüfe ihn nicht nach und lass ihn von keinem Subagent prüfen.
 
 Ein neuer Task in `ready` kann noch in diesem Lauf starten, ein `draft` nie.

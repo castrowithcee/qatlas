@@ -44,7 +44,7 @@ fortlaufend, damit der Nutzer mit der Nummer antworten kann.
 - <Thema> (#<ID>): <was>. <Warum es nötig ist>.
 
 **Was ist noch riskant?**
-- <Risiko>: <Folge>. <Nötige Aktion oder Entscheidung>.
+- <Risiko> (#<ID>): <Folge>. <Nötige Aktion oder Entscheidung>.
 
 **Was ist länger als vorgesehen?**
 - <Datei oder Task (#<ID>)>: <n> Wörter, weil <Grund>.
@@ -66,6 +66,9 @@ Die Anweisungen der Modi nennen eine Frage mit ihrem Kennwort, in der Reihenfolg
 - **Entscheiden:** so, dass der Nutzer ohne den Task antworten kann und seine Antwort den Task möglichst
   ausführungsreif macht. Formuliere protokollierte Einträge dafür neu. Herleitung und technische Details
   bleiben im Task.
+- **Task zum offenen Punkt:** Was nach einem Lauf noch eine Handlung braucht, steht in einem offenen Task.
+  `Entscheiden`, `Handeln` und `Risiken` fassen es zusammen und nennen im Lauf dessen ID. Ohne ID steht dort
+  nur ein Hinweis ohne nötige Handlung oder ein Sicherheitsrisiko, das kein Task tragen darf.
 - **Angenommen:** nur Annahmen, deren Umkehr etwas ändern würde.
 - **Festhalten:** das Dauerhafte aus dem Gespräch, das noch eine Bestätigung braucht, nach „Wortlaut zeigen“
   in [Projektwissen aktuell halten](../../qatlas-core-filing/references/playbook-keep-current.md). Der Nutzer

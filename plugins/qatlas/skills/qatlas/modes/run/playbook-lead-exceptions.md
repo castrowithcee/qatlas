@@ -55,9 +55,10 @@ Committe nichts direkt auf den Kontroll-Branch.
      [Laufende](playbook-run-end.md) ab. Ist sie nach der zweiten Korrektur noch rot, folge der Vorgabe des
      Projekts. Ohne eine solche Vorgabe nimm nichts zurück und protokolliere den Befund wie in Schritt 4.
 4. **Ohne eindeutige Ursache:** Ist die Ursache nicht eindeutig, ein Log nicht lesbar, lässt sich der Revert
-   nicht konfliktfrei erstellen oder landet der Pull Request nicht, lass den Kontroll-Branch, wie er ist, und
-   protokolliere mit `<run> log --type entscheiden --text "<Prüfung>: <Befund>. Commits seit dem letzten
-   grünen Status: <SHA und Betreff je Commit>"`.
+   nicht konfliktfrei erstellen oder landet der Pull Request nicht, lass den Kontroll-Branch, wie er ist.
+   Halte den Befund mit den Commits nach „Nebenbefunde festhalten“ als Task fest, ohne Rückfrage, und
+   protokolliere mit `<run> log --type entscheiden --task <id> --text "<Prüfung>: <Befund>. Commits seit dem
+   letzten grünen Status: <SHA und Betreff je Commit>"`.
 
 Ende mit wenigen Zeilen: je Prüfung den erfassten Task, den gelandeten Revert mit zurückgenommenem Task, die
 gelandete Korrektur oder den Eintrag unter `entscheiden`.
