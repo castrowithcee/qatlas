@@ -128,8 +128,9 @@ können, ohne dieselben Stellen zu ändern. Ein Vorhaben mit einem Bereich über
 
 ## Reife und Rest
 
-Kläre Ziel, Zuschnitt, Abnahmekriterien und Ausführungsgrundlage der zugeschnittenen Tasks durch eigene Prüfung und
-gezielte Nutzerentscheidungen, wo möglich bis `ready`. Beende den Zuschnitt nicht mit vermeidbaren Entwürfen.
+Kläre Ziel, Zuschnitt, Abnahmekriterien, Ausführungsgrundlage und, nach „Ausführungsreife“ der Backlog-Norm,
+Voraussetzungen und Bedienung der zugeschnittenen Tasks durch eigene Prüfung und gezielte
+Nutzerentscheidungen, wo möglich bis `ready`. Beende den Zuschnitt nicht mit vermeidbaren Entwürfen.
 Eine wirklich offene Vertragsfrage, eine fehlende Erlaubnis oder eine noch nicht verfügbare
 Grundlage bleibt unter dem Statusmodell sichtbar. Erfinde keine Gewissheit. Konkretisiere nur ausreichend
 verstandene Tasks. Bestätigter Umfang, den du nicht schneidest, steht danach je Bereich in einem Epic nach der

@@ -15,6 +15,17 @@ Nenne vor der ersten Karte einmal die Zahl der Tasks mit offenen Entscheidungen,
 Entscheidungen.` Zeige keine Übersicht und führe dann nur durch den aktuellen Task. Voneinander abhängige
 Entscheidungen eines Tasks laufen als `Entscheidung 1/2`, `Entscheidung 2/2` vor dem nächsten Task.
 
+## Verständlich formulieren
+
+Der Nutzer soll beim ersten Lesen verstehen, worum es geht, und ohne Rückfrage antworten können:
+
+- **Reihenfolge:** zuerst das Problem und seine Folge für den Nutzer oder sein Produkt in Alltagssprache, dann
+  die Frage, dann die Empfehlung mit Grund.
+- **Begriffe:** Erkläre einen internen Begriff oder Fachbegriff, den der Nutzer im Gespräch nicht selbst
+  verwendet hat, bei der ersten Nennung in einem Halbsatz oder ersetze ihn durch eine Beschreibung. In der IT
+  gängige Begriffe bleiben, wie sie sind.
+- **Kürze:** Verständlich heißt nicht länger. Herleitung und technische Details bleiben im Task.
+
 ## Karte
 
 Gib jede Karte als normalen Text aus, nie in einem Code-Block: Ein Code-Block bricht nicht um und zwingt auf
@@ -23,8 +34,8 @@ einem schmalen Bildschirm zum seitlichen Scrollen. Die Vorlage zeigt den Aufbau:
 ```markdown
 **Task 2/5: <Thema in einfachen Worten> (#<Nummer>)**
 
-**Kontext:** <Der belegte Stand und warum die Entscheidung nötig ist, mit dem Inhalt jedes beteiligten
-Tasks, den die Antwort braucht.>
+**Kontext:** <Das Problem und seine Folge, dann der belegte Stand mit dem Inhalt jedes beteiligten Tasks, den
+die Antwort braucht.>
 
 **Zu entscheiden:** <Die konkrete Frage.>
 
@@ -38,9 +49,9 @@ Antwort: 1, 2, eine eigene Richtung oder eine Rückfrage.
 ```
 
 - Die ID steht nur in der Kopfzeile, als exakter Bezeichner aus dem Planungssystem. Erfinde keine Nummer.
-- Halte den Kontext so kurz, wie es geht, und so lang, dass der Nutzer die Frage beantworten kann, ohne einen
-  Task zu öffnen. Sind mehrere Tasks beteiligt, sage zu jedem, was er verlangt, und unterscheide sie danach
-  über ihr Thema oder als erste und zweite Aufgabe.
+- Formuliere den Kontext nach „Verständlich formulieren“. Halte ihn so kurz, wie es geht, und so lang, dass
+  der Nutzer die Frage beantworten kann, ohne einen Task zu öffnen. Sind mehrere Tasks beteiligt, sage zu
+  jedem, was er verlangt, und unterscheide sie danach über ihr Thema oder als erste und zweite Aufgabe.
 - Fragt der Nutzer zurück, erkläre genau diese Karte ausführlicher im Klartext und lege dieselbe Frage erneut
   vor.
 - Prüfe eine im Task bereits vorbereitete Entscheidung gegen den aktuellen Stand und lege sie von dort aus

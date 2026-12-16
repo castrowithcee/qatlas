@@ -121,9 +121,17 @@ Secrets benannt und entweder verfügbar oder im Taskvertrag beschaffbar.
   Ausführung beim Start ab.
 - Die Dokumentationswirkung lautet `Ändern`, `Prüfen` oder `Keine` mit Begründung. `Ungeklärt` mit der
   fehlenden Information hält den Task in `draft`.
+- Braucht der Task etwas außerhalb seines Repos oder Arbeitsbereichs, etwa die Version eines anderen Projekts,
+  eine Bibliothek oder einen Dienst, ist geprüft, dass es in der benötigten Form vorliegt und was seine
+  Übernahme erzwingt. Kläre im Gespräch, was fehlt oder dazukommt, schneide es als eigenen Task oder halte es
+  als Abhängigkeit fest.
+- Entsteht eine neue Bedienung oder ändert sie sich wesentlich, steht fest, nach welcher Vorgabe sie sich
+  richtet. Demo, Beispiel oder Nachbarprojekt gelten nur als Vorgabe, wenn Nutzer oder Projektwissen das
+  sagen.
+- Beides gilt für jedes Vorhaben, auch große Epics, Features und Themen aus `goal`.
 - Eine fehlende externe Voraussetzung führt zu `waiting`, eine ungeklärte Berechtigung oder Vertragsfrage zu
   `draft`. Reversible technische Details im ausdrücklichen Entscheidungsspielraum verhindern die Reife nicht.
-- Beurteile Reife nach dem tatsächlichen Inhalt, nie nach einer bestimmten Überschrift oder Vorlage.
+- Beurteile Reife nach dem Inhalt, nie nach Überschrift oder Vorlage.
 
 ## Umfang und Verweise
 
@@ -188,22 +196,11 @@ Eintrag, so vollständig, dass der Nutzer ohne Task, Diff und Verlauf antworten 
   Lesebedingung darauf.
 - Wählt der Nutzer GitHub-Issues ohne eigene Vorgabe, lege [die Startvorlage für
   GitHub-Issues](assets/external-binding-github.md) als Ausgangspunkt vor, nicht als Standard.
+- Wechsle das System nur auf ausdrücklichen Auftrag des Nutzers und nach [Planungssystem
+  wechseln](references/system-switch.md).
 - Prüfe `BACKLOG.md` bei Taskarbeit nicht auf Vollständigkeit. Fehlt die Antwort für den anstehenden
   Schritt, rate nicht und nenne den fehlenden Punkt. Die Zeile ergänzt nur, wer mit dem Nutzer spricht, nach
   dessen Zustimmung.
-
-## Planungssystem wechseln
-
-Wechsle oder migriere das maßgebliche Planungssystem nur auf ausdrücklichen Auftrag des Nutzers, nie nebenbei
-während Taskarbeit.
-
-- Zeige vor dem ersten Schreiben im Ziel Quelle, Ziel, Umfang, Statusabbildung, nicht abbildbare Daten und
-  Rückweg und hole die Zustimmung ein.
-- Übernimm je Task einen aktuellen Eintrag, der allein ausführbar ist. Arbeite bindende Entscheidungen aus
-  Kommentaren und Verlauf ein, statt sie als Pflichtkontext mitzuführen.
-- Schalte `BACKLOG.md` erst um, wenn das Ziel nach Anzahl und Stichprobe verifiziert ist.
-- Danach gilt genau ein System. Die bisherige Quelle bleibt nicht als zweiter aktiver Backlog liegen.
-  Archiviere oder entferne sie nur nach ausdrücklicher Zustimmung.
 
 ## Lokaler Backlog
 
