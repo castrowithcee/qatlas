@@ -649,6 +649,20 @@ try {
     assert.deepStrictEqual(ok('report', '--notes', 'regel'), { notes: { regel: [{ text: 'Flaky test: rerun once' }] } });
     assert.deepStrictEqual(ok('report', '--notes', 'skipped'), { notes: { skipped: [] } });
 
+    // Leads inform each other through hinweis: read from a cursor, without waking the supervisor or filling report.
+    ok('log', '--type', 'hinweis', '--package', 'a', '--text', 'x.go: renamed');
+    const hints = ok('report', '--notes', 'hinweis', '--since', '0');
+    assert.deepStrictEqual(hints, { notes: { hinweis: [{ package: 'a', text: 'x.go: renamed' }] }, cursor: rep.cursor + 1 });
+    ok('log', '--type', 'hinweis', '--package', 'b', '--text', 'y.go: new parameter');
+    assert.deepStrictEqual(ok('report', '--notes', 'hinweis', '--since', String(hints.cursor)),
+      { notes: { hinweis: [{ package: 'b', text: 'y.go: new parameter' }] }, cursor: rep.cursor + 2 });
+    assert.deepStrictEqual(supervise(rep.cursor), { events: [], cursor: rep.cursor + 2, timeout: true });
+    const hinted = ok('report');
+    assert.deepStrictEqual(hinted.notes, rep.notes);
+    refused(/--since needs --notes/, 'report', '--since', '0');
+    refused(/--since must be an integer/, 'report', '--notes', 'hinweis', '--since', 'x');
+    refused(/past the end of the log/, 'report', '--notes', 'hinweis', '--since', String(hinted.cursor + 1));
+
     // An unfinished run is resumed: nothing is archived, the events stay and resume is no note.
     const archives = () => fs.readdirSync(path.join(stateOf(repo), 'run')).filter(n => /^events-.*\.jsonl$/.test(n)).length;
     assert.strictEqual(archives(), 0);
@@ -657,14 +671,14 @@ try {
     fs.writeFileSync(tmpFile, '');
     // A run with activity inside the grace is not resumed by a session that cannot prove it is its own.
     refused(/Run not resumed: a session still controls it/, 'begin');
-    assert.strictEqual(ok('report').cursor, rep.cursor, 'a refused begin writes no event');
+    assert.strictEqual(ok('report').cursor, hinted.cursor, 'a refused begin writes no event');
     abandon();
-    assert.deepStrictEqual(ok('begin'), { resumed: true, cursor: rep.cursor + 1 });
+    assert.deepStrictEqual(ok('begin'), { resumed: true, cursor: hinted.cursor + 1 });
     assert.ok(fs.existsSync(tmpFile), 'resume keeps run/tmp');
     const resumed = ok('report');
-    assert.deepStrictEqual([resumed.cursor, resumed.ended, resumed.packages, resumed.notes], [rep.cursor + 1, false, rep.packages, rep.notes]);
+    assert.deepStrictEqual([resumed.cursor, resumed.ended, resumed.packages, resumed.notes], [hinted.cursor + 1, false, rep.packages, rep.notes]);
     assert.strictEqual(archives(), 0);
-    assert.deepStrictEqual(types(supervise(rep.cursor + 1)), []);
+    assert.deepStrictEqual(types(supervise(hinted.cursor + 1)), []);
     // end closes the run; a new run archives the log and needs --since 0.
     ok('end');
     refused(/start one with begin/, 'plan', '--package', 'z', '--tasks', '1');

@@ -28,9 +28,9 @@ solcher Schritt etwas, das andere Projekte auf dem Host mitnutzen, etwa einen Bu
 Temp-Verzeichnis, lass ihn aus, weil dort Arbeit anderer laufen kann, und nenne ihn im Abschlussblock unter
 `Risiken` mit dem Befehl, den der Nutzer später ausführen kann. Schließe dann mit genau einem Abschlussblock
 über alle Pakete: Einträge aus den `notes` von `report`, jede `pruefen`-Notiz unter `Prüfen`, jede
-`umfang`-Notiz unter `Umfang`, jede `werkzeug`-Notiz nach „Verbesserungen“,
-Kennzahlen aus den Zählungen von `report`. Halte die Antworten des Nutzers darauf selbst fest, weil die
-Zuständigkeit der Subagents mit dem Lauf endet.
+`erfasst`-Notiz unter `Neu` mit dem Status des Tasks, bei `draft` mit der offenen Frage, jede `umfang`-Notiz
+unter `Umfang`, jede `werkzeug`-Notiz nach „Verbesserungen“, Kennzahlen aus den Zählungen von `report`. Halte
+die Antworten des Nutzers darauf selbst fest, weil die Zuständigkeit der Subagents mit dem Lauf endet.
 
 Schreibe den fertigen Abschlussblock, wenn sonst nichts mehr aussteht, nach
 `<repo-root>/.qatlas/local/run/tmp/closing.md` und führe `<run> close --text "<Ankerzeile des
