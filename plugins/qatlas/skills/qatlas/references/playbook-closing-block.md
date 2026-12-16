@@ -30,7 +30,12 @@ fortlaufend, damit der Nutzer mit der Nummer antworten kann.
 3. <Thema> (#<ID>): <Annahme>, weil <Grund>. Sie zurückzunehmen hätte <Folge>.
 
 **Was soll dauerhaft gelten?**
-4. <Thema>: <Aussage, wie sie in der Datei stehen wird>, weil <Grund>. Ziel: <Datei>, Abschnitt <Abschnitt>.
+4. <Thema>: <genauer Wortlaut, wie er in der Datei stehen wird>. Ziel: <Datei>, Abschnitt <Abschnitt>.
+   Empfehlung: <Empfehlung>, weil <Grund>.
+5. <Thema, das Geltendes ersetzt>. Ziel: <Datei>, Abschnitt <Abschnitt>.
+   Bisher: <geltender Wortlaut der betroffenen Sätze>
+   Neu: <neuer Wortlaut>
+   Empfehlung: <Empfehlung>, weil <Grund>.
 
 **Was musst du selbst tun?**
 - <Thema> (#<ID>): <Aktion mit genauem Ort oder Befehl>.
@@ -62,9 +67,9 @@ Die Anweisungen der Modi nennen eine Frage mit ihrem Kennwort, in der Reihenfolg
   ausführungsreif macht. Formuliere protokollierte Einträge dafür neu. Herleitung und technische Details
   bleiben im Task.
 - **Angenommen:** nur Annahmen, deren Umkehr etwas ändern würde.
-- **Festhalten:** das Dauerhafte aus dem Gespräch, das noch eine Bestätigung braucht, nach dem gemeinsamen
-  Vertrag. Der Nutzer bestätigt mit der
-  Nummer, korrigiert den Punkt oder lehnt ihn ab.
+- **Festhalten:** das Dauerhafte aus dem Gespräch, das noch eine Bestätigung braucht, nach „Wortlaut zeigen“
+  in [Projektwissen aktuell halten](../../qatlas-core-filing/references/playbook-keep-current.md). Der Nutzer
+  bestätigt mit der Nummer, korrigiert den Punkt oder lehnt ihn ab.
 - **Risiken:** nur Risiken, die nach dem Lauf noch offen sind, darunter ein unbehobenes Sicherheitsrisiko,
   das nicht öffentlich festgehalten werden darf. Was wie erwartet behandelt wurde, bleibt draußen.
   Code-Stellen gehören in den Task.

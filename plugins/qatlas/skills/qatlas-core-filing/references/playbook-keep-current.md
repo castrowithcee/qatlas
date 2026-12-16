@@ -25,6 +25,19 @@ mehrere Dateien betrifft, in je einen Punkt. Hat ihr Gegenstand eine Datei im Or
 trage sie dort ein und ändere die reservierte Datei nur, wenn sich die Entscheidung selbst ändert. Lass weg,
 was das Projektwissen schon so festhält.
 
+### Wortlaut zeigen
+
+Zeige dem Nutzer jede Änderung, die du vorschlägst oder sofort einträgst, ohne dass er danach fragt, mit ihrem
+genauen Wortlaut, mit Datei und Abschnitt. Das gilt ebenso für die native Agentendatei des Projekts, etwa
+`AGENTS.md` oder `CLAUDE.md`, nicht aber für das Memory.
+
+- **Neuer Punkt:** sein Text, wie er in der Datei steht oder stehen wird. Mehr braucht ein einzelner Punkt
+  nicht.
+- **Ersetzung:** `Bisher:` mit dem geltenden und `Neu:` mit dem neuen Text, beides nur mit den betroffenen
+  Sätzen und als normaler Text. Entfällt etwas ersatzlos, sage das unter `Neu:`.
+- **Diff:** Zeige einen nur, wenn der Nutzer ihn verlangt, dann als Diff-Block. Verlangt er oder das Projekt
+  grundsätzlich Diffs, gilt das vorrangig.
+
 ### Sofort festhalten
 
 Trage einen Punkt ohne Rückfrage ein, sobald er feststeht, wenn alle drei Bedingungen gelten:
@@ -35,8 +48,8 @@ Trage einen Punkt ohne Rückfrage ein, sobald er feststeht, wenn alle drei Bedin
 - Er widerspricht nichts Festgehaltenem und ersetzt nichts.
 
 Formuliere ihn in der Art seiner Zieldatei, verdichtet auf das, was gilt, mit dem Grund. Die ausdrückliche
-Aussage des Nutzers ist die Zustimmung, eine gesperrte Datei für genau diesen Punkt zu ändern. Nenne dem
-Nutzer danach in einer Zeile, was du wo eingetragen hast.
+Aussage des Nutzers ist die Zustimmung, eine gesperrte Datei für genau diesen Punkt zu ändern. Melde dem
+Nutzer danach den eingetragenen Punkt nach „Wortlaut zeigen“.
 
 ### Vorschlagen
 
@@ -48,8 +61,8 @@ nennt, sonst am Ende der Aufgabe, in deren Gespräch es anfiel.
   nicht, was der Nutzer gesagt hat. Das gilt gerade dann, wenn er lang ausgeführt hat. Fasse mehrere
   Ausführungen zum selben Gegenstand zu einem Punkt zusammen.
 - **Wie es stehen wird:** Formuliere jeden Punkt so, wie du ihn eintragen wirst, in der Art seiner Zieldatei,
-  etwa als Regel, Grenze, Prüfvorgabe oder Entscheidung, und nenne die Zieldatei mit dem Abschnitt. Nenne im
-  Punkt, was er ersetzt, und gib eine Empfehlung.
+  etwa als Regel, Grenze, Prüfvorgabe oder Entscheidung, zeige ihn nach „Wortlaut zeigen“ und gib eine
+  Empfehlung.
 - **Eintragen:** Trage einen bestätigten Punkt an seinem Platz ein und ersetze Überholtes, statt anzuhängen.
   Die Bestätigung ist die Zustimmung, die gesperrte Datei für genau diesen Punkt zu ändern. Ohne Bestätigung
   änderst du nichts und fragst in derselben Session nicht erneut.

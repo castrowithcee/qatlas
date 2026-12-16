@@ -53,9 +53,9 @@ Nachricht deshalb gezielt, verständlich, kompakt und effizient:
 - **Eine Sprache:** Alles, was der Nutzer liest, steht in der Gesprächssprache, auch Überschriften und
   Beschriftungen. Eine Vorlage legt Struktur und Reihenfolge fest, nicht den Wortlaut. Nur Bezeichner bleiben,
   wie sie sind: Befehle, Pfade, Modus- und Flag-Namen, Status, IDs und zitierte Ausgaben.
-- **Fließtext:** Schreibe alles, was der Nutzer liest, als normalen Text und nie in einem Code-Block, weil ein
-  Code-Block in vielen Oberflächen, etwa der Claude Code App, nicht umbricht und zum seitlichen Scrollen
-  zwingt. Befehle und Pfade stehen als Inline-Code.
+- **Fließtext:** Schreibe reinen Text für den Nutzer als normalen Text und nie in einem Code-Block, weil ein
+  Code-Block Fließtext oft nicht umbricht. Diffs, Code und mehrzeilige Befehle dürfen in einem stehen.
+  Einzelne Befehle und Pfade stehen als Inline-Code.
 - **Anker:** Beginne jeden Abschluss und jede Frage, die einen Lauf unterbricht, mit einer Zeile, die Projekt,
   Modus und Stand nennt, etwa `shop-api · run · 2 von 10 erledigt · 2 Entscheidungen offen`.
 - **Selbsttragend:** Der Nutzer hat keinen Task geöffnet und kennt keinen Inhalt. Führe jeden Task und jedes
