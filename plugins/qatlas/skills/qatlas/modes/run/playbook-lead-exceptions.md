@@ -25,6 +25,10 @@ inhaltlich entscheiden muss.
    --is-ancestor <Spitze> <basis>`), sonst, etwa nach einem Squash-Merge, nur mit den eigenen Commits über
    `git rebase --onto <basis> <Spitze> <task-branch>`. Das ist zulässig, weil ein vorgebauter Branch bis
    dahin nie gepusht ist. Lande ihn danach nach „Landen“ in der Lead-Rolle.
+4. **Vorgänger landet nicht:** Landet der Vorgänger in diesem Lauf nicht, etwa weil er an `review` oder
+   `waiting` geht, bring den vorgebauten Task bis zu einem geprüften Stand, sichere ihn als Checkpoint nach
+   „Commits und Checkpoints“ im Git-Workflow und setze ihn auf `ready`. Ein folgender Lauf setzt dort fort.
+   Nimm ihn nicht in `--rest`, denn auch ein Nachfolger könnte ihn in diesem Lauf nicht landen.
 
 ## Rote Schlussprüfung zurücknehmen
 
