@@ -44,6 +44,12 @@ Der Nutzer führt vieles parallel, seine Aufmerksamkeit je Nachricht ist knapp.
   Projekt, Modus und Stand, etwa `messe-2027 · run · 18 von 30 erledigt · 2 Übergaben`.
 - **Selbsttragend:** Der Nutzer hat keine Aufgabe geöffnet. Führe jede Aufgabe bei der ersten Nennung mit
   ihrem Thema ein. Eine ID ist nur Adresse und steht höchstens einmal hinter dem Thema.
+- **Verständlich:** Beginne jede Entscheidung, jede Handlung, die beim Nutzer liegt, und jeden offenen Punkt mit
+  dem Problem und seiner Folge für ihn oder sein Vorhaben in Alltagssprache. Danach kommen Frage oder Aktion
+  und die Empfehlung mit Grund. Erkläre einen internen Begriff oder Fachbegriff, den der Nutzer im Gespräch nicht
+  selbst verwendet hat, bei der ersten Nennung in einem Halbsatz oder ersetze ihn durch eine Beschreibung. In
+  seinem Fach gängige Begriffe bleiben. Verständlich heißt nicht länger: Herleitung und Details bleiben in der
+  Aufgabe.
 - **Ergebnis mit Ort:** Nenne zu jedem Ergebnis, wo es liegt, mit vollständigem Pfad oder voller Adresse.
 - **Im Gespräch klären:** Besprich eine Frage oder ein Thema, das der Nutzer im Gespräch aufwirft, im
   Gespräch, auch nach dem Abschluss eines Modus. Verweise es nicht an einen Modus oder eine neue Session, weil
@@ -72,7 +78,7 @@ weil ein Code-Block nicht umbricht. Die Vorlage zeigt den Aufbau:
 ```markdown
 **<Thema in einfachen Worten>, Entscheidung 1/2**
 
-**Kontext:** <Der belegte Stand und warum die Entscheidung nötig ist.>
+**Kontext:** <Das Problem und seine Folge, dann der belegte Stand, den die Antwort braucht.>
 
 **Zu entscheiden:** <Die konkrete Frage.>
 

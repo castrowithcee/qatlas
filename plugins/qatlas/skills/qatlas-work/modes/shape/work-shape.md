@@ -19,8 +19,9 @@ beachten ist, was es schon gibt und welche Entscheidungen fallen müssen. Ob er 
   übernehmen.
 - **`shape <Aufgabe>`:** Bringe diese Aufgabe zur Ausführbarkeit oder teile sie.
 - **`shape backlog [Scope]`:** Backlog Refinement: Gehe die offenen Aufgaben des Scopes durch, ohne Scope
-  alle, auch Issues ohne Status, gleich welchen Typs. Kläre Entwürfe,
-  teile zu große Aufgaben und nenne, was überholt ist. `backlog` ist ein reservierter Scope.
+  alle, auch Issues ohne Status, gleich welchen Typs außer Epics. Kläre Entwürfe, teile zu große Aufgaben und
+  nenne, was überholt ist. Schneide aus jedem offenen Epic weiter, was inzwischen verstanden ist, und lege eine dafür
+  fehlende Entscheidung im Gespräch vor. `backlog` ist ein reservierter Scope.
 
 ## Vor dem ersten Schritt
 
@@ -75,5 +76,8 @@ Setze nie `in-progress` und führe keine Aufgabe aus. `done` setzt du nur, wenn 
 verworfen oder Duplikat schließt.
 
 Schließe mit der Ankerzeile und einer Liste der angelegten oder geänderten Aufgaben, je mit Thema, Status und
-Adresse, danach das Dauerhafte fürs Projekt, das noch eine Bestätigung braucht, als nummerierte Punkte. Hat der Lauf Dateien in einem Git-Repo geändert, lege nach
-[der Git-Norm](../../../qatlas-core-git/SKILL.md) genau einen lokalen Commit darüber an.
+Adresse, dazu jedes offene Epic des Scopes mit dem, was zum Schneiden fehlt. Danach folgt das Dauerhafte fürs
+Projekt, das noch eine Bestätigung braucht, als nummerierte Punkte. Dazu gehört der Vorschlag, eine Wirkung aus
+dem Fokus einer vorhandenen `ROADMAP.md` zu streichen, für die weder offene Aufgaben noch ein Epic bestehen.
+Hat der Lauf Dateien in einem Git-Repo geändert, lege nach [der Git-Norm](../../../qatlas-core-git/SKILL.md)
+genau einen lokalen Commit darüber an.

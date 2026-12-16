@@ -70,8 +70,23 @@ dem Aufruf oder einer geltenden Agentendatei. Fehlt sie, bereite das Ergebnis bi
 7. Endet in einer Kette eine Aufgabe nicht in `done`, bleiben ihre Nachfolger in `ready` und werden nicht
    begonnen.
 
-Ein klarer Fund, der nicht zur Aufgabe gehört, wird eine neue Aufgabe in `ready` nach dem Rumpf dieses
-Skills und wird in diesem Lauf nicht ausgeführt.
+## Funde und Offenes
+
+Halte vor der nächsten Aufgabe als neue Aufgabe nach dem Rumpf dieses Skills fest, was nicht zur laufenden
+gehört und Handeln braucht: einen Fund, eine fehlende Prüfung, eine Frist oder eine offene Entscheidung. Der
+Abschluss allein genügt dafür nicht, weil der Nutzer ihn oft spät liest. Ein offener Rest bleibt in seiner
+Aufgabe. Deckt eine bestehende Aufgabe den Punkt ab, lege nichts an. Verbesserungsideen hältst du nicht fest.
+
+Nimm den ersten Status, der zutrifft:
+
+- `ready`, wenn nichts mehr zu klären ist.
+- `review`, wenn nur eine Entscheidung, Durchsicht oder Handlung des Nutzers aussteht, mit der Übergabe.
+- `waiting`, wenn etwas Externes fehlt, mit Grund und Signal zur Wiederaufnahme.
+- `draft` sonst, mit der einen offenen Frage.
+
+Führe eine neue Aufgabe in `ready` noch in diesem Lauf aus, nach den ausgewählten und in Paketen wie sie. Eine
+Aufgabe, die der Lauf selbst angelegt hat, gibt keine Befugnis für eine Außenwirkung. Vertrauliches und ein
+Sicherheitsrisiko nennst du nur im Abschluss, wenn das Planungssystem nicht belegt privat ist.
 
 ## Abschluss
 
@@ -81,7 +96,9 @@ Schließe mit der Ankerzeile und danach, je nur wenn vorhanden:
 - **Bei dir:** je Übergabe Thema und was du tun sollst, mit dem Hinweis auf `review`.
 - **Wartet:** je Aufgabe Thema und was fehlt.
 - **Nicht begonnen:** je Aufgabe Thema und Grund.
-- **Neu:** Aufgaben, die der Lauf angelegt hat.
+- **Angenommen:** jede eigene oder von einem Worker gemeldete Annahme, deren Umkehr etwas ändern würde, mit
+  Thema und Grund.
+- **Neu:** je angelegter Aufgabe Thema und Status, bei `draft` mit der offenen Frage.
 
 Lege das Dauerhafte fürs Projekt, das noch eine Bestätigung braucht, als nummerierte Punkte vor und trage es
 erst nach der Bestätigung ein.
