@@ -1,7 +1,7 @@
 ---
 description: >
   Ende eines Laufs für den Supervisor: Schlussprüfung am Kontroll-Branch, Bereinigung, Abschlussblock und
-  Meldung des Laufendes sowie die Rücknahme einer roten Schlussprüfung.
+  Meldung des Laufendes sowie der Umgang mit einer roten Schlussprüfung.
 ---
 
 # Laufende
@@ -10,11 +10,12 @@ Abschnitte in Anführungszeichen ohne Dateiangabe stehen hier oder in [Run](run.
 
 ## Abschließen
 
-Führe `<run> end` aus, sobald jedes Paket mit `done` ohne `rest` geendet hat oder gesichert ist und
-„Pakete nachziehen“ in [Tasks auswählen](playbook-task-selection.md) kein Paket mehr bildet. Lies danach
-einmal den Status am letzten Commit, mit dem ein Pull Request dieses Laufs auf `origin/<control-branch>`
-gelandet ist. Warte, bis jede Prüfung an ihm beendet ist, höchstens eine Stunde, und wiederhole keine. Das
-ist die Schlussprüfung:
+Führe `<run> end` aus, sobald jedes Paket mit `done` ohne `rest` geendet hat oder gesichert ist und „Pakete
+nachziehen“ in [Tasks auswählen](playbook-task-selection.md) kein Paket mehr bildet. Maßgeblich ist danach der
+letzte Commit, mit dem ein Pull Request dieses Laufs auf `origin/<control-branch>` gelandet ist. Nennt das
+Projekt einen Auslöser für eine Schlussprüfung auf Anforderung, etwa am Ende eines Laufs, stoße sie für diesen
+Commit einmal mit den Mitteln des Projekts an. Lies dann einmal den Status an ihm. Warte, bis jede Prüfung an
+ihm beendet ist, höchstens eine Stunde, und wiederhole keine. Das ist die Schlussprüfung:
 
 - **Rot:** Protokolliere jede rote Prüfung mit `<run> log --type final --text "<Prüfung>: <Befund in einem
   Satz>"`, korrigiere nichts und handle nach „Rote Schlussprüfung“.
@@ -40,17 +41,17 @@ diesen Block aus. Lautet die Ausgabe `hook: failed`, nenne das mit `detail` unte
 
 ## Rote Schlussprüfung
 
-Lass die Änderung hinter einer roten Schlussprüfung noch in diesem Lauf zurücknehmen, statt den roten Stand
+Lass die Ursache einer roten Schlussprüfung noch in diesem Lauf zuordnen und beheben, statt den roten Stand
 dem Nutzer zu überlassen. Starte dafür nach `<run> end` genau einmal einen Subagent wie einen Lead mit diesem
 Auftrag und warte auf sein Ende:
 
-> Du nimmst die Ursache der roten Schlussprüfung eines beendeten Laufs zurück. Lies
+> Du bearbeitest die rote Schlussprüfung eines beendeten Laufs. Lies
 > `<plugin-root>/skills/qatlas/modes/run/lead.md` und
 > `<plugin-root>/skills/qatlas/modes/run/playbook-lead-exceptions.md` vollständig und arbeite nach „Rote
-> Schlussprüfung zurücknehmen“ dort. Steuerskript: `<run>`, Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`,
+> Schlussprüfung bearbeiten“ dort. Steuerskript: `<run>`, Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`,
 > Integrationsbasis: `<basis>`, Temp-Verzeichnis: `<repo-root>/.qatlas/local/run/tmp/final/`.
 
-Er zählt nicht gegen die Paketgrenze. Nennt er einen gelandeten Revert, nenne die
-zurückgenommene Änderung mit ihrem Task im Ergebnis des Abschlussblocks. Starte keinen zweiten, auch wenn er
-ohne Ergebnis endet: Lege den Befund dann mit den Commits seit dem letzten grünen Status unter `Entscheiden`
-vor.
+Er zählt nicht gegen die Paketgrenze. Nenne eine zurückgenommene oder vorwärts korrigierte Änderung mit ihrem
+Task im Ergebnis des Abschlussblocks und einen erfassten Umgebungsfehler oder instabilen Test unter `Neu`.
+Starte keinen zweiten, auch wenn er ohne Ergebnis endet: Lege den Befund dann mit den Commits seit dem letzten
+grünen Status unter `Entscheiden` vor.

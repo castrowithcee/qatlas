@@ -13,10 +13,11 @@ deinen Task-Branch, öffne den Pull Request und lande ihn selbst.
 ## Plattformschritte
 
 Entnimm den Projektvorgaben die Plattform und die Mittel für Push, Öffnen eines Pull Requests, Lesen des
-Status, Merge und Löschen des Remote-Branches. Für ein GitHub-Repo mit verfügbarem `gh` genügen die
-GitHub-Helfer auch ohne eine solche Angabe. Stelle vor der ersten Landung im Ziel-Repo fest, ob eine Merge
-Queue aktiv ist und ob der Branch-Schutz vor dem Merge einen aktuellen Stand verlangt. Fehlt dir ein Mittel
-oder seine Berechtigung, frage den Supervisor. Halte, gleich mit welchen Mitteln, diesen Vertrag ein:
+Status und der Job-Logs hinter einem roten Status, Merge und Löschen des Remote-Branches. Für ein GitHub-Repo
+mit verfügbarem `gh` genügen die GitHub-Helfer auch ohne eine solche Angabe. Stelle vor der ersten Landung im
+Ziel-Repo fest, ob eine Merge Queue aktiv ist und ob der Branch-Schutz vor dem Merge einen aktuellen Stand
+verlangt. Fehlt dir ein Mittel oder seine Berechtigung, frage den Supervisor. Halte, gleich mit welchen
+Mitteln, diesen Vertrag ein:
 
 - **Status:** Nachweis eines Pull Requests ist allein der Status, den eine Prüfung des Projekts an seinem Head
   meldet. Ein lokaler Testlauf ersetzt ihn nicht. Warte, bis jede Prüfung am Head beendet ist, und prüfe
