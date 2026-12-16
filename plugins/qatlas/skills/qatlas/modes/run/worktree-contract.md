@@ -55,8 +55,8 @@ Agent-Identität.
    `origin/<control-branch>`. Prüfe mit `git merge-base --is-ancestor <branch> <target>`, ob die Branch-Spitze
    darin enthalten ist. Nach einem Merge-Commit genügt sie. Nach einem Squash- oder Rebase-Merge schlägt sie
    immer fehl. Dann gilt der Nachweis der Landung: Der Pull Request des Branches ist gemergt, sein
-   Merge-Commit liegt auf `origin/<control-branch>`, und entweder hat `qatlas-run-tools.js land` oder `proof`
-   ihn mit `tree`, `patch-id` oder `merge-tree` belegt, oder `git rev-parse <merge-commit>^{tree}` ist gleich
+   Merge-Commit liegt auf `origin/<control-branch>`, und entweder hat `qatlas-run-tools.js proof` ihn
+   mit `tree`, `patch-id` oder `merge-tree` belegt, oder `git rev-parse <merge-commit>^{tree}` ist gleich
    `git rev-parse <branch>^{tree}` der zuletzt geprüften, unveränderten Branch-Spitze. Ist der Arbeitsbaum
    nicht sauber, das Ziel nicht eindeutig festgestellt oder keiner der beiden Nachweise erbracht, entferne
    nichts und zeige den konkreten Stand. Beanspruchte Arbeit eines laufenden oder unbekannten Workers bleibt.
