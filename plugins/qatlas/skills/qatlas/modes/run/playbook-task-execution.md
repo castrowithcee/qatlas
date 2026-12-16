@@ -109,9 +109,10 @@ Anlegen selbst über seinen Status, weil du den Kontext des Befunds schon hast:
   gestartetes `shape`.
 
 Recherchiere dafür nicht über den Befund hinaus, und lass weder die Reife noch den Vertrag von einem Worker
-klären. Der Task startet in diesem Lauf nicht. Deckt ein bestehender Task den Befund bereits ab, lege nichts
-an und nenne diesen Task. Fasse dasselbe Muster an mehreren Stellen in einem Task zusammen.
-Halte Verbesserungsideen, Refactoring, Stilfragen und mögliche
+klären. Nimm den neuen Task nicht in dein laufendes Paket: Ob ein `ready`-Task noch in diesem Lauf nachrückt,
+entscheidet der Supervisor nach „Pakete nachziehen“ in [Tasks auswählen](playbook-task-selection.md). Deckt
+ein bestehender Task den Befund bereits ab, lege nichts an und nenne diesen Task. Fasse dasselbe Muster an
+mehreren Stellen in einem Task zusammen. Halte Verbesserungsideen, Refactoring, Stilfragen und mögliche
 Erweiterungen nicht fest, denn sie sind keine Nebenbefunde.
 
 Lass ein unbehobenes Sicherheitsrisiko nie an einen öffentlich einsehbaren Ort gelangen, weder in
