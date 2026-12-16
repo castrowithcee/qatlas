@@ -18,8 +18,9 @@ description: >
    Task kommt es nur zurück, wenn eine spätere Entscheidung ihn verändert.
    `qatlas shape <Datei>` tut das für eine Datei. Es schneidet zuerst ausführungsreif, was als Nächstes dran
    ist, darin über alle berührten Bereiche zugleich, damit parallel gearbeitet werden kann, und darüber hinaus,
-   solange es den Gegenstand gut genug versteht. Nur den Rest hält es je Bereich als Epic im Planungssystem
-   fest. Ist ein Issue nur eine Idee oder widerspricht es
+   solange es den Gegenstand gut genug versteht. Bereiche sind fachliche Teile des Produkts, die sich unabhängig
+   voneinander entwickeln lassen, keine Phasen: Ein Task wartet nur auf ein Ergebnis, das er braucht. Nur den
+   Rest hält es je Bereich als Epic im Planungssystem fest. Ist ein Issue nur eine Idee oder widerspricht es
    dem Projektwissen, fragt es zuerst, ob es überhaupt umgesetzt wird. `qatlas shape <Task>` und
    `qatlas shape backlog` sind Backlog Refinement: Entwürfe und Issues ohne Status reifen, offene Epics werden
    weiter geschnitten.
