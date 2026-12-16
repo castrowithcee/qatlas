@@ -14,6 +14,8 @@
 //   qatlas-run.js pack --limit <n|0> (--group | --solo) <id:size[,id:size...]> ...
 //     Distributes tasks over packages by size; reads and writes no run file. One --group per task or per set of
 //     tasks that must stay together, in their order; --solo gives its tasks a package of their own, placed first.
+//     A group with a task of size groß goes to a package without one while a package is free; every other group
+//     fills the first package with room.
 //     Sizes: the keys of SIZE_POINTS. --limit is the highest number of packages to form, 0 for none.
 //     Output: {"packages":[{"tasks","points"[,"sections"]}],"rest":[id,...]}; rest is what fits no package, in its
 //     order. A package above PACKAGE_POINTS gets sections: its tasks in order, cut at task boundaries into runs
@@ -36,7 +38,9 @@
 //   qatlas-run.js done --repo <root> --package <package> [--rest <id,id,...>] [--text <text>]
 //   qatlas-run.js log --repo <root> --type <type> [--package <package>] [--task <id>] [--text <text>]
 //     Type integrated: a lead records a task it landed and closed; report counts it as integrated.
-//   qatlas-run.js report --repo <root> [--notes <type> | --closing]
+//     Type hinweis: a note from one lead to the others; only report --notes hinweis shows it.
+//   qatlas-run.js report --repo <root> [--notes <type> [--since <seq>] | --closing]
+//     --since gives only the notes from that log index on and adds the cursor for the next call.
 //     --closing gives only the closing block that close stored, null before close.
 //     Besides the log: limit of the run, parallel (run.parallel of the user config or its default) and running,
 //     the packages without done or with a successor for their rest.
@@ -243,16 +247,19 @@ function pack() {
       seen.add(id);
       return { id, points: SIZE_POINTS[size] };
     });
-    groups.push({ solo: name === '--solo', tasks, ids: tasks.map(t => t.id), points: tasks.reduce((sum, t) => sum + t.points, 0) });
+    groups.push({ solo: name === '--solo', large: tasks.some(t => t.points === SIZE_POINTS.groß), tasks,
+      ids: tasks.map(t => t.id), points: tasks.reduce((sum, t) => sum + t.points, 0) });
   });
   if (!groups.length) fail('Missing: --group or --solo', 2);
   const packages = [];
   const rest = [];
   const room = () => limit === 0 || packages.length < limit;
   for (const group of [...groups.filter(g => g.solo), ...groups.filter(g => !g.solo)]) {
-    const fit = group.solo ? null : packages.find(p => !p.solo && p.points + group.points <= PACKAGE_POINTS);
-    if (fit) { fit.tasks.push(...group.ids); fit.points += group.points; }
-    else if (room()) packages.push({ solo: group.solo, tasks: [...group.ids], points: group.points, sized: group.tasks });
+    const fits = group.solo ? [] : packages.filter(p => !p.solo && p.points + group.points <= PACKAGE_POINTS);
+    // Large groups run in parallel while a package is free, because a lead works through its tasks one by one.
+    const fit = (group.large && fits.find(p => !p.large)) || (group.large && room() ? null : fits[0]);
+    if (fit) { fit.tasks.push(...group.ids); fit.points += group.points; fit.large ||= group.large; }
+    else if (room()) packages.push({ solo: group.solo, large: group.large, tasks: [...group.ids], points: group.points, sized: group.tasks });
     else rest.push(...group.ids);
   }
   out({ packages: packages.map(({ tasks, points, sized }) => (points > PACKAGE_POINTS
@@ -342,6 +349,17 @@ async function waitLead(repo, name) {
   }
 }
 
+function sinceFlag() {
+  const since = Number(flag('--since') ?? 0);
+  if (!Number.isInteger(since) || since < 0) fail('--since must be an integer from 0', 2);
+  return since;
+}
+
+// A new run starts a new log, so an old cursor would match nothing and its reader would miss every event.
+function checkSince(since, length) {
+  if (since > length) fail(`--since ${since} is past the end of the log (${length} events); a new run started, pass --since 0`, 2);
+}
+
 async function wait() {
   const repo = repoKey();
   if (flag('--package') !== null) {
@@ -349,16 +367,14 @@ async function wait() {
     return waitLead(repo, flag('--package'));
   }
   if ((flag('--role') ?? 'supervisor') !== 'supervisor') fail('--role must be supervisor', 2);
-  const since = Number(flag('--since') ?? 0);
-  if (!Number.isInteger(since) || since < 0) fail('--since must be an integer from 0', 2);
+  const since = sinceFlag();
   const end = Date.now() + positive('--timeout', WAIT_TIMEOUT) * 1000;
   const minFree = positive('--min-free', 5);
   for (;;) {
     beat(repo);
     checkDisk(repo, minFree);
     const all = events(repo);
-    // A new run starts a new log, so an old cursor would match nothing and wait would hang silently.
-    if (since > all.length) fail(`--since ${since} is past the end of the log (${all.length} events); a new run started, pass --since 0`, 2);
+    checkSince(since, all.length);
     const hits = all.filter(e => e.seq >= since && SUPERVISOR_WAKES.has(e.type));
     if (hits.length || Date.now() >= end) return out({ events: hits, cursor: all.length, timeout: !hits.length });
     await sleep(2000);
@@ -435,7 +451,7 @@ function end() {
 }
 
 // Times in seconds.
-function reportData(repo) {
+function reportData(repo, since = 0) {
   const all = events(repo);
   const time = e => Date.parse(e.at);
   const secs = ms => Math.round(ms) / 1000;
@@ -445,7 +461,7 @@ function reportData(repo) {
   const notes = {};
   for (const e of all) {
     if (Object.hasOwn(counts, e.type)) counts[e.type]++;
-    else if (!RESERVED.has(e.type) && e.type !== 'unreadable') {
+    else if (e.seq >= since && !RESERVED.has(e.type) && e.type !== 'unreadable') {
       (notes[e.type] ||= []).push(Object.fromEntries(['package', 'task', 'text'].filter(k => e[k]).map(k => [k, e[k]])));
     }
     if (e.type === 'plan') packages[e.package] = { tasks: e.tasks, questions: 0, finished: 0 };
@@ -467,10 +483,18 @@ function reportData(repo) {
 function report() {
   const repo = repoKey();
   if (opts.includes('--closing')) return out({ closing: (events(repo).filter(e => e.type === 'close').pop() || {}).block || null });
-  const data = reportData(repo);
-  if (!opts.includes('--notes')) return out(data);
+  const continued = opts.includes('--since');
+  if (!opts.includes('--notes')) {
+    if (continued) fail('--since needs --notes <type>', 2);
+    const data = reportData(repo);
+    delete data.notes.hinweis; // between leads only, neither for the supervisor nor for the closing block
+    return out(data);
+  }
   const [type] = need('--notes');
-  out({ notes: { [type]: data.notes[type] || [] } });
+  const since = sinceFlag();
+  const { notes, cursor } = reportData(repo, since);
+  checkSince(since, cursor);
+  out({ notes: { [type]: notes[type] || [] }, ...(continued ? { cursor } : {}) });
 }
 
 // The user's hook is optional and foreign code: it gets data on stdin only, and nothing it does fails the run.

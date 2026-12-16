@@ -16,10 +16,10 @@ Werte eine Erfolgsmeldung des Umsetzers nicht als Beweis der Fertigstellung. Lie
 vollständig. Danach liest du nur, was sich seit dieser Abnahme geändert hat, etwa nach einer Korrektur oder
 Konfliktlösung. Das gilt auch für das Lesen vor einem Commit nach der Git-Norm. Prüfe Ergebnis, Diff und
 Nachweise selbst und über die Kriterien hinaus auch, ob das Ergebnis das Ziel des Tasks inhaltlich erfüllt.
-Gleiche jedes Abnahmekriterium und jede übergreifende Sicherheitsgrenze mit dem tatsächlichen Verhalten ab. Grüne
-Standardtests ersetzen weder ausdrücklich vereinbarte Randfälle noch einen Referenzvergleich. Prüfe
+Gleiche jedes Abnahmekriterium und jede übergreifende Sicherheitsgrenze mit dem tatsächlichen Verhalten ab.
+Grüne Standardtests ersetzen weder ausdrücklich vereinbarte Randfälle noch einen Referenzvergleich. Prüfe
 übergreifende Invarianten spätestens dann erneut, wenn alle Meilensteine integriert sind. Ordne jeden
-Fehlschlag ein:
+Fehlschlag ein, einen roten Status am Pull Request erst, wenn du das Log jedes roten Jobs gelesen hast:
 
 - **Ausführungsfehler:** Ein falscher Pfad, ein Tippfehler, Quoting oder ein ungeeignetes Flag hat die Lösung
   noch nicht getestet. Korrigiere den Aufruf einmal, gezielt. Tritt derselbe Fehler erneut auf, behandle ihn
@@ -46,6 +46,9 @@ Fehlschlag ein:
   dann wie einen Nebenbefund im Planungssystem, starte den fehlgeschlagenen Job höchstens einmal pro Pull Request neu,
   protokolliere den Wiederholungslauf mit der neuen Task-ID und den neuen Task als `erfasst`. Schlägt der
   Wiederholungslauf erneut fehl, behandle das als Lösungsfehler.
+- **Umgebungsfehler am Pull Request:** Belegt das Log einen Fehler der Umgebung außerhalb des Diffs, etwa
+  Netz, Fremd-Registry oder Runner, genügt das als Nachweis. Behandle ihn ohne lokalen Lauf wie einen neuen
+  Flake oder ordne ihn dem bestehenden Task zu.
 
 Behandle jeden anderen Fehlschlag am Pull Request als Lösungsfehler. Nennt die Projektstrategie eine eigene
 Flake-Regel, wende sie statt beider Flake-Regeln oben an. Zähle auch dann Rot nie als Grün.
@@ -69,9 +72,9 @@ diese:
 Der erste Umsetzungsversuch zählt nicht als Korrektur, ebenso wenig seine geplante Fortsetzung nach einem
 geprüften und gesicherten Meilenstein. Lass danach insgesamt höchstens zwei gezielte Korrekturversuche pro
 Task zu, auch wenn mehrere Abnahmekriterien betroffen sind. Ein roter Status am Pull Request zählt als
-Korrekturversuch, außer er ist ein Flake. Ein Konflikt mit der Basis und eine Schranke außerhalb der eigenen
-Arbeit zählen nicht. Jede Korrektur braucht neuen Nachweis und eine daraus abgeleitete Änderung. Bloßes Umformulieren, ein anderer Subagent oder eine neue Session setzt den
-Zähler nicht zurück.
+Korrekturversuch, außer er ist ein Flake oder Umgebungsfehler. Ein Konflikt mit der Basis und eine Schranke
+außerhalb der eigenen Arbeit zählen nicht. Jede Korrektur braucht neuen Nachweis und eine daraus abgeleitete
+Änderung. Bloßes Umformulieren, ein anderer Subagent oder eine neue Session setzt den Zähler nicht zurück.
 
 Ist das Kriterium nach der zweiten Korrektur weiterhin nicht erfüllt, darfst du als Lead den Supervisor je
 Task einmal um eine dritte und letzte bitten. Nenne darin belegte Ursache, neuen Nachweis und die konkrete

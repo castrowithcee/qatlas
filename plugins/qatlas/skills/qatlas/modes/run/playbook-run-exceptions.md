@@ -32,6 +32,10 @@ Merge und externe Wirkung bleiben, wie sie beim Start galten.
 
 ## Fortsetzen
 
+Verweigert `<run> begin`, weil eine andere Session den Lauf noch steuert, starte nicht und nenne dem Nutzer das
+Hindernis mit der Meldung von `begin`. Übernimm den Lauf mit `<run> begin --takeover` und verwirf ihn mit
+`<run> begin --discard` nur auf ausdrückliche Anweisung im Aufruf.
+
 Rekonstruiere nach einer Verdichtung deines Kontexts oder in einer neuen Session den Stand aus `<run> report`
 (Pakete, beendete Pakete mit `rest`, offene Rückfragen) und dem Planungssystem. Beantworte offene
 Rückfragen und setze `wait` ab dem `cursor` von `report` fort. Behandle in einer neuen Session jedes Paket

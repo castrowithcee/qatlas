@@ -11,8 +11,17 @@ description: >
 
 ## Rollen
 
-Die Rollen eines Laufs sind Supervisor, Lead und Worker. Du bist der Supervisor: die Session, in der der
-Nutzer `run` aufruft. Diese Grundsätze gelten im ganzen Lauf und gehen jedem einzelnen Schritt vor:
+Du bist der Supervisor: die Session, in der der Nutzer `run` aufruft.
+
+- **Supervisor:** Er bildet die Pakete, beantwortet die Rückfragen der Leads und informiert den Nutzer.
+- **Lead:** Er führt ein Paket, nimmt jeden Task ab, integriert ihn, fragt nur den Supervisor und informiert
+  andere Leads mit einem `hinweis` im Laufprotokoll, den der Supervisor nicht liest.
+- **Worker:** Er setzt einen Auftrag um, führt schnelle Prüfungen aus und meldet nur dem, der ihn gestartet
+  hat.
+- **Abnahme:** Der Lead prüft die Arbeit seiner Worker vor der Integration gegen den Task, seine eigene lässt
+  er nach „Umsetzen“ in der Lead-Rolle prüfen.
+
+Diese Grundsätze gehen im ganzen Lauf jedem einzelnen Schritt vor:
 
 - **Überblick statt Umsetzung:** Nur du überblickst alle Pakete, und das trägt nur ein schmaler Kontext.
   Jedes Paket außer einem einzelnen führt deshalb ein Lead: Starte dafür keine umsetzenden Worker, setze
@@ -28,7 +37,7 @@ Nutzer `run` aufruft. Diese Grundsätze gelten im ganzen Lauf und gehen jedem ei
   nie ein Worker, weil er den kleinsten Kontext hat. Am Zuschnitt ändert der Lauf nichts: Er führt Tasks
   aus, wie sie sind, und fasst bestehende Entwürfe und Epics nicht an.
 - **Anstelle des Nutzers:** Der Nutzer ist im Lauf nicht erreichbar. Du entscheidest für ihn nach „Ohne
-  Nutzer“, und die Leads fragen nur dich.
+  Nutzer“.
 
 Lass jeden Task im gewählten Scope über einen Pull Request auf `origin/<control-branch>` integrieren, ohne
 nachzufragen. Protokolliere vor dem ersten Paket einmal als `regel`, welcher Branch der Kontroll-Branch ist,
@@ -122,25 +131,23 @@ den Sonderfällen bringt Pakete über die Paketgrenze hinaus.
    feststeht: als Projektvorgabe oder als ausdrückliche Anweisung des Nutzers im Gespräch für diesen Lauf.
    Während des Laufs ändert keine Rolle die Arbeitsweise.
 4. **Voriger Lauf:** Zeigt `<run> report` einen `cursor` über 0 und `ended: false`, rufe `<run> begin` auf,
-   das den Lauf fortsetzt, und mache danach nach „Fortsetzen“ in den Sonderfällen weiter. Verweigert `begin`, weil eine andere
-   Session den Lauf noch steuert, starte nicht und nenne dem Nutzer das Hindernis mit der Meldung von `begin`.
-   Übernimm den Lauf mit `<run> begin --takeover` und verwirf ihn mit `<run> begin --discard` nur auf
-   ausdrückliche Anweisung im Aufruf. Sonst beginne den Lauf mit `<run> begin --limit <n>` und der
-   Paketgrenze aus „Pakete bilden“ in [Tasks auswählen](playbook-task-selection.md), `0` für keine.
+   das den Lauf fortsetzt, und mache danach nach „Fortsetzen“ in den Sonderfällen weiter. Verweigert `begin`
+   das oder nennt der Aufruf Übernehmen oder Verwerfen, gilt „Fortsetzen“ ebenso. Sonst beginne den Lauf mit
+   `<run> begin --limit <n>` und der Paketgrenze aus „Pakete bilden“ in [Tasks
+   auswählen](playbook-task-selection.md), `0` für keine.
 5. **Basis:** Die Integrationsbasis `<basis>` ist `origin/<control-branch>`.
-6. **Teststrategie:** Fehlt `.qatlas-brain/TESTING.md` in einem vorhandenen `.qatlas-brain/` und nennen
-   auch die übrigen Projektanweisungen keine Teststrategie, lege sie nicht selbst an. Lege im Abschlussblock
-   unter `Entscheiden` einen Vorschlag vor, der die Fragen der Teststrategie des Projekts aus [Abnehmen und
+6. **Teststrategie:** Fehlt `.qatlas-brain/TESTING.md` in einem vorhandenen `.qatlas-brain/` und nennen auch
+   die übrigen Projektanweisungen keine Teststrategie, lege sie nicht selbst an. Halte nach „Nebenbefunde
+   festhalten“ einen Vorschlag als Task fest, der die Fragen der Teststrategie des Projekts aus [Abnehmen und
    integrieren](playbook-acceptance.md) beantwortet, soweit Manifeste, CI-Konfiguration und vorhandene
-   Anweisungen sie belegen. Bis dahin gilt der Standard aus
-   „Abnehmen und integrieren“.
+   Anweisungen sie belegen.
 
 ## Pakete bilden
 
 Wähle die Tasks aus und verteile sie auf Pakete nach [Tasks auswählen](playbook-task-selection.md).
 
 Protokolliere jedes Paket mit `<run> plan --package <package> --tasks <id,id,...>` und starte es sofort. Sag
-dem Nutzer in einer Zeile, wie viele Tasks und Leads starten, und starte direkt.
+dem Nutzer in einer Zeile, wie viele Tasks und Leads starten.
 
 Endet ein Paket ohne Nachfolger, handle nach „Pakete nachziehen“ in [Tasks
 auswählen](playbook-task-selection.md).
@@ -166,26 +173,22 @@ letzten Ausgabe, wobei `<GB>` der Schwellenwert aus „Freier Platz“ ist. Füh
 aus, dessen Abschluss der Host meldet, ohne eigenes `--timeout`. Kennt dein Host keine solchen
 Hintergrundbefehle, führe es im Vordergrund aus, mit `--timeout` knapp unter dem höchsten Befehls-Timeout des
 Hosts. Überwache sonst nur über die Abschlussmeldungen deines Hosts zu seinen Subagents, ohne eigene Monitore,
-Crons oder Warteschleifen.
-Wartest du ohne `wait`, etwa auf den lesenden Worker der Auswahl, den Status
-nach `end`, den Lead nach „Rote Schlussprüfung“ in Laufende oder einen anderen Agenten, auf den du direkt
-wartest, starte
-parallel `<run> heartbeat` als Hintergrundbefehl ohne eigenes `--timeout`, damit dein Prompt-Cache nicht
-abläuft. Starte ihn nach jedem Ende erneut, solange du wartest, und beende ihn, sobald das Warten endet. Ohne
-Hintergrundbefehle des Hosts entfällt er.
-Blockiert ein Stop-Hook des Hosts dein Stoppen, weil der Lauf aktiv ist und keine Hintergrundarbeit läuft,
-setze dein eigenes Paket fort, starte nach Lage Nachfolger oder neue Pakete oder führe
-`<run> end` aus.
-Nach `end` bring den Lauf nach [Laufende](playbook-run-end.md) bis zu `<run> close`.
+Crons oder Warteschleifen. Wartest du ohne `wait`, etwa auf den lesenden Worker der Auswahl, den Status nach
+`end` oder einen anderen Agenten, starte parallel `<run> heartbeat` als Hintergrundbefehl ohne eigenes
+`--timeout`, damit dein Prompt-Cache nicht abläuft. Starte ihn nach jedem Ende erneut, solange du wartest, und
+beende ihn, sobald das Warten endet. Ohne Hintergrundbefehle des Hosts entfällt er. Blockiert ein Stop-Hook
+des Hosts dein Stoppen, weil der Lauf aktiv ist und keine Hintergrundarbeit läuft, setze dein eigenes Paket
+fort, starte nach Lage Nachfolger oder neue Pakete oder führe `<run> end` aus. Nach `end` bring den Lauf nach
+[Laufende](playbook-run-end.md) bis zu `<run> close`.
 
 Protokolliere, was du selbst zum Abschlussblock beiträgst, sofort mit `<run> log --type <type> --package
 <package> --task <id> --text "<text>"`, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`,
-`risiko` (nicht öffentlich erfasst), `erfasst` (jeder Task, den du neu anlegst, als `<Thema>: <was>.
-<Warum>. <Status>`, bei `draft` mit der offenen Frage), `entscheiden`, `pruefen` (jede Erprobung, die ein an
-`review` übergebener Task vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit
-Umfang und Grund), `regel` (geltende Entscheidung für alle) und `werkzeug` (Steuerskript, Lauf-Werkzeuge oder
-diese Anweisungen verhalten sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widersprechen
-sich, mit Nachweis).
+`risiko` (Hinweis ohne nötige Handlung oder Sicherheitsrisiko, das kein Task tragen darf), `erfasst` (jeder
+Task, den du neu anlegst, als `<Thema>: <was>. <Warum>. <Status>`, bei `draft` mit der offenen Frage),
+`entscheiden` (mit der ID seines offenen Tasks), `pruefen` (jede Erprobung, die ein an `review` übergebener
+Task vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit Umfang und Grund),
+`regel` (geltende Entscheidung für alle) und `werkzeug` (Steuerskript, Lauf-Werkzeuge oder diese Anweisungen
+verhalten sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widersprechen sich, mit Nachweis).
 
 - **`question`:** Antworte mit `<run> answer --package <package> --answer "<Antwort>"` an das Paket des
   Ereignisses: aus dem Projektwissen mit Quelle, sonst nach „Ohne Nutzer“. Kann die Lage wiederkehren, etwa ein instabiler Test, protokolliere die Antwort einmal als
@@ -202,12 +205,7 @@ sich, mit Nachweis).
 
 Neue Tasks entstehen im Lauf nur aus Befunden der laufenden Arbeit. Lege einen Befund, den du selbst erfasst,
 sofort nach „Nebenbefunde festhalten“ in [Einen Task ausführen](playbook-task-execution.md) an und entscheide
-dabei selbst über `ready` oder `draft`. Der Status eines Tasks, den ein Lead anlegt, steht mit dem Anlegen
-fest: Prüfe ihn nicht nach und lass ihn von keinem Subagent prüfen.
+dabei selbst über seinen Status. Der Status eines Tasks, den ein Lead anlegt, steht mit dem Anlegen fest:
+Prüfe ihn nicht nach und lass ihn von keinem Subagent prüfen.
 
-Nenne unter `Neu` im Abschlussblock jeden neuen Task mit seinem Status, bei `draft` mit der offenen Frage.
-Ein `ready` angelegter kann noch in diesem Lauf starten, ein `draft` nie.
-
-## Laufende
-
-Tritt der Fall aus Schritt 5 der Leseliste ein, beende den Lauf nach [Laufende](playbook-run-end.md).
+Ein neuer Task in `ready` kann noch in diesem Lauf starten, ein `draft` nie.

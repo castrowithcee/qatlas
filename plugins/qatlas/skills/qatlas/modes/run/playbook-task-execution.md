@@ -93,25 +93,40 @@ Korrekturversuch. Bricht auch dieser Worker ab, übergib den Task an `review`.
 ## Nebenbefunde festhalten
 
 Behebe nichts, was der Lauf außerhalb des aktiven Taskvertrags bemerkt, und lass es auch keinen Worker
-beheben. Halte jeden der folgenden Befunde vor dem nächsten Task als neuen Task fest, auch wenn der Scope des
-Laufs das Anlegen weiterer Arbeit nicht einschließt:
+beheben. Halte jeden der folgenden Punkte vor dem nächsten Task als neuen Task fest, auch wenn der Scope des
+Laufs das Anlegen weiterer Arbeit nicht einschließt. Eine Vorgabe des Projekts, wo offene Punkte stehen, geht
+vor:
 
 - einen belegten Defekt im bestehenden Verhalten,
 - ein mögliches oder bestätigtes Sicherheitsrisiko,
-- nachweislich falsche Dokumentation.
+- nachweislich falsche Dokumentation,
+- was nach dem Lauf noch eine Handlung braucht: verbleibende Arbeit, eine fehlende Prüfung, eine äußere Frist
+  wie ein Ablaufdatum oder eine offene Entscheidung, auch zu einem schon geschlossenen Task. Der
+  Abschlussblock allein genügt dafür nicht, weil der Nutzer ihn oft spät liest und der nächste Lauf ihn
+  ablöst.
 
 Nenne im Task den Befund, den Ort, den Nachweis und den Task, bei dem er gefunden wurde. Entscheide beim
-Anlegen selbst über seinen Status, weil du den Kontext des Befunds schon hast:
+Anlegen selbst über seinen Status, weil du den Kontext des Befunds schon hast, und nimm den ersten, der
+zutrifft:
 
 - **`ready`:** Belegt, was du aus dem Befund schon weißt, jeden Punkt der Ausführungsreife der Backlog-Norm,
   schreibe den vollständigen Taskvertrag und lege den Task als `ready` an.
+- **`review`:** Steht nur eine Entscheidung, Erprobung oder Handlung des Nutzers aus, lege ihn als `review`
+  mit der Übergabe an, als Lead nach der Rückfrage aus „An den Nutzer übergeben“ in [Abnehmen und
+  integrieren](playbook-acceptance.md).
+- **`waiting`:** Fehlt etwas Externes, etwa ein Datum, lege ihn als `waiting` mit Grund und
+  Wiederaufnahmesignal an.
 - **`draft`:** Sonst lege ihn als `draft` mit der einen offenen Frage an, für ein späteres, vom Nutzer
   gestartetes `shape`.
 
+Ein noch offener Task behält seinen Rest und seine Übergabe selbst. Ein Hinweis ohne nötige Handlung steht nur
+im Abschlussblock.
+
 Recherchiere dafür nicht über den Befund hinaus, und lass weder die Reife noch den Vertrag von einem Worker
-klären. Der Task startet in diesem Lauf nicht. Deckt ein bestehender Task den Befund bereits ab, lege nichts
-an und nenne diesen Task. Fasse dasselbe Muster an mehreren Stellen in einem Task zusammen.
-Halte Verbesserungsideen, Refactoring, Stilfragen und mögliche
+klären. Nimm den neuen Task nicht in dein laufendes Paket: Ob ein `ready`-Task noch in diesem Lauf nachrückt,
+entscheidet der Supervisor nach „Pakete nachziehen“ in [Tasks auswählen](playbook-task-selection.md). Deckt
+ein bestehender Task den Befund bereits ab, lege nichts an und nenne diesen Task. Fasse dasselbe Muster an
+mehreren Stellen in einem Task zusammen. Halte Verbesserungsideen, Refactoring, Stilfragen und mögliche
 Erweiterungen nicht fest, denn sie sind keine Nebenbefunde.
 
 Lass ein unbehobenes Sicherheitsrisiko nie an einen öffentlich einsehbaren Ort gelangen, weder in
