@@ -20,7 +20,7 @@ fortlaufend, damit der Nutzer mit der Nummer antworten kann.
 
 **Was musst du entscheiden?**
 1. <Thema> (#<ID>)
-   <Funktion, Feature oder Fehler>: <was es im Produkt bewirkt und warum es gerade hängt>.
+   <Problem und seine Folge für dich oder dein Produkt>.
    <Frage>? Empfehlung: <Option>, weil <Grund>.
 
 **Was solltest du ausprobieren?**
@@ -44,7 +44,7 @@ fortlaufend, damit der Nutzer mit der Nummer antworten kann.
 - <Thema> (#<ID>): <was>. <Warum es nötig ist>.
 
 **Was ist noch riskant?**
-- <Risiko> (#<ID>): <Folge>. <Nötige Aktion oder Entscheidung>.
+- <Thema> (#<ID>): <Problem und seine Folge>. <Nötige Aktion oder Entscheidung>.
 
 **Was ist länger als vorgesehen?**
 - <Datei oder Task (#<ID>)>: <n> Wörter, weil <Grund>.
@@ -64,8 +64,8 @@ Die Anweisungen der Modi nennen eine Frage mit ihrem Kennwort, in der Reihenfolg
 - **Ergebnis:** was jetzt funktioniert oder sich geändert hat, in den Begriffen des Nutzers, keine Liste von
   Paketen oder Tasks.
 - **Entscheiden:** so, dass der Nutzer ohne den Task antworten kann und seine Antwort den Task möglichst
-  ausführungsreif macht. Formuliere protokollierte Einträge dafür neu. Herleitung und technische Details
-  bleiben im Task.
+  ausführungsreif macht. Formuliere protokollierte Einträge dafür neu, nach „Verständlich formulieren“ in
+  [Entscheidungen vorlegen](playbook-decision-card.md).
 - **Task zum offenen Punkt:** Was nach einem Lauf noch eine Handlung braucht, steht in einem offenen Task.
   `Entscheiden`, `Handeln` und `Risiken` fassen es zusammen und nennen im Lauf dessen ID. Ohne ID steht dort
   nur ein Hinweis ohne nötige Handlung oder ein Sicherheitsrisiko, das kein Task tragen darf.
@@ -75,7 +75,7 @@ Die Anweisungen der Modi nennen eine Frage mit ihrem Kennwort, in der Reihenfolg
   bestätigt mit der Nummer, korrigiert den Punkt oder lehnt ihn ab.
 - **Risiken:** nur Risiken, die nach dem Lauf noch offen sind, darunter ein unbehobenes Sicherheitsrisiko,
   das nicht öffentlich festgehalten werden darf. Was wie erwartet behandelt wurde, bleibt draußen.
-  Code-Stellen gehören in den Task.
+  Formuliere sie wie `Entscheiden`.
 - **Umfang:** jede in diesem Lauf angelegte oder gewachsene Datei über der Umfangsgrenze des Wissensraums und
   jeder angelegte oder geänderte Task über dem Prüfwert der Backlog-Norm, mit Umfang und Grund.
 - **Verbesserungen:** Ein Eintrag braucht einen Nachweis aus diesem Lauf: eine Rückfrage, eine Nacharbeit,
