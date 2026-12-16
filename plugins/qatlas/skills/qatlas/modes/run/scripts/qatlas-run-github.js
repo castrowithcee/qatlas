@@ -2,7 +2,7 @@
 'use strict';
 
 // GitHub helper of qatlas run, needs the GitHub CLI gh. Works in the git repo of --repo (default: current
-// directory).
+// directory). The remote is origin, without one the remote the local base branch tracks, else the only one.
 // Usage:
 //   qatlas-run-github.js land --pr <number> --report <file> [--resolved] [--timeout <s>] [--interval <s>]
 //       [--repo <path>]
@@ -13,14 +13,14 @@
 //     "merge-method" (merge | squash | rebase; missing or anything else exits 2; --subject/--body not for
 //     rebase), proves the merge and only then deletes the remote branch. Proof: squash (merge tree equals PR
 //     head tree, else equal patch-id, else equal to the conflict-free merge of its parent and the PR head);
-//     merge (merge commit on origin/<base> with the PR head as ancestor: "ancestor"); rebase (the same ways as
-//     squash, with the tip of origin/<base> fetched right before the merge instead of the merge commit's parent,
+//     merge (merge commit on <remote>/<base> with the PR head as ancestor: "ancestor"); rebase (the same ways as
+//     squash, with the tip of <remote>/<base> fetched right before the merge instead of the merge commit's parent,
 //     and the reported merge commit being the last rebased commit).
 //     Does not open PRs or touch local worktrees/branches.
 //     A PR head ahead of the vouched head is accepted if the vouched head is its ancestor and the commits in
-//     between are merge commits or already on origin/<base> (e.g. GitHub "Update branch"); any new own
+//     between are merge commits or already on <remote>/<base> (e.g. GitHub "Update branch"); any new own
 //     commit stays head-mismatch, as does a merge whose tree is not the conflict-free merge of its two
-//     parents (needs git >= 2.38, else exit 3). The PR head is fetched via origin pull/<number>/head. Merge, proof and
+//     parents (needs git >= 2.38, else exit 3). The PR head is fetched via pull/<number>/head. Merge, proof and
 //     deletion then use the PR head.
 //     With --resolved the lead confirms that a merge in between carries its own resolution of a conflict
 //     with the base: the tree of such a merge is not checked, and the local branch tip may be the PR head.
@@ -34,7 +34,7 @@
 const fs = require('fs');
 const { spawnSync } = require('child_process');
 const { parseFrontmatter } = require('./handover-frontmatter.js');
-const { command, opts, repo, flag, out, fail, need, git, tryGit, onBase, squashProof } = require('./qatlas-run-tools.js');
+const { command, opts, repo, flag, out, fail, need, git, tryGit, remoteOf, onBase, squashProof } = require('./qatlas-run-tools.js');
 
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const number = (name, fallback) => {
@@ -44,7 +44,7 @@ const number = (name, fallback) => {
   return /^\d+(\.\d+)?$/.test(raw) && value > 0 ? value : fail(`Invalid: ${name} needs a positive number`, 2);
 };
 
-// Merge commit form: the PR head must be an ancestor of the merge commit on origin/<base>.
+// Merge commit form: the PR head must be an ancestor of the merge commit on the remote <base>.
 function ancestorProof(mergeSha, sha, base) {
   const off = onBase(mergeSha, base);
   if (off) return off;
@@ -148,14 +148,15 @@ function land() {
   }
   const base = safeRef(String(info.baseRefName || ''), 'base');
   if (!base) fail('Check not possible: pull request has no base branch', 3);
+  const remote = remoteOf(base);
   // The PR head was moved on the remote (e.g. "Update branch"): accepted only if it adds nothing of its own
-  // to the vouched head, i.e. every commit in between is a merge or already on origin/<base>.
+  // to the vouched head, i.e. every commit in between is a merge or already on <remote>/<base>.
   const sha = info.headRefOid;
   if (sha !== vouched) {
-    if (tryGit(['fetch', '--quiet', 'origin', `pull/${pr}/head`]) === null || tryGit(['rev-parse', 'FETCH_HEAD^{commit}']) !== sha) {
+    if (tryGit(['fetch', '--quiet', remote, `pull/${pr}/head`]) === null || tryGit(['rev-parse', 'FETCH_HEAD^{commit}']) !== sha) {
       finish('head-mismatch', { reason: 'pull request head not fetchable', head: sha, branch_sha: vouched });
     }
-    gitOr3(['fetch', '--quiet', 'origin', base]);
+    gitOr3(['fetch', '--quiet', remote, base]);
     const baseTip = gitOr3(['rev-parse', 'FETCH_HEAD^{commit}']);
     const ahead = tryGit(['merge-base', '--is-ancestor', vouched, sha]) !== null
       && tryGit(['rev-list', '--no-merges', `${vouched}..${sha}`, '^' + baseTip]) === '';
@@ -184,7 +185,7 @@ function land() {
   // 4. Merge with one retry; --match-head-commit refuses a head that moved after the comparison. A failed
   // call may still have merged on GitHub (e.g. a dropped connection), so the PR state decides.
   // A rebase merge is proven against the base tip held right before the merge.
-  const before = method === 'rebase' ? (gitOr3(['fetch', '--quiet', 'origin', base]), gitOr3(['rev-parse', 'FETCH_HEAD^{commit}'])) : null;
+  const before = method === 'rebase' ? (gitOr3(['fetch', '--quiet', remote, base]), gitOr3(['rev-parse', 'FETCH_HEAD^{commit}'])) : null;
   const mergeArgs = ['pr', 'merge', pr, '--' + method, ...(method === 'rebase' ? [] : ['--subject', title, '--body', body]),
     '--match-head-commit', sha];
   const isMerged = () => {
@@ -212,7 +213,7 @@ function land() {
 
   // 6. Only with proof: delete the remote branch.
   let deleted = false, reason;
-  try { git(['push', 'origin', '--delete', branch]); deleted = true; } catch (error) {
+  try { git(['push', remote, '--delete', branch]); deleted = true; } catch (error) {
     reason = ((error.stderr || error.message) + '').trim();
   }
   const extra = deleted ? {} : { branch_delete_reason: reason };

@@ -9,10 +9,13 @@
 //     Output: {"result":"clean","base","branch","tree"} or {"result":"conflict",...,"files":[...]}.
 //     Exit: 0 clean, 1 conflict, 2 usage error, 3 check not possible.
 //   qatlas-run-tools.js proof --merge <sha> --head <sha> --base <branch> [--parent <sha>] [--repo <path>]
-//     Squash evidence for a merged pull request: fetches origin <base> and checks that the merge commit lies on it and
+//     Squash evidence for a merged pull request: fetches <base> from origin (without an origin from the remote
+//     the local <base> tracks, else from the only remote) and checks that the merge commit lies on it and
 //     carries exactly the change of the head (equal tree, else equal patch-id, else equal to the conflict-free
-//     merge of its parent and the head; git >= 2.38, without it this way proves nothing). --parent is the tip of the base before a rebase merge (merge = last rebased commit,
-//     must be its ancestor); default <merge>^. A merge commit needs no tool: git merge-base --is-ancestor. Output: {"result":"proven","proof":"tree"|"patch-id"|"merge-tree","merge_sha","head"} or
+//     merge of its parent and the head; git >= 2.38, without it this way proves nothing).
+//     --parent is the tip of the base before a rebase merge (merge = last rebased commit, must be its
+//     ancestor); default <merge>^. A merge commit needs no tool: git merge-base --is-ancestor.
+//     Output: {"result":"proven","proof":"tree"|"patch-id"|"merge-tree","merge_sha","head"} or
 //     {"result":"unproven","reason",...}. Exit: 0 proven, 7 unproven, 2 usage error, 3 check not possible.
 
 const path = require('path');
@@ -33,18 +36,28 @@ const git = args => execFileSync('git', ['-C', repo, ...args],
 
 const tryGit = args => { try { return git(args); } catch { return null; } };
 
-// Fetches origin/<base>; returns {reason} unless the merge commit lies on it.
+// The remote that carries <base>: origin if it exists, else the one the local base tracks, else the only one.
+function remoteOf(base) {
+  const remotes = (tryGit(['remote']) || '').split('\n').filter(Boolean);
+  const tracked = tryGit(['config', '--get', `branch.${base}.remote`]);
+  if (remotes.includes('origin')) return 'origin';
+  if (remotes.includes(tracked)) return tracked;
+  return remotes.length === 1 ? remotes[0] : 'origin';
+}
+
+// Fetches <base> from its remote; returns {reason} unless the merge commit lies on it.
 function onBase(mergeSha, base) {
-  try { git(['fetch', '--quiet', 'origin', base]); } catch (error) {
+  const remote = remoteOf(base);
+  try { git(['fetch', '--quiet', remote, base]); } catch (error) {
     return { reason: 'git fetch failed: ' + ((error.stderr || error.message) + '').trim() };
   }
   if (tryGit(['merge-base', '--is-ancestor', mergeSha, 'FETCH_HEAD']) === null) {
-    return { reason: `merge commit is not on origin/${base}` };
+    return { reason: `merge commit is not on ${remote}/${base}` };
   }
   return null;
 }
 
-// The merge commit must lie on origin/<base> and carry exactly the change of the head: equal tree, equal
+// The merge commit must lie on the remote <base> and carry exactly the change of the head: equal tree, equal
 // patch-id once the base moved, or equal to the merge of its parent and the head once the base also touched
 // the head's files (shifted diff context). Returns {proof} or {reason}.
 // For a rebase merge, mergeSha is the last rebased commit and parent the base tip before the merge.
@@ -111,4 +124,4 @@ if (require.main === module) {
   commands[command]();
 }
 
-module.exports = { command, opts, repo, flag, out, fail, need, git, tryGit, onBase, squashProof };
+module.exports = { command, opts, repo, flag, out, fail, need, git, tryGit, remoteOf, onBase, squashProof };

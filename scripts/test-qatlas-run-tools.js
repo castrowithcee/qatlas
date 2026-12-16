@@ -438,6 +438,21 @@ try {
   assert.strictEqual(landWith(c, '--resolved').status, 5);
   assert.deepStrictEqual(mergeCalls(c), []);
 
+  // A remote with another name: land and proof read it from the repo, as the only one or as the one main tracks.
+  for (const others of [false, true]) {
+    c = setup('remote-name-' + others, { moved: true });
+    git(c.repo, 'remote', 'rename', 'origin', 'upstream');
+    if (others) git(c.repo, 'remote', 'add', 'fork', path.join(root, 'missing.git'));
+    else git(c.repo, 'config', '--unset', 'branch.main.remote');
+    updated = remoteUpdate(c, other => git(other, 'merge', '-q', '--no-edit', 'origin/main'));
+    r = land(c);
+    assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+    o = json(r);
+    assert.strictEqual(o.branch_deleted, true);
+    assert.ok(!hasBranch(c));
+    assert.strictEqual(json(proof(c, '--merge', o.merge_sha, '--head', updated, '--base', 'main')).proof, 'tree');
+  }
+
   // Two milestones: cut rejects before the first push.
   c = setup('cut', { extra: ['d.txt'] });
   const cutRun = (cc, branch = 'task', method = 'squash') => spawnSync(process.execPath, [runner, 'cut', '--repo', cc.repo,
