@@ -38,7 +38,7 @@ Lies jeden Block zum genannten Zeitpunkt vollständig:
    Worktree-Vertrag](worktree-contract.md) und [Integration über Pull Requests](playbook-git-pr.md), bei
    einem GitHub-Repo mit `gh` außerdem [Pull Requests auf GitHub](playbook-git-pr-github.md).
 2. **Bevor du einen Task vorbaust oder wenn dein Auftrag die rote Schlussprüfung nennt:** [Sonderfälle des
-   Leads](playbook-lead-exceptions.md) mit „Vorbauen“ und „Rote Schlussprüfung zurücknehmen“.
+   Leads](playbook-lead-exceptions.md) mit „Vorbauen“ und „Rote Schlussprüfung bearbeiten“.
 
 ## Umsetzen
 
@@ -110,9 +110,10 @@ anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` 
    entstanden ist, hole `<basis>` erneut per Merge in den Task-Branch, löse jeden Konflikt selbst, lies neue
    Hinweise, führe die schnellen Prüfungen erneut aus, pushe den Merge-Commit und lande. Protokolliere jeden
    Konflikt mit `<run> log --type conflict --task <id> --text "<Dateien>"`.
-5. **Rot:** Meldet der Status Rot, ordne den Fehlschlag nach „Abnahme prüfen“ in Abnehmen und integrieren
-   ein und wende bei einem Flake dessen Regel zum Wiederholungslauf an. Protokolliere jeden Wiederholungslauf
-   mit `<run> log --type rerun --task <id> --text "<Prüfung>"`. Behebe jeden anderen Fehlschlag im Rahmen des
+5. **Rot:** Meldet der Status Rot, lies zuerst das Log jedes roten Jobs über die Plattform, ordne den
+   Fehlschlag dann nach „Abnahme prüfen“ in Abnehmen und integrieren ein und wende bei einem Flake oder
+   Umgebungsfehler dessen Regel zum Wiederholungslauf an. Protokolliere jeden Wiederholungslauf mit `<run> log
+   --type rerun --task <id> --text "<Prüfung>"`. Behebe jeden anderen Fehlschlag im Rahmen des
    [Korrekturbudgets](playbook-acceptance.md#korrekturbudget): selbst, wenn die Korrektur in wenigen Schritten
    erledigt ist, etwa ein Einzeiler oder neu erzeugte Snapshots, sonst über einen Worker mit Branch und dem
    Ausschnitt des roten Schritts. Lande danach erneut. Darfst du keine Subagents starten, behebe ihn selbst.

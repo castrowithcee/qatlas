@@ -26,26 +26,29 @@ description: >
 4. **Run:** `qatlas run` verteilt die ausführbaren Tasks unverändert auf unabhängige Pakete, bis zu vier im
    ganzen Lauf, mit `--limit <n>` bis zu `n`, mit `--limit 0` ohne Grenze. Was im Lauf ausführbar wird, zieht
    er bis zu dieser Grenze nach. Wie viele Pakete gleichzeitig arbeiten, begrenzt `run.parallel` in deiner
-   Qatlas-Konfiguration, ohne Angabe sechs. Ein einzelnes Paket führt die Session, in der du `run` aufrufst, selbst.
-   Mehrere lässt sie parallel von je einem eigenen Lead als Subagent abarbeiten und setzt selbst nichts um.
-   Wer ein Paket führt, verteilt Aufträge an Worker und nimmt deren Ergebnisse ab. Nur ein Lead mit einem
-   einzelnen Task setzt selbst um und lässt einen frischen Worker abnehmen. Jeder Task landet über einen Pull
-   Request auf dem Integrationsziel des Projekts im Remote, ohne eigene Vorgabe dem Hauptbranch, nachgewiesen allein durch den Status, den eine Prüfung des Projekts
-   am Commit meldet. Wer ein Paket führt, landet seine Pull Requests selbst und schließt seine Tasks, auch
-   wenn mehrere Pakete dasselbe Repo ändern. Nach dem letzten Merge liest der Lauf einmal den Status dieses
-   Branches und nimmt eine Änderung, die ihn rot macht, per Revert zurück. Der Lauf arbeitet die Tasks
-   ab, die zu Beginn in seine Pakete passen: Fällt einer aus, rückt keiner nach, und der Rest bleibt für den
-   nächsten Lauf. Nennst du während des Laufs
-   ausdrücklich weitere Tasks, nimmt er sie wie einen neuen Aufruf auf. Stößt er bei der Arbeit auf einen
-   Defekt, ein Sicherheitsrisiko oder falsche Dokumentation außerhalb des Tasks, legt er dafür einen neuen
-   Task an: ausführbar, wenn nichts mehr zu klären ist, sonst als Entwurf. Ein solcher Task startet erst im
-   nächsten Lauf. Bestehende Entwürfe und Epics fasst der Lauf nicht an. Der Lauf arbeitet immer ohne erreichbaren Nutzer: Er
-   entscheidet, nimmt an oder übergibt an `review`, nachdem integriert ist, was geprüft ist, und setzt einen
-   unfertigen vorigen Lauf ohne Rückfrage fort. Brichst du einen Lauf ab, sichert er jeden begonnenen Task
-   so, dass der nächste Lauf ihn fortsetzt. Er startet nur mit einem Remote, einer Code-Plattform, einer
-   Nutzer- oder Projektvorgabe, die Push, Pull Request und Merge erlaubt, einer Prüfung mit Status am Commit
-   und einem Planungssystem außer dem lokalen Backlog. Veröffentlichung, Deployment oder unumkehrbare
-   Schritte löst er nie aus.
+   Qatlas-Konfiguration, ohne Angabe sechs. Ein einzelnes Paket führt die Session, in der du `run` aufrufst,
+   selbst. Mehrere lässt sie parallel von je einem eigenen Lead als Subagent abarbeiten und setzt selbst
+   nichts um. Wer ein Paket führt, verteilt Aufträge an Worker und nimmt deren Ergebnisse ab. Nur ein Lead mit
+   einem einzelnen Task setzt selbst um und lässt einen frischen Worker abnehmen. Jeder Task landet über einen
+   Pull Request auf dem Integrationsziel des Projekts im Remote, ohne eigene Vorgabe dem Hauptbranch,
+   nachgewiesen allein durch den Status, den eine Prüfung des Projekts am Commit meldet. Wer ein Paket führt,
+   landet seine Pull Requests selbst und schließt seine Tasks, auch wenn mehrere Pakete dasselbe Repo ändern.
+   Nach dem letzten Merge stößt der Lauf eine Schlussprüfung an, wenn dein Projekt eine auf Anforderung nennt,
+   und liest einmal den Status dieses Branches. Ist er rot, liest der Lauf zuerst das Log: Einen Fehler der
+   Umgebung oder einen instabilen Test erfasst er als Task, eine Änderung aus dem Lauf nimmt er per Revert
+   zurück oder korrigiert sie vorwärts, wenn dein Projekt das vorgibt, und eine unklare Ursache legt er dir
+   vor. Der Lauf arbeitet die Tasks ab, die zu Beginn in seine Pakete passen: Fällt einer aus, rückt keiner
+   nach, und der Rest bleibt für den nächsten Lauf. Nennst du während des Laufs ausdrücklich weitere Tasks,
+   nimmt er sie wie einen neuen Aufruf auf. Stößt er bei der Arbeit auf einen Defekt, ein Sicherheitsrisiko
+   oder falsche Dokumentation außerhalb des Tasks, legt er dafür einen neuen Task an: ausführbar, wenn nichts
+   mehr zu klären ist, sonst als Entwurf. Ein solcher Task startet erst im nächsten Lauf. Bestehende Entwürfe
+   und Epics fasst der Lauf nicht an. Der Lauf arbeitet immer ohne erreichbaren Nutzer: Er entscheidet, nimmt
+   an oder übergibt an `review`, nachdem integriert ist, was geprüft ist, und setzt einen unfertigen vorigen
+   Lauf ohne Rückfrage fort. Brichst du einen Lauf ab, sichert er jeden begonnenen Task so, dass der nächste
+   Lauf ihn fortsetzt. Er startet nur mit einem Remote, einer Code-Plattform, einer Nutzer- oder
+   Projektvorgabe, die Push, Pull Request und Merge erlaubt, einer Prüfung mit Status am Commit und einem
+   Planungssystem außer dem lokalen Backlog. Veröffentlichung, Deployment oder unumkehrbare Schritte löst er
+   nie aus.
 
 Die Modi sind zweckgebundene Aufrufe, keine feste Abfolge. Du rufst jeden selbst auf, wenn sein Zweck
 ansteht, oft mehrere nacheinander in derselben Session, etwa `shape` direkt nach `goal` oder `run` nach
