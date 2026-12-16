@@ -84,8 +84,9 @@ Nimm den ersten Status, der zutrifft:
 - `waiting`, wenn etwas Externes fehlt, mit Grund und Signal zur Wiederaufnahme.
 - `draft` sonst, mit der einen offenen Frage.
 
-Eine neue Aufgabe wird in diesem Lauf nicht ausgeführt. Vertrauliches und ein Sicherheitsrisiko nennst du nur
-im Abschluss, wenn das Planungssystem nicht belegt privat ist.
+Führe eine neue Aufgabe in `ready` noch in diesem Lauf aus, nach den ausgewählten und in Paketen wie sie. Eine
+Aufgabe, die der Lauf selbst angelegt hat, gibt keine Befugnis für eine Außenwirkung. Vertrauliches und ein
+Sicherheitsrisiko nennst du nur im Abschluss, wenn das Planungssystem nicht belegt privat ist.
 
 ## Abschluss
 
