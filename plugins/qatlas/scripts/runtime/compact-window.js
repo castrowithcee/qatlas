@@ -20,7 +20,7 @@ function fromEnvironment() {
 }
 
 // The model leads run on: the run configuration, else the model they inherit from the session. Without a
-// nameable model every saved entry counts.
+// nameable model any saved entry stands in: else the notice would go on for a user who followed it with /autocompact.
 function leadModel(settings) {
   let model = null;
   try { model = readConfig().run.hosts['claude-code'].lead.model; } catch { /* no run block */ }

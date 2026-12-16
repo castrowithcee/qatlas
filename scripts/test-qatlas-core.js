@@ -175,6 +175,12 @@ function testDoctorRunBlock() {
   saved(900000);
   assert.ok(compact().includes('auto-compact window is 200000'), 'The run block names the model of the leads.');
   fs.rmSync(config);
+  write(settings, { modelSettings: { 'claude-opus-5-5': { autoCompactWindow: 900000 } } });
+  assert.ok(!compact().includes('auto-compact'), 'Without a model setting, /autocompact alone silences the note.');
+  for (const broken of ['{bad', 'null', '[]', '5', '{"model":5,"modelSettings":"x"}', '{"modelSettings":{"claude-opus-5-5":null}}']) {
+    write(settings, broken);
+    assert.ok(compact().includes('auto-compact window is the default'), 'Unusable settings mean the default: ' + broken);
+  }
   // The session start says it once, and again only after the value changed.
   const starts = codex => hookOutput(f, 'qatlas', codex).includes('QATLAS NOTICE');
   saved(300000);
