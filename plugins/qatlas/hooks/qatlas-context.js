@@ -185,6 +185,13 @@ if (block === 'qatlas') {
       if (change) lines.push(change);
     } catch { /* a failed watch never blocks the rules */ }
   }
+  if (!isCodex) {
+    try {
+      const notice = require('../scripts/runtime/compact-window.js').compactWindowNotice(root);
+      if (notice) lines.push('QATLAS NOTICE: ' + notice + ' Tell the user this in your first answer, in one or two '
+        + 'sentences of their language, and change the setting only on their request. It is shown only once.');
+    } catch { /* a failed check never blocks the rules */ }
+  }
   if (!scaffold) {
     lines.push('Ambient mode: Qatlas rules and skills are active. qatlas-core init sets up a project on '
       + 'request.');

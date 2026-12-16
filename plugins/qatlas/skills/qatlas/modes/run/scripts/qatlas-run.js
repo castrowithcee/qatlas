@@ -11,6 +11,7 @@
 //     Resumes an unfinished run; --discard archives it and starts anew. Refuses to resume a run that another
 //     session still controls: one that showed activity within the last 600 s; --takeover resumes it anyway.
 //     A new run records --limit, the package limit of the whole run (0 for none); report shows it.
+//     In Claude Code, notice names an auto-compact window that is too low for leads.
 //   qatlas-run.js pack --limit <n|0> (--group | --solo) <id:size[,id:size...]> ...
 //     Distributes tasks over packages by size; reads and writes no run file. One --group per task or per set of
 //     tasks that must stay together, in their order; --solo gives its tasks a package of their own, placed first.
@@ -72,6 +73,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const { readState, ensureState, excludeLocal } = require('../../../../../scripts/runtime/project-store.js');
+const { compactWindowNote } = require('../../../../../scripts/runtime/compact-window.js');
 
 const SIGNAL = new Set(['question', 'answer', 'picked']);
 const SUPERVISOR_WAKES = new Set(['question', 'done', 'disk']);
@@ -211,7 +213,7 @@ function begin() {
           + `begin resumes it after ${ALIVE_SECONDS} s without activity, or at once with --takeover, only on the user's explicit instruction.`, 2);
       }
       record(repo, 'resume', { session: own });
-      return out({ resumed: true, cursor: all.length + 1 });
+      return out({ resumed: true, cursor: all.length + 1, ...hostNotice(repo) });
     }
     fs.renameSync(eventsFile(repo), path.join(runDir(repo, true), `events-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`));
   }
@@ -219,7 +221,14 @@ function begin() {
   clearTmp(path.join(repo, '.qatlas', 'local', 'run', 'tmp'));
   excludeLocal(repo);
   record(repo, 'begin', { session: process.env.CLAUDE_CODE_SESSION_ID, limit: flag('--limit') === null ? undefined : packageLimit(flag('--limit')) });
-  out({ begun: true, cursor: 1 });
+  out({ begun: true, cursor: 1, ...hostNotice(repo) });
+}
+
+// A run works with a low compact window, only less exactly, so this never holds it.
+function hostNotice(repo) {
+  if (!process.env.CLAUDE_CODE_SESSION_ID) return {};
+  const note = compactWindowNote(repo);
+  return note ? { notice: note + ' Tell the user this in one line and go on with the run.' } : {};
 }
 
 function packageLimit(raw) {
