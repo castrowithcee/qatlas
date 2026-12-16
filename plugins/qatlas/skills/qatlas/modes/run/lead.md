@@ -42,9 +42,10 @@ Lies jeden Block zum genannten Zeitpunkt vollständig:
 
 ## Umsetzen
 
-Arbeite deine Tasks nacheinander ab. Nennt dein Auftrag mehrere Tasks oder führst du als Supervisor das Paket
-selbst, und darfst du Subagents starten, entscheide nach „Einen Task ausführen“, ob ein Worker umsetzt. Sonst setze
-selbst um und befolge dort alles, was nicht den Einsatz von Workern betrifft. Nimm die Ergebnisse deiner Worker nach „Abnehmen und integrieren“ ab, bevor du landest.
+Arbeite deine Tasks nacheinander ab. Ob ein Worker umsetzt, bestimmt „Worker beauftragen“ in „Einen Task
+ausführen“, auch wenn dein Paket nur einen Task hat oder du es als Supervisor selbst führst. Darfst du keine
+Subagents starten, setze selbst um und befolge dort alles, was nicht den Einsatz von Workern betrifft. Nimm die
+Ergebnisse deiner Worker nach „Abnehmen und integrieren“ ab, bevor du landest.
 Hast du selbst umgesetzt, lass einen Worker mit frischem Kontext und dem Profil `light` abnehmen, der nur
 Taskvertrag und Diff erhält und dessen Auftrag „Abnahme“ lautet. Darfst du keine Subagents starten, prüfe selbst. Einen
 Task der Größe `sehr klein` prüfst du ebenfalls selbst, weil ein weiterer Agent mehr kostet als die Änderung
