@@ -20,10 +20,12 @@ Dazu zählt, was eine Korrektur, eine Entscheidung oder eine Nacharbeit über di
 mit einem Wissen anders zugeschnitten werden müssen und gilt es für künftige Tasks ebenso, formuliere es als
 Anweisung für `PLANNING.md`.
 
-Wähle die Zieldatei nach ihrer Aufgabe im [Projekt-Wissensraum](structure.md). Teile eine Aussage, die
+Wähle die Zieldatei nach ihrer Aufgabe im [Projekt-Wissensraum](structure.md) und lies sie vor jedem
+Vorschlag und Eintrag über [die Navigation](../../qatlas-core-navigation/SKILL.md): die reservierte Datei,
+deren Aufgabe den Gegenstand trifft, und von ihrem Ordner nur die Dateien, die sie dafür nennt. Steht der
+Punkt dort schon, lass ihn weg. Widerspricht er ihr, lege ihn als Ersetzung vor. Teile eine Aussage, die
 mehrere Dateien betrifft, in je einen Punkt. Hat ihr Gegenstand eine Datei im Ordner einer reservierten Datei,
-trage sie dort ein und ändere die reservierte Datei nur, wenn sich die Entscheidung selbst ändert. Lass weg,
-was das Projektwissen schon so festhält.
+trage sie dort ein und ändere die reservierte Datei nur, wenn sich die Entscheidung selbst ändert.
 
 ### Wortlaut zeigen
 
