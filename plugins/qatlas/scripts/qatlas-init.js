@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 
-// Initialises Qatlas in a project: git repo, project instructions, README, scaffold, user library and
-// .gitignore rules. Adds only what is missing and never overwrites. The doctor reports the same plan without writing.
+// Initialises Qatlas in a project: git repo, project instructions, README, scaffold, user library with its own
+// git repo and .gitignore rules. Adds only what is missing and never overwrites. The doctor reports the same
+// plan without writing.
 // Usage: node qatlas-init.js [--target <dir>]
 
 const fs = require('fs');
@@ -13,6 +14,7 @@ const { readConfig } = require('./runtime/config-loader.js');
 const { BRAIN, migrateBrain } = require('./runtime/brain-migration.js');
 
 const bundle = path.resolve(__dirname, '..', 'scaffold');
+const library = path.join(os.homedir(), 'qatlas');
 
 function walk(dir, base = dir) {
   let entries;
@@ -52,8 +54,8 @@ function missingIdentity(target) {
 function plan(target) {
   const memory = readConfig(target).config.memory.enable;
   const copies = [
-    ...walk(path.join(bundle, 'library')).map(rel => ({
-      from: path.join(bundle, 'library', rel), to: path.join(os.homedir(), 'qatlas', rel), shown: '~/qatlas/' + rel,
+    ...walk(path.join(bundle, 'library')).filter(rel => memory || !rel.startsWith('memory/')).map(rel => ({
+      from: path.join(bundle, 'library', rel), to: path.join(library, rel), shown: '~/qatlas/' + rel,
     })),
     ...walk(path.join(bundle, BRAIN)).filter(rel => memory || !rel.startsWith('memory/')).map(rel => ({
       from: path.join(bundle, BRAIN, rel), to: path.join(target, BRAIN, rel),
@@ -87,6 +89,10 @@ function plan(target) {
   }
   return missing;
 }
+
+// The library holds memory that agents change on their own, so its history has to be recoverable. One that lies
+// in a repo already, such as a dotfiles repo, stays as it is.
+const libraryNeedsRepo = () => hasGit() && fs.existsSync(library) && !isRepo(library);
 
 // An existing CLAUDE.md that never names AGENTS.md keeps Claude from loading the entry. Only the user
 // changes that file.
@@ -135,6 +141,11 @@ function main() {
     catch (error) { problems.push(item.shown + ': ' + error.message); }
   }
 
+  if (libraryNeedsRepo()) {
+    if (git(['init', '-q', library]) === null) problems.push('git: git init failed in ~/qatlas/.');
+    else created.push('git repo in ~/qatlas/');
+  }
+
   if (hasGit() && isRepo(target)) {
     const identity = missingIdentity(target);
     if (identity.length) {
@@ -154,4 +165,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { claudeImportNote, gitleaksNote, hasGit, isRepo, missingIdentity, plan, projectRoot };
+module.exports = { claudeImportNote, gitleaksNote, hasGit, isRepo, library, libraryNeedsRepo, missingIdentity, plan, projectRoot };

@@ -12,6 +12,7 @@ nur, wo die Antwort steht.
 | Frage | Ort der Antwort |
 |---|---|
 | Was soll das Projekt sein, und was nicht? | `PROJECT.md` |
+| Wie soll sich eine Funktion oder ein Bereich verhalten? | `project/`, genannt in `PROJECT.md` |
 | Was steht im Fokus, und welche Reihenfolgen sind zwingend? | `ROADMAP.md` |
 | Was muss ein Zuschnitt mitziehen? | `PLANNING.md` |
 | Wo liegt die Planung, und woran zeigt sie einen Status und den Bereich eines Tasks? | `backlog/BACKLOG.md` |

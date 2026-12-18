@@ -473,7 +473,18 @@ function testLibraryAndSubagent() {
   assert.ok(report.includes('~/qatlas/AGENTS.qatlas.md is missing') && !report.includes('~/qatlas/README.md'));
   assert.strictEqual(fs.existsSync(path.join(f.home, 'qatlas')), false, 'The doctor writes nothing.');
   assert.strictEqual(runNode(init, ['--target', f.project], { cwd: f.project, home: f.home }).status, 0);
-  assert.deepStrictEqual(fs.readdirSync(path.join(f.home, 'qatlas')).sort(), ['AGENTS.qatlas.md']);
+  assert.deepStrictEqual(fs.readdirSync(path.join(f.home, 'qatlas')).sort(), ['.git', 'AGENTS.qatlas.md', 'memory']);
+  fs.rmSync(path.join(f.home, 'qatlas', '.git'), { recursive: true });
+  assert.ok(runNode(doctor, ['--target', f.project], { cwd: f.project, home: f.home }).stdout.includes('~/qatlas/ is no git repo'));
+  const again = runNode(init, ['--target', f.project], { cwd: f.project, home: f.home });
+  assert.strictEqual(again.stdout.trim(), 'CREATED\n- git repo in ~/qatlas/', 'An existing library gets its repo.');
+
+  // A library inside another repo, such as a dotfiles repo, stays as it is.
+  const dotfiles = fixture('library-dotfiles');
+  initProject(dotfiles);
+  assert.strictEqual(spawnSync('git', ['init', '-q', dotfiles.home]).status, 0);
+  assert.ok(!runNode(init, ['--target', dotfiles.project], { cwd: dotfiles.project, home: dotfiles.home }).stdout.includes('git repo in'));
+  assert.strictEqual(fs.existsSync(path.join(dotfiles.home, 'qatlas', '.git')), false);
   fs.writeFileSync(agentsFile, '# Own version\n');
   runNode(init, ['--target', f.project], { cwd: f.project, home: f.home });
   assert.strictEqual(fs.readFileSync(agentsFile, 'utf8'), '# Own version\n', 'The user file stays unchanged.');
@@ -577,9 +588,9 @@ function testInit() {
     fs.rmSync(path.join(f.project, '.qatlas-brain', part), { recursive: true });
   }
 
-  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), 'word\n'.repeat(1501));
-  assert.ok(run(doctor).stdout.includes('.qatlas-brain/PROJECT.md has 1501 words, limit 1500. Move details into project/'));
-  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), 'word\n'.repeat(1500));
+  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), 'word\n'.repeat(801));
+  assert.ok(run(doctor).stdout.includes('.qatlas-brain/PROJECT.md has 801 words, limit 800. Move details into project/'));
+  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), 'word\n'.repeat(800));
   assert.ok(!/PROJECT\.md has \d/.test(run(doctor).stdout), 'PROJECT.md at its limit stays unreported.');
   fs.rmSync(path.join(f.project, '.qatlas-brain', 'PROJECT.md'));
 
@@ -980,6 +991,8 @@ function testSizeLimitsMatchReference() {
   assert.strictEqual(limitOf(/PROJECT\.md/), checks.wordLimit('PROJECT.md'));
   assert.strictEqual(limitOf(/reservierte Datei/), checks.wordLimit('TESTING.md'));
   assert.strictEqual(limitOf(/Markdown-Datei/), checks.wordLimit('knowledge/knowledge-x.md'));
+  const index = /^- `MEMORY\.md`.*höchstens (\d+) Einträge und ([\d.]+) Zeichen/m.exec(fs.readFileSync(checks.SIZE_REFERENCE, 'utf8'));
+  assert.deepStrictEqual([Number(index[1]), Number(index[2].replace('.', ''))], [checks.INDEX_ENTRIES, checks.INDEX_CHARACTERS]);
 }
 
 function testDoctorProjectState() {
@@ -1072,9 +1085,9 @@ function testKnowledgeHook() {
 
   write(path.join(brain, 'knowledge', 'knowledge-a.md'), 'word '.repeat(3500));
   assert.strictEqual(hook(claude()), '', 'A file at its limit stays silent.');
-  write(path.join(brain, 'PROJECT.md'), 'word\n'.repeat(1501));
+  write(path.join(brain, 'PROJECT.md'), 'word\n'.repeat(801));
   const project = notes(hook(codex, true));
-  assert.ok(project.includes('.qatlas-brain/PROJECT.md has 1501 words, limit 1500. Move details into project/'), project);
+  assert.ok(project.includes('.qatlas-brain/PROJECT.md has 801 words, limit 800. Move details into project/'), project);
   assert.ok(project.includes('.qatlas-brain/PROJECT.md has no line with its reading condition in AGENTS.md.'), project);
 
   write(path.join(brain, 'PROJECT.md'), 'word\n'.repeat(5));
@@ -1248,6 +1261,239 @@ function testWorktreePath() {
   assert.strictEqual(fs.existsSync(path.join(plain, '.qatlas')), false, 'No project id outside a repo.');
 }
 
+// PROJECT.md and the global memory are loaded at the session start, each as its own block.
+function testLoadedFoundation() {
+  const f = fixture('foundation');
+  initProject(f);
+  const brain = path.join(f.project, '.qatlas-brain');
+  const index = path.join(f.home, 'qatlas', 'memory', 'MEMORY.md');
+  const entry = number => '- [Entry ' + number + '](memory-' + number + '.md) - Do it.\n';
+  assert.strictEqual(hookOutput(f, 'global-memory'), '', 'Nothing without a library.');
+  write(index, '# Memory\n\n<!-- - [Title](memory-x.md) - example -->\n');
+  assert.strictEqual(hookOutput(f, 'global-memory'), '', 'An index without entries stays silent.');
+  write(index, '---\nedit: shared\n---\n# Memory\n\n' + entry(1));
+  assert.ok(hookOutput(f, 'global-memory').includes('QATLAS-USER-STATE: GLOBAL MEMORY'), 'It loads without a set-up project.');
+  assert.strictEqual(hookOutput(f, 'project'), '');
+
+  fs.mkdirSync(brain);
+  assert.strictEqual(hookOutput(f, 'project'), '', 'A missing PROJECT.md is no block of its own.');
+  write(path.join(brain, 'PROJECT.md'), '---\ndescription: >\n  Head.\n---\n\n# Thing\n\nPurpose.\n');
+  for (const codex of [false, true]) {
+    const project = hookOutput(f, 'project', codex);
+    assert.ok(project.includes('QATLAS-PROJECT-STATE: PROJECT') && project.includes('Purpose.') && !project.includes('Head.'), project);
+    assert.ok(hookOutput(f, 'global-memory', codex).includes(entry(1).trim()));
+  }
+
+  const entries = count => Array.from({ length: count }, (_, number) => entry(number)).join('');
+  write(index, entries(40));
+  assert.ok(!hookOutput(f, 'global-memory').includes('QATLAS MEMORY:'), 'An index at its limit stays unreported.');
+  write(index, entries(41));
+  assert.ok(hookOutput(f, 'global-memory').includes('memory/MEMORY.md has 41 entries'), 'An index over its limit is reported.');
+  const doctor = runNode(path.join(pluginRoot, 'scripts', 'qatlas-doctor.js'), ['--target', f.project], { cwd: f.project, home: f.home });
+  assert.ok(doctor.stdout.includes('~/qatlas/memory/MEMORY.md has 41 entries'), doctor.stdout);
+  write(index, entry(1) + 'x'.repeat(6000));
+  assert.ok(hookOutput(f, 'global-memory').includes('has 1 entries and 60'), 'The characters count as well.');
+
+  write(path.join(f.project, '.qatlas', 'plugins', 'config.json'), { format: 1, memory: { enable: false } });
+  assert.strictEqual(hookOutput(f, 'global-memory'), '', 'The switch covers both memories.');
+}
+
+// A reserved file an agent writes carries the purpose of the reference as its description.
+function testReservedDescription() {
+  const f = fixture('description');
+  initProject(f);
+  const { RESERVED, reservedDescription } = require('../plugins/qatlas/scripts/runtime/knowledge-checks.js');
+  const script = path.join(pluginRoot, 'hooks', 'qatlas-knowledge-check.js');
+  const brain = path.join(f.project, '.qatlas-brain');
+  const read = name => fs.readFileSync(path.join(brain, name), 'utf8');
+  const hook = input => {
+    const result = spawnSync(process.execPath, [script], { cwd: f.project, encoding: 'utf8',
+      env: { ...process.env, HOME: f.home, CLAUDE_PROJECT_DIR: '' }, input: JSON.stringify({ cwd: f.project, ...input }) });
+    assert.strictEqual(result.status, 0, result.stderr);
+    return result.stdout ? JSON.parse(result.stdout).hookSpecificOutput.additionalContext : '';
+  };
+  const wrote = name => ({ tool_name: 'Write', tool_input: { file_path: path.join(brain, name) } });
+  const own = '---\ndescription: >\n  A list of\n  contents: many.\nedit: locked\n---\n\n# Body\n\ndescription: stays\n';
+  const flat = text => text.replace(/\s+/g, ' ');
+
+  write(path.join(f.project, 'AGENTS.md'), RESERVED.join(' ') + '\n');
+  for (const name of RESERVED) {
+    write(path.join(brain, name), own);
+    assert.ok(hook(wrote(name)).includes('standard description of .qatlas-brain/' + name), name);
+    assert.strictEqual(flat(read(name)), flat('---\ndescription: > ' + reservedDescription(name)
+      + '\nedit: locked\n---\n\n# Body\n\ndescription: stays\n'), name);
+    assert.ok(read(name).split('\n').every(line => line.length <= 110), 'The text is wrapped.');
+    const before = read(name);
+    assert.strictEqual(hook(wrote(name)), '', 'A standard description is left alone.');
+    assert.strictEqual(read(name), before);
+  }
+  assert.ok(!hookOutput(f, 'qatlas').includes('QATLAS PROJECT CHANGED'), 'The change of the hook is known.');
+
+  // Only the file the call wrote is touched.
+  write(path.join(brain, 'TESTING.md'), own);
+  write(path.join(brain, 'project', 'project-area.md'), own);
+  hook(wrote('project/project-area.md'));
+  hook({ tool_name: 'Write', tool_input: { file_path: path.join(f.project, 'AGENTS.md'), content: '.qatlas-brain/TESTING.md' } });
+  assert.strictEqual(read('TESTING.md'), own, 'A change from outside keeps its description.');
+  assert.strictEqual(read('project/project-area.md'), own, 'Files of the folders keep their own description.');
+
+  const patch = file => ({ tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Update File: ' + file
+    + '\n+see .qatlas-brain/TESTING.md\n*** End Patch' } });
+  hook(patch('AGENTS.md'));
+  assert.strictEqual(read('TESTING.md'), own, 'A patch that only mentions the file does not touch it.');
+  write(path.join(brain, 'TESTING.md'), own.replace(/\n/g, '\r\n'));
+  hook(patch('.qatlas-brain/TESTING.md'));
+  assert.ok(flat(read('TESTING.md')).includes(reservedDescription('TESTING.md')), 'A patch of the file sets it.');
+  assert.ok(!/[^\r]\n/.test(read('TESTING.md')), 'Line ends stay.');
+
+  write(path.join(brain, 'TESTING.md'), '# No frontmatter\n');
+  hook(wrote('TESTING.md'));
+  assert.strictEqual(read('TESTING.md'), '# No frontmatter\n');
+}
+
+// The reminder follows a longer message of the user and nothing else.
+function testMemoryReminder() {
+  const f = fixture('reminder');
+  const script = path.join(pluginRoot, 'hooks', 'qatlas-memory-reminder.js');
+  const remind = (prompt, extra = {}) => {
+    const result = spawnSync(process.execPath, [script], { cwd: f.project, encoding: 'utf8',
+      env: { ...process.env, HOME: f.home, CLAUDE_PROJECT_DIR: '' },
+      input: typeof prompt === 'object' ? 'broken' : JSON.stringify({ cwd: f.project, prompt, ...extra }) });
+    assert.strictEqual(result.status, 0, result.stderr);
+    return result.stdout ? JSON.parse(result.stdout).hookSpecificOutput : null;
+  };
+  const long = 'No, most users do not work like this, think of ten windows at once.';
+  assert.strictEqual(remind(long), null, 'Without library and project there is no place to record.');
+  fs.mkdirSync(path.join(f.project, '.qatlas-brain'));
+  assert.ok(!remind(long).additionalContext.includes('qatlas/memory/'), 'Without a library only the repo is named.');
+  fs.mkdirSync(path.join(f.home, 'qatlas'));
+  const note = remind(long);
+  assert.strictEqual(note.hookEventName, 'UserPromptSubmit');
+  assert.ok(note.additionalContext.includes('/qatlas/memory/') && note.additionalContext.includes('playbook-keep-current.md'));
+  assert.ok(remind('<pasted_content id="1">\n' + long + '\n</pasted_content id="1">'), 'A pasted answer counts.');
+  assert.strictEqual(remind('<pasted_content id="1">\nyes\n</pasted_content id="1">'), null);
+  for (const quiet of ['1', 'ja, passt', '/qatlas:qatlas shape backlog with a long scope behind it', '$qatlas shape backlog with a long scope behind it',
+    '<task-notification>' + long, '<command-message>' + long, 'Another Claude session sent a message while you were working: ' + long]) {
+    assert.strictEqual(remind(quiet), null, quiet);
+  }
+  assert.strictEqual(remind(long, { agent_id: 'a1' }), null, 'A subagent does not talk to the user.');
+  assert.strictEqual(remind({}), null, 'Broken input ends silently.');
+  write(path.join(f.project, '.qatlas', 'plugins', 'config.json'), { format: 1, memory: { enable: false } });
+  assert.strictEqual(remind(long), null, 'Without memory there is nothing to remind of.');
+}
+
+// Changes in the library are committed on their own, locally and only while nothing speaks against it.
+function testLibraryCommit() {
+  const f = fixture('library-commit');
+  const library = path.join(f.home, 'qatlas');
+  const script = path.join(pluginRoot, 'hooks', 'qatlas-library-commit.js');
+  const env = { GIT_CONFIG_GLOBAL: path.join(f.home, '.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
+  const hook = () => {
+    const result = runNode(script, [], { cwd: f.project, home: f.home, env });
+    assert.strictEqual(result.status, 0, result.stderr);
+    return result.stdout ? JSON.parse(result.stdout).systemMessage : '';
+  };
+  const git = (...args) => {
+    const result = spawnSync('git', ['-C', library, ...args], { encoding: 'utf8', env: { ...process.env, ...env } });
+    assert.strictEqual(result.status, 0, args.join(' ') + '\n' + result.stderr);
+    return result.stdout.trim();
+  };
+  const count = () => Number(git('rev-list', '--count', 'HEAD'));
+  const put = (name, text) => write(path.join(library, name), text);
+  const config = value => write(path.join(f.home, '.qatlas', 'plugins', 'config.json'), { format: 1, ...value });
+
+  assert.strictEqual(hook(), '', 'Nothing happens without a library.');
+  put('a.md', 'one\n');
+  assert.strictEqual(hook(), '');
+  assert.strictEqual(fs.existsSync(path.join(library, '.git')), false, 'The hook never creates the repo.');
+  git('init', '-q');
+  assert.ok(hook().includes('no user.name and user.email'));
+  assert.strictEqual(hook(), '', 'The same note comes once.');
+  git('config', 'user.name', 'Qatlas Test');
+  git('config', 'user.email', 'qatlas@example.invalid');
+  git('config', 'commit.gpgsign', 'true');
+
+  // The first commit of a new repo, then one file, several files and a deletion.
+  assert.strictEqual(hook(), '');
+  assert.strictEqual(git('log', '-1', '--format=%s'), 'Library: a.md neu');
+  assert.strictEqual(hook(), '');
+  assert.strictEqual(count(), 1, 'No change, no commit.');
+  put('a.md', 'two\n');
+  hook();
+  assert.strictEqual(git('log', '-1', '--format=%s'), 'Library: a.md geändert');
+  fs.rmSync(path.join(library, 'a.md'));
+  put('mit leer/ä [x].md', 'x\n');
+  hook();
+  assert.strictEqual(git('log', '-1', '--format=%B'), 'Library: 2 Dateien geändert\n\n- a.md entfernt\n- mit leer/ä [x].md neu');
+  assert.strictEqual(git('status', '--porcelain'), '', 'The index follows the commit.');
+
+  // What never becomes history, next to a file that does.
+  put('zone-import/raw.md', 'raw\n');
+  put('big.bin', Buffer.alloc(10 * 1024 * 1024 + 1, 1).toString('latin1'));
+  assert.strictEqual(spawnSync('git', ['init', '-q', path.join(library, 'nested')]).status, 0);
+  put('nested/x.md', 'x\n');
+  put('b.md', 'mail' + '@company.com\n');
+  assert.ok(hook().includes('~/qatlas/big.bin is larger than 10 MB'));
+  assert.deepStrictEqual(git('ls-files').split('\n').length, 2, 'Only b.md came along, personal data does not stop it.');
+  fs.rmSync(path.join(library, 'big.bin'));
+  hook();
+
+  // A secret stops the commit, leaves nothing staged and is reported once.
+  const before = count();
+  // Put together at run time, so that the protection check passes this file.
+  const fake = ['abcdefgh', 'ijklmnop', '1234'].join('');
+  put('c.md', 'token = "' + fake + '"\n');
+  const stopped = hook();
+  assert.ok(stopped.includes('the protection check stopped them') && stopped.includes('c.md'), stopped);
+  assert.ok(!stopped.includes(fake), 'The message does not repeat the secret.');
+  assert.strictEqual(hook(), '');
+  assert.strictEqual(count(), before);
+  assert.strictEqual(git('diff', '--cached', '--name-only'), '');
+  fs.rmSync(path.join(library, 'c.md'));
+
+  // Somebody else is at work.
+  put('d.md', 'd\n');
+  git('add', 'd.md');
+  put('e.md', 'e\n');
+  hook();
+  assert.strictEqual(count(), before, 'Staged changes belong to whoever staged them.');
+  git('reset', '-q');
+  const merge = path.join(library, '.git', 'MERGE_HEAD');
+  fs.writeFileSync(merge, git('rev-parse', 'HEAD') + '\n');
+  hook();
+  fs.rmSync(merge);
+  git('checkout', '-q', '--detach');
+  hook();
+  git('checkout', '-q', '-');
+  const lock = path.join(f.home, '.qatlas', 'state', 'library-commit.lock');
+  fs.writeFileSync(lock, '');
+  hook();
+  assert.strictEqual(count(), before, 'A merge, a detached HEAD and a parallel session hold it back.');
+  const old = new Date(Date.now() - 120000);
+  fs.utimesSync(lock, old, old);
+
+  config({ library: { commit: false } });
+  hook();
+  config({ library: { commit: 'no' } });
+  hook();
+  assert.strictEqual(count(), before, 'The switch turns it off, an unclear value as well.');
+  const state = readConfigWithHome(f.home, f.project);
+  assert.ok(state.problems.some(line => line.endsWith('library.commit must be true or false.')));
+  assert.strictEqual(state.protectionValid, true);
+  config({});
+  hook();
+  assert.strictEqual(count(), before + 1, 'An old lock does not hold for ever.');
+  assert.ok(!fs.readdirSync(path.join(library, '.git')).some(name => name.startsWith('qatlas-index')));
+  assert.strictEqual(fs.existsSync(lock), false);
+
+  // A library inside a larger repo is not the plugin's to commit.
+  const outer = fixture('library-outer');
+  spawnSync('git', ['init', '-q', outer.home]);
+  write(path.join(outer.home, 'qatlas', 'a.md'), 'a\n');
+  assert.strictEqual(runNode(script, [], { cwd: outer.project, home: outer.home }).stdout, '');
+  assert.notStrictEqual(spawnSync('git', ['-C', outer.home, 'rev-parse', '-q', '--verify', 'HEAD']).status, 0);
+}
+
 // Every registered hook names an existing script, and without Node only the first SessionStart command speaks.
 function testHookRegisters() {
   const notice = 'QATLAS: Node.js is missing, so rules, project state and checks are not loaded. '
@@ -1274,7 +1520,7 @@ function testHookRegisters() {
       if (first) assert.ok(hook.commandWindows.includes("Write-Output '" + notice.trim() + "'"), 'Windows prints the same line.');
     }
   }
-  assert.strictEqual(commands, 12);
+  assert.strictEqual(commands, 17);
 }
 
 try {
@@ -1296,7 +1542,11 @@ try {
   testProjectWatch();
   testMemoryGuard();
   testWorktreePath();
-  process.stdout.write('✓ Qatlas init, doctor and context: 18 scenarios passed.\n');
+  testLoadedFoundation();
+  testReservedDescription();
+  testMemoryReminder();
+  testLibraryCommit();
+  process.stdout.write('✓ Qatlas init, doctor and context: 22 scenarios passed.\n');
 } finally {
   for (const directory of temporary) fs.rmSync(directory, { recursive: true, force: true });
 }

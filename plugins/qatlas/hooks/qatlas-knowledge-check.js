@@ -2,8 +2,8 @@
 'use strict';
 
 // PostToolUse after a file write: tells the agent when a changed file of the knowledge space is over its limit,
-// a reserved file lacks its line in AGENTS.md or PROJECT.md changed from outside. It only reports and always
-// exits 0.
+// a reserved file lacks its line in AGENTS.md or PROJECT.md changed from outside. The one thing it writes is the
+// description of a reserved file the call has just written. It always exits 0.
 //
 // Both hosts report the changed paths differently (Codex only as patch text), so the hook compares content
 // hashes of the checked files with the ones stored after the previous call. The first call has no earlier
@@ -13,21 +13,11 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { BRAIN } = require('../scripts/runtime/brain-migration.js');
+const { hookRoot } = require('../scripts/runtime/project-root.js');
 const { ensureState } = require('../scripts/runtime/project-store.js');
 const { namesProject, projectChange } = require('../scripts/runtime/project-watch.js');
-const { RESERVED, markdownFiles, sizeNote, unreferencedFiles, unreferencedNote } =
+const { RESERVED, markdownFiles, reservedDescription, sizeNote, unreferencedFiles, unreferencedNote, withDescription } =
   require('../scripts/runtime/knowledge-checks.js');
-
-const hasBrain = dir => { try { return fs.statSync(path.join(dir, BRAIN)).isDirectory(); } catch { return false; } };
-
-// Nearest ancestor with .qatlas-brain/, up to the enclosing git root; null without one.
-function projectRoot(start) {
-  for (let dir = path.resolve(start), parent = null; dir !== parent; parent = dir, dir = path.dirname(dir)) {
-    if (hasBrain(dir)) return dir;
-    if (fs.existsSync(path.join(dir, '.git'))) return null;
-  }
-  return null;
-}
 
 function readPayload() {
   try {
@@ -54,13 +44,12 @@ function readChecked(root) {
 
 function main() {
   const payload = readPayload();
-  // A session that moved into a nested repo without a knowledge space still belongs to its project.
-  const starts = [payload.cwd, process.env.CLAUDE_PROJECT_DIR, process.cwd()];
-  const root = starts.filter(dir => typeof dir === 'string' && dir).map(projectRoot).find(Boolean);
+  const root = hookRoot(payload);
   if (!root) return;
   const state = ensureState(root);
   if (!state) return;
-  const notes = knowledgeNotes(root, state);
+  // First, so that the checks below already see the file as it stays.
+  const notes = setDescriptions(root, payload).concat(knowledgeNotes(root, state));
   // Claude Code marks the call of a subagent with agent_id; its parent is the one who talks to the user.
   try {
     const change = projectChange(root, state, { own: namesProject(payload.tool_input), consume: !payload.agent_id });
@@ -71,6 +60,34 @@ function main() {
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: notes.join('\n') },
   }));
+}
+
+// Reserved files this call wrote. Claude Code gives the path, Codex a patch whose format it does not document: a
+// missed header only leaves an old description in place.
+function writtenReserved(root, payload) {
+  const input = payload.tool_input || {};
+  const real = file => { try { return fs.realpathSync(file); } catch { return null; } };
+  const named = typeof input.file_path === 'string' ? [input.file_path]
+    : Object.values(input).filter(value => typeof value === 'string').flatMap(value =>
+      [...value.matchAll(/^\*\*\* (?:(?:Add|Update) File|Move to): (.+?)\r?$/gm)].map(match => match[1]));
+  const written = new Set(named.map(file => real(path.resolve(payload.cwd || root, file))).filter(Boolean));
+  return RESERVED.filter(name => written.has(real(path.join(root, BRAIN, name))));
+}
+
+// The description of a reserved file states its purpose and belongs to the plugin.
+function setDescriptions(root, payload) {
+  const notes = [];
+  for (const name of writtenReserved(root, payload)) {
+    try {
+      const file = path.join(root, BRAIN, name);
+      const text = withDescription(fs.readFileSync(file, 'utf8'), reservedDescription(name));
+      if (text === null) continue;
+      fs.writeFileSync(file, text);
+      notes.push('QATLAS set the standard description of ' + BRAIN + '/' + name + '. Keep it, and read the file '
+        + 'again before you edit it.');
+    } catch { /* a deleted or unreadable file keeps its state */ }
+  }
+  return notes;
 }
 
 function knowledgeNotes(root, state) {

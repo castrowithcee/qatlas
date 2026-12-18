@@ -41,9 +41,13 @@ Schreibe die Datei erst, nachdem der Nutzer ihren Inhalt ausdrücklich bestätig
 ein. Lehnt er das Anlegen ab, arbeite ohne sie weiter.
 
 1. Wozu gibt es das Projekt, und für wen?
-2. Was soll es sein, wenn es fertig ist?
+2. Was soll es sein, wenn es fertig ist, und was davon ist erst für später vorgesehen?
 3. Was soll es ausdrücklich nicht sein oder nicht können?
-4. Welche Produktentscheidungen sind bindend, und aus welchem Grund?
+4. Welche Grundsätze gelten für das ganze Produkt, auch für Funktionen, die es noch nicht gibt, und aus welchem
+   Grund?
+
+Nennt eine Antwort das Verhalten einer einzelnen Funktion oder eines Bereichs, trage sie in
+`project/project-<bereich>.md` ein.
 
 ## ROADMAP.md
 

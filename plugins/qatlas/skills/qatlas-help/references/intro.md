@@ -36,7 +36,7 @@ sparsam und sicher bleibt.
 |---|---|
 | `.qatlas-brain/` im Repo | Projektzustand: die reservierten Dateien `PROJECT.md`, `ROADMAP.md`, `PLANNING.md`, `CONVENTIONS.md`, `ARCHITECTURE.md`, `TESTING.md`, `CONTRIBUTING.md` und `OPERATIONS.md`, Wissen, Memory, der Backlog-Wegweiser sowie `zone-import/` und `zone-export/` als flüchtige Puffer |
 | `.qatlas/plugins/config.json` im Repo | Projektkonfiguration einschließlich der Erlaubnisse der Schutzprüfung |
-| `~/qatlas/` | die eigene Library des Nutzers mit der globalen Arbeitsvereinbarung in `AGENTS.qatlas.md` |
+| `~/qatlas/` | die eigene Library des Nutzers als Git-Repo, mit der globalen Arbeitsvereinbarung in `AGENTS.qatlas.md` und dem globalen Memory, das in jedem Projekt gilt |
 | `~/.qatlas/` | technischer Zustand wie globale Konfiguration, Statusline und Worktrees |
 | Branch `qatlas-backlog` im Repo | der lokale Backlog, getrennt von der Historie des Codes und ausgecheckt unter `.qatlas/local/backlog/` |
 

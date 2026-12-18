@@ -34,13 +34,16 @@ aus.
 
 ## Projektwissen
 
-In einem eingerichteten Projekt altert nichts still, auch außerhalb jedes Arbeitsmodus:
+In einem eingerichteten Projekt altert nichts still, auch außerhalb jedes Arbeitsmodus. Für das globale Memory
+gilt das in jeder Session:
 
 - Halte Aussagen des Nutzers, die das Projekt über die aktuelle Aufgabe hinaus formen, im Projektwissen
   fest, statt sie nur in der Aufgabe zu verarbeiten: sofort, was er ausdrücklich so gesagt hat, und als
   verdichteten Vorschlag, was du daraus ableitest.
-- Schreibe ohne Rückfrage ins Repo-Memory, was die Arbeit in späteren Sessions erleichtert, statt ins lokale
-  Memory des Hosts.
+- Schreibe ohne Rückfrage ins Repo-Memory, was die Arbeit in späteren Sessions erleichtert, und ins globale
+  Memory `~/qatlas/memory/`, was davon in jedem Projekt gilt, statt ins lokale Memory des Hosts. Schärfe dabei
+  zuerst einen vorhandenen Eintrag.
+- Zeigt eine Korrektur, wie der Nutzer abwägt, wende sie schon auf deine nächste Empfehlung an.
 - Hat sich `.qatlas-brain/PROJECT.md` geändert, ohne dass du sie in dieser Session geändert hast, sage es dem
   Nutzer und prüfe, was von ihr abhängt, bevor du Arbeit fortsetzt, die sie bindet.
 
