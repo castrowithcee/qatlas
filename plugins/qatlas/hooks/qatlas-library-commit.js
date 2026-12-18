@@ -2,7 +2,8 @@
 'use strict';
 
 // Stop and SessionStart: commits what changed in the user library ~/qatlas/, so that every earlier state can be
-// recovered. The session start picks up what a stopped session or the user left. Local only, never a push.
+// recovered. The session start picks up what a stopped session or the user left. Local only, never a push;
+// qatlas-library-sync.js exchanges the commits with a remote.
 //
 // It stays away from a library inside a larger repo, a running merge or rebase, a detached HEAD and changes
 // somebody has staged. The commit is built in an index of its own, so a hook the host stops halfway leaves
@@ -108,11 +109,11 @@ function commit() {
 }
 
 // Parallel sessions end at the same time; one commits, the others leave the rest to their next turn.
-function locked(action) {
+function locked(action, lock = LOCK, age = LOCK_AGE) {
   fs.mkdirSync(STATE, { recursive: true });
-  try { if (Date.now() - fs.statSync(LOCK).mtimeMs > LOCK_AGE) fs.rmSync(LOCK); } catch { /* no lock */ }
-  try { fs.closeSync(fs.openSync(LOCK, 'wx')); } catch { return null; }
-  try { return action(); } finally { fs.rmSync(LOCK, { force: true }); }
+  try { if (Date.now() - fs.statSync(lock).mtimeMs > age) fs.rmSync(lock); } catch { /* no lock */ }
+  try { fs.closeSync(fs.openSync(lock, 'wx')); } catch { return null; }
+  try { return action(); } finally { fs.rmSync(lock, { force: true }); }
 }
 
 // The same notes once, until they change or are settled.
@@ -131,5 +132,9 @@ function main() {
   if (notes && fresh(notes)) process.stdout.write(JSON.stringify({ systemMessage: 'Qatlas: ' + notes.join('\n') }));
 }
 
-try { main(); } catch { /* a failed commit never disturbs the session; the next turn tries again */ }
-process.exit(0);
+module.exports = { LIBRARY, STATE, commit, freeRepo, git, locked, out };
+
+if (require.main === module) {
+  try { main(); } catch { /* a failed commit never disturbs the session; the next turn tries again */ }
+  process.exit(0);
+}

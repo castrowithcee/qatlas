@@ -13,6 +13,7 @@ passt.
 - **`qatlas`:** die Modi `goal`, `shape`, `run` und `review` für Softwareentwicklung.
 - **`qatlas-work`:** dieselben vier Modi für Arbeit ohne Code-Plattform.
 - **`qatlas-core`:** seltene Administration wie Einrichtung, Diagnose und Statusline.
+- **`qatlas-skill`:** eigene Skills anlegen, verbessern, übernehmen und für jeden Host einbinden.
 - **`qatlas-mode`:** Zusammenarbeitsmodi für den Rest der Session, etwa für Leser mit ADHS.
 - **`qatlas-help`:** dieses Handbuch.
 
