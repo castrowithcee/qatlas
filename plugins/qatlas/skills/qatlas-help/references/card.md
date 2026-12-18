@@ -19,6 +19,10 @@ description: >
 | **qatlas-core doctor** | Prüft Abhängigkeiten, Scaffold und Library, ohne etwas zu reparieren. |
 | **qatlas-core migrate [library]** | Übernimmt den Wissensraum eines Projekts oder die Library in das gültige Layout, ohne Inhalt zu löschen. |
 | **qatlas-core statusline** | Konfiguriert oder entfernt die Statusline des aktuellen Hosts. |
+| **qatlas-skill create [Beschreibung]** | Legt aus Gespräch und Beschreibung einen eigenen Skill an, global oder im Projekt, den jeder Host findet. |
+| **qatlas-skill improve [Skill]** | Verbessert einen eigenen Skill nach einer Nutzung oder prüft ihn als Ganzes. |
+| **qatlas-skill import [Skill]** | Übernimmt einen Skill aus dem Ordner eines Hosts in die Library oder das Projekt. |
+| **qatlas-skill sync** | Richtet die Zugänge der Hosts zu deinen Skills auf diesem Gerät ein und repariert sie. |
 | **qatlas-mode adhd** | Gestaltet die Zusammenarbeit für den Rest der Session so, dass ein Leser mit ADHS danach handeln kann. |
 | **qatlas-help [Thema]** | Führt wie ein Handbuch durch Qatlas. |
 | **qatlas-dev [lite\|full\|ultra\|off]** | Setzt die Stufe der Code-Methode für die Session oder schaltet sie ab. |

@@ -144,15 +144,18 @@ Arbeitsregeln für das Projekt als Ganzes gehören in `CONVENTIONS.md`.
 `~/qatlas/` gehört dem Nutzer, ist optional und hält nur Projektübergreifendes. Sie folgt dem Layout des
 Wissensraums mit den Aufgaben, die über Projekte hinweg gelten können: `PLANNING.md`, `CONVENTIONS.md`,
 `TESTING.md`, `CONTRIBUTING.md` und `OPERATIONS.md` mit ihren gleichnamigen Ordnern sowie `memory/`, `knowledge/`,
-`playbooks/` und `templates/`. `PROJECT.md`, `ROADMAP.md` und `ARCHITECTURE.md` gibt es dort nicht.
+`playbooks/`, `templates/` und `skills/`. `PROJECT.md`, `ROADMAP.md` und `ARCHITECTURE.md` gibt es dort nicht.
 
-- Das Plugin committet jede Änderung darin selbst, lokal und ohne Push, solange die Library ein eigenes Git-Repo
-  ist und der Nutzer es nicht abschaltet. Committe dort nur selbst, wenn ein Grund in die Historie soll.
+- Das Plugin committet jede Änderung darin selbst, solange die Library ein eigenes Git-Repo ist und der Nutzer es
+  nicht abschaltet. Mit einem Remote gleicht es sie nur ab, wenn der Nutzer das einschaltet. Committe dort nur selbst, wenn ein Grund in die Historie soll.
 - Einstieg ist `AGENTS.qatlas.md`. Sie nennt jede vorhandene reservierte Datei der Library mit ihrer
   Lesebedingung.
 - Aufgabe, Frontmatter, Dateinamen und Umfangsgrenzen gelten wie im Wissensraum.
 - Die gleichnamige Datei eines Projekts hat Vorrang. Was ein Projekt bindet, steht in dessen Wissensraum und
   zieht mit dem Repo.
+- `skills/` hält die eigenen Skills des Nutzers, je einen Ordner mit `SKILL.md` nach dem Standard für Skills statt nach
+  dem Frontmatter des Wissensraums. Lege sie dort an und nie im Ordner eines Hosts. Das Verfahren ist
+  `qatlas-skill`, das der Nutzer startet.
 - `memory/` ist das globale Memory. Es gilt in jedem Projekt, und der Sessionstart lädt seinen Index.
 - Lege in der Library außer im globalen Memory nur auf Wunsch des Nutzers etwas an. Vorhandene Ordner und
   Namen, die diesem Layout nicht folgen, bleiben, bis der Nutzer `qatlas-core migrate library` aufruft.

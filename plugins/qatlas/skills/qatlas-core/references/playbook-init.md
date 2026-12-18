@@ -64,7 +64,7 @@ Orientierungspunkte:
   Arbeitsvereinbarung, ist der Einstieg in die Library und gehört dem Nutzer ab dem Moment, in dem sie
   angelegt wird. `memory/` hält, was Agents über die Arbeit mit ihm lernen und in jedem Projekt gilt. Die
   Library ist ein eigenes Git-Repo, in dem Qatlas Änderungen selbst committet. Ein Remote richtet der Nutzer
-  selbst ein, wenn er sie auf mehreren Geräten nutzen will.
+  selbst ein, wenn er sie auf mehreren Geräten nutzen will. Den Abgleich damit schaltet er mit `library.sync` ein.
 
 Schließe immer mit dem Hinweis auf `qatlas-help`. Gab es nichts zu tun, antworte nur mit einer Zeile in der
 Gesprächssprache, dass Qatlas eingerichtet ist, samt diesem Hinweis.
