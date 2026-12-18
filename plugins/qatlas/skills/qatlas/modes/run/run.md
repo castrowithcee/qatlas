@@ -88,8 +88,8 @@ einem anderen Repo liegt, und ergänze den Teil der freien Anweisung zum Lauf, d
 
 Warte während des Laufs bei keinem Schritt auf eine Antwort des Nutzers. Das
 gilt auch, wenn eine Meldung von Host oder Werkzeug auf den Nutzer verweist. Leite daraus keine weitere
-Autorisierung ab: Korrekturbudget, Paketgrenze und Grenzen des Laufs gelten unverändert. Nur „Erweitern“ in
-den Sonderfällen bringt Pakete über die Paketgrenze hinaus.
+Autorisierung ab: Korrekturbudget, Paketgrenze und Grenzen des Laufs gelten unverändert. Pakete über
+die Paketgrenze hinaus erlauben nur „Erweitern“ in den Sonderfällen und „Pakete nachziehen“.
 
 1. **Vorab klären:** Prüfe vor dem ersten Schritt alles, was den Lauf später anhalten würde: Erreichbarkeit
    und Schreibrecht des Planungssystems, benötigte Werkzeuge, Authentifizierungen und Subagents sowie
@@ -133,8 +133,7 @@ den Sonderfällen bringt Pakete über die Paketgrenze hinaus.
 4. **Voriger Lauf:** Zeigt `<run> report` einen `cursor` über 0 und `ended: false`, rufe `<run> begin` auf,
    das den Lauf fortsetzt, und mache danach nach „Fortsetzen“ in den Sonderfällen weiter. Verweigert `begin`
    das oder nennt der Aufruf Übernehmen oder Verwerfen, gilt „Fortsetzen“ ebenso. Sonst beginne den Lauf mit
-   `<run> begin --limit <n>` und der Paketgrenze aus „Pakete bilden“ in [Tasks
-   auswählen](playbook-task-selection.md), `0` für keine.
+   `<run> begin`, mit `--limit <n>` nur, wenn der Aufruf es nennt.
 5. **Basis:** Die Integrationsbasis `<basis>` ist `origin/<control-branch>`.
 6. **Teststrategie:** Fehlt `.qatlas-brain/TESTING.md` in einem vorhandenen `.qatlas-brain/` und nennen auch
    die übrigen Projektanweisungen keine Teststrategie, lege sie nicht selbst an. Halte nach „Nebenbefunde

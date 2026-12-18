@@ -39,8 +39,9 @@ description: >
    Änderung aus dem Lauf nimmt er per Revert zurück oder korrigiert sie vorwärts, wenn dein Projekt das
    vorgibt, und eine unklare Ursache legt er dir vor. Endet ein Paket, bildet der Lauf aus inzwischen
    ausführbaren und übrigen Tasks weitere, solange die Grenze es erlaubt. Was danach übrig ist, bleibt für den
-   nächsten Lauf. Nennst du während des Laufs ausdrücklich weitere Tasks, nimmt er sie wie einen neuen Aufruf
-   auf. Stößt er bei der Arbeit auf einen Defekt, ein Sicherheitsrisiko oder falsche Dokumentation außerhalb
+   nächsten Lauf. Neue ausführbare Tasks aus eigenen Funden startet er ohne `--limit` auch über der Grenze, aber
+   nicht die, die dabei wiederum entstehen. Nennst du während des Laufs ausdrücklich weitere Tasks, nimmt er
+   sie wie einen neuen Aufruf auf. Stößt er bei der Arbeit auf einen Defekt, ein Sicherheitsrisiko oder falsche Dokumentation außerhalb
    des Tasks oder bleibt nach dem Lauf etwas zu tun, zu prüfen oder zu entscheiden, legt er dafür einen neuen
    Task an: ausführbar, wenn nichts mehr zu klären ist, sonst als Entwurf, zur Entscheidung durch dich oder
    wartend auf etwas Externes. Nur ein ausführbarer kann noch im selben Lauf nachrücken. Bestehende Entwürfe
