@@ -11,17 +11,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { BRAIN } = require('../scripts/runtime/brain-migration.js');
-
-const hasBrain = dir => { try { return fs.statSync(path.join(dir, BRAIN)).isDirectory(); } catch { return false; } };
-
-// Nearest ancestor with .qatlas-brain/, up to the enclosing git root; null without one.
-function projectRoot(start) {
-  for (let dir = path.resolve(start), parent = null; dir !== parent; parent = dir, dir = path.dirname(dir)) {
-    if (hasBrain(dir)) return dir;
-    if (fs.existsSync(path.join(dir, '.git'))) return null;
-  }
-  return null;
-}
+const { hookRoot } = require('../scripts/runtime/project-root.js');
 
 // <config dir>/projects/<project>/memory/..., the documented place of Claude Code auto memory.
 function isHostMemory(file) {
@@ -38,9 +28,7 @@ function main() {
   try { payload = JSON.parse(fs.readFileSync(0, 'utf8').replace(/^\uFEFF/, '')); } catch { return; }
   const file = payload && payload.tool_input && payload.tool_input.file_path;
   if (typeof file !== 'string' || !file || !isHostMemory(file)) return;
-  // A session that moved into a nested repo without a knowledge space still belongs to its project.
-  const starts = [payload.cwd, process.env.CLAUDE_PROJECT_DIR, process.cwd()];
-  const root = starts.filter(dir => typeof dir === 'string' && dir).map(projectRoot).find(Boolean);
+  const root = hookRoot(payload);
   if (!root) return;
   // A broken config means on, as at the session start.
   try { if (!require('../scripts/runtime/config-loader.js').readConfig(root).config.memory.enable) return; }

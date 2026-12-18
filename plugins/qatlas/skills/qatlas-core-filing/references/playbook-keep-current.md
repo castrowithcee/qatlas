@@ -1,8 +1,8 @@
 ---
 description: >
   Projektwissen aktuell halten, in jeder Session und ohne Modus: dauerhafte Aussagen des Nutzers sofort
-  festhalten oder verdichtet zur Bestätigung vorlegen, das Repo-Memory führen und nach einer geänderten
-  Grundlage wie PROJECT.md prüfen, was von ihr abhängt.
+  festhalten oder verdichtet zur Bestätigung vorlegen, das Memory im Repo und das globale führen und nach
+  einer geänderten Grundlage wie PROJECT.md prüfen, was von ihr abhängt.
 ---
 
 # Projektwissen aktuell halten
@@ -11,21 +11,22 @@ description: >
 
 Ein Gespräch endet, und was nur in ihm steht, muss der Nutzer wiederholen. Halte deshalb jede Aussage des
 Nutzers fest, die das Projekt über die aktuelle Aufgabe hinaus formt: eine Regel, ein gewünschtes Verhalten,
-eine Grenze oder eine Entscheidung zu Produkt oder Architektur, jeweils mit ihrem Grund. Maßgeblich ist, ob
-sie noch gilt, wenn die Aufgabe erledigt ist. Was nur ein einzelnes Vorhaben betrifft, etwa ein Umzug oder
-eine Restrukturierung, gehört nicht ins Projektwissen. Ausgenommen sind der Fokus und die zwingenden
-Reihenfolgen: Sie stehen in `ROADMAP.md`.
+eine Grenze oder eine Entscheidung zu Produkt oder Architektur, jeweils mit ihrem Grund. Was eine einzelne
+Funktion betrifft, gehört nie in `PROJECT.md`. Maßgeblich ist, ob sie noch gilt, wenn die Aufgabe erledigt
+ist. Was nur ein einzelnes Vorhaben betrifft, etwa ein Umzug oder eine Restrukturierung, gehört nicht ins
+Projektwissen. Ausgenommen sind der Fokus und die zwingenden Reihenfolgen: Sie stehen in `ROADMAP.md`.
 
 Dazu zählt, was eine Korrektur, eine Entscheidung oder eine Nacharbeit über die Planung zeigt: Hätte ein Task
 mit einem Wissen anders zugeschnitten werden müssen und gilt es für künftige Tasks ebenso, formuliere es als
 Anweisung für `PLANNING.md`.
 
-Wähle die Zieldatei nach ihrer Aufgabe im [Projekt-Wissensraum](structure.md) und lies sie vor jedem
-Vorschlag und Eintrag über [die Navigation](../../qatlas-core-navigation/SKILL.md): die reservierte Datei,
-deren Aufgabe den Gegenstand trifft, und von ihrem Ordner nur die Dateien, die sie dafür nennt. Steht der
-Punkt dort schon, lass ihn weg. Widerspricht er ihr, lege ihn als Ersetzung vor. Teile eine Aussage, die
-mehrere Dateien betrifft, in je einen Punkt. Hat ihr Gegenstand eine Datei im Ordner einer reservierten Datei,
-trage sie dort ein und ändere die reservierte Datei nur, wenn sich die Entscheidung selbst ändert.
+Wähle die Zieldatei nach ihrer Aufgabe im [Projekt-Wissensraum](structure.md) und lies sie vor jedem Vorschlag
+und Eintrag über [die Navigation](../../qatlas-core-navigation/SKILL.md): die reservierte Datei, deren Aufgabe
+den Gegenstand trifft, und von ihrem Ordner nur die Dateien, die sie dafür nennt. Steht der Punkt dort schon,
+lass ihn weg. Widerspricht er ihr, lege ihn als Ersetzung vor. Gehört der vorhandene Eintrag nicht zur Aufgabe
+seiner Datei, lege stattdessen seinen Umzug an den richtigen Ort mit dem neuen Text vor. Teile eine Aussage,
+die mehrere Dateien betrifft, in je einen Punkt. Hat ihr Gegenstand eine Datei im Ordner einer reservierten
+Datei, trage sie dort ein und ändere die reservierte Datei nur, wenn sich die Entscheidung selbst ändert.
 
 ### Wortlaut zeigen
 
@@ -71,26 +72,36 @@ nennt, sonst am Ende der Aufgabe, in deren Gespräch es anfiel.
 
 ### Memory
 
-Das Repo-Memory unter `.qatlas-brain/memory/` gehört dir. Schreibe dort ohne Rückfrage und ohne Meldung, was
-dir oder einem anderen Agenten in einer späteren Session die Arbeit mit diesem Nutzer und diesem Projekt
-erleichtert und sich anderswo nicht ableiten lässt: eine Korrektur deines Vorgehens, eine Vorliebe, eine
-Fundstelle. Schreibe es, sobald es anfällt, nicht erst am Ende.
+Zwei Memories gehören dir: das Repo-Memory unter `.qatlas-brain/memory/` und das globale unter
+`~/qatlas/memory/`. Schreibe dort ohne Rückfrage, was dir oder einem anderen Agenten in einer späteren Session
+die Arbeit mit diesem Nutzer erleichtert und sich anderswo nicht ableiten lässt: eine Korrektur deines
+Vorgehens, wie er abwägt, eine Vorliebe, eine Fundstelle. Schreibe es, sobald es anfällt, nicht erst am Ende.
 
-- Was im Projekt gilt, gehört in die reservierte Datei seiner Aufgabe und nicht ins Memory. Zeigt sich ein
+- **Zuordnen:** Global ist nur, was ohne Bezug zu diesem Projekt stimmt, im Zweifel gehört es ins Repo-Memory.
+  Schließe aus einer Aussage über dieses Produkt nie auf alle. Was nur auf einem Gerät gilt, bleibt im
+  Repo-Memory oder nennt das Gerät.
+- **Melden:** Einen globalen Eintrag meldest du dem Nutzer mit seiner Indexzeile, weil er in jedem Projekt wirkt.
+  Das Repo-Memory brauchst du nicht zu melden.
+- **Eintragen:** Lies zuerst die Einträge zu verwandten Themen. Deckt einer den Gedanken ab, schärfe ihn oder
+  ergänze das Beispiel. Haben mehrere denselben Grund, führe sie zusammen. Lege nur dann einen neuen an, wenn
+  der Hinweis in einer anderen Situation greift als jeder vorhandene.
+- **Index:** Jeder Eintrag hat genau eine Zeile in `MEMORY.md`, als knappe Anweisung, die schon ohne die Datei
+  hilft. Grund und Beispiel stehen in der Datei. Entferne einen Eintrag, der nicht mehr stimmt.
+- **Regel statt Memory:** Was im Projekt gilt, gehört in die reservierte Datei seiner Aufgabe. Zeigt sich ein
   Memory als solche Regel, schlage den Umzug vor und entferne es danach.
-- Schreibe nie in das lokale Memory des Hosts, solange das Projekt ein Repo-Memory hat: Es zieht nicht mit dem
-  Repo um, und kein anderer Agent sieht es.
-- Aktualisiere ein bestehendes Memory, statt ein zweites anzulegen. Ein neues bekommt genau eine Zeile im
-  Index `MEMORY.md`. Halte den Index klein, weil er in jeder Session geladen wird: Entferne ein Memory, das
-  nicht mehr stimmt.
-- Ein Memory entsteht auch auf ausdrückliche Bitte des Nutzers.
-- Ohne Repo-Memory, also mit `memory.enable: false` oder ohne `.qatlas-brain/`, entfällt dieser Abschnitt.
+- **Nie im Host:** Schreibe nie in das lokale Memory des Hosts, solange es eines dieser Memories gibt: Kein
+  anderer Agent sieht es.
+- **Kein Zugriff:** Lässt der Host das Schreiben außerhalb des Projekts nicht zu, nimm das Repo-Memory und sage es.
+
+Ohne `.qatlas-brain/` bleibt nur das globale Memory, ohne `~/qatlas/` nur das Repo-Memory. Mit
+`memory.enable: false` entfällt dieser Abschnitt.
 
 ### Sichern
 
 Sichere in einem Git-Repo, was du nach „Sofort festhalten“ oder „Memory“ geschrieben hast, als eigenen lokalen
 Commit nach der Git-Norm, nur mit diesen Dateien und ohne Push. Dieses Verfahren ist der Auftrag dafür. So
-bleibt der Arbeitsbaum sauber, und der Eintrag überlebt die Session.
+bleibt der Arbeitsbaum sauber, und der Eintrag überlebt die Session. Um Änderungen in `~/qatlas/` kümmerst du
+dich nicht: Das Plugin committet sie am Ende deiner Antwort.
 
 - Endet der laufende Modus mit einem eigenen Sammelcommit, nimmt dieser die Dateien auf.
 - Verbietet eine Vorgabe des Projekts einen Commit ohne Zustimmung, committe nicht und nenne die Dateien in

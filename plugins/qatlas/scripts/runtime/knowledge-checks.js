@@ -10,9 +10,13 @@ const RESERVED = ['PROJECT.md', 'ROADMAP.md', 'PLANNING.md', 'CONVENTIONS.md', '
   'CONTRIBUTING.md', 'OPERATIONS.md'];
 // The user library holds only what can apply across projects.
 const LIBRARY_RESERVED = RESERVED.filter(name => !['PROJECT.md', 'ROADMAP.md', 'ARCHITECTURE.md'].includes(name));
-const PROJECT_LIMIT = 1500;
+const PROJECT_LIMIT = 800;
 const RESERVED_LIMIT = 3000;
 const FILE_LIMIT = 3500;
+// A memory index is loaded in every session, so it counts entries and characters instead of words.
+const INDEX = 'memory/MEMORY.md';
+const INDEX_ENTRIES = 40;
+const INDEX_CHARACTERS = 6000;
 // Derived from this file's place, so it resolves to an absolute path on every host.
 const SIZE_REFERENCE = path.resolve(__dirname, '..', '..', 'skills', 'qatlas-core-filing', 'references',
   'size-limits.md');
@@ -38,6 +42,12 @@ function markdownFiles(brain, top = true) {
 
 // The message for a file over its limit, or null. Frontmatter counts.
 function sizeNote(name, text, shown = '.qatlas-brain/') {
+  if (name === INDEX) {
+    const entries = (text.replace(/<!--[\s\S]*?-->/g, '').match(/^- \[/gm) || []).length;
+    if (entries <= INDEX_ENTRIES && text.length <= INDEX_CHARACTERS) return null;
+    return shown + name + ' has ' + entries + ' entries and ' + text.length + ' characters, limit ' + INDEX_ENTRIES
+      + ' and ' + INDEX_CHARACTERS + '. Sharpen, merge or remove entries. Procedure: ' + SIZE_REFERENCE;
+  }
   const words = countWords(text);
   const limit = wordLimit(name);
   if (words <= limit) return null;
@@ -46,6 +56,38 @@ function sizeNote(name, text, shown = '.qatlas-brain/') {
       ? 'Move details into ' + name.replace('.md', '').toLowerCase() + '/ and keep the file as the entry.'
       : 'Split it by subject into several files of the same folder.')
     + ' Procedure: ' + SIZE_REFERENCE;
+}
+
+const STRUCTURE_REFERENCE = path.resolve(path.dirname(SIZE_REFERENCE), 'structure.md');
+
+// The purpose of a reserved file as one sentence, read from the table that defines it; null without a row.
+function reservedDescription(name) {
+  const row = fs.readFileSync(STRUCTURE_REFERENCE, 'utf8').split(/\r?\n/).find(line => line.startsWith('| `' + name + '` |'));
+  if (!row) return null;
+  const purpose = row.split('|')[2].trim();
+  return purpose[0].toUpperCase() + purpose.slice(1) + (purpose.endsWith('.') ? '' : '.');
+}
+
+// text with description as the value of that key in its frontmatter, or null when nothing has to change.
+function withDescription(text, description) {
+  const head = /^(\uFEFF?---\r?\n)([\s\S]*?)(\r?\n---(?:\r?\n|$))/.exec(text);
+  if (!head || !description) return null;
+  const eol = head[1].endsWith('\r\n') ? '\r\n' : '\n';
+  const lines = head[2].split(/\r?\n/);
+  const isKey = line => /^[A-Za-z][\w-]*:/.test(line);
+  const start = lines.findIndex(line => line.startsWith('description:'));
+  const next = start < 0 ? -1 : lines.findIndex((line, index) => index > start && isKey(line));
+  const end = start < 0 ? 0 : next < 0 ? lines.length : next;
+  const old = start < 0 ? '' : lines.slice(start, end).join(' ').replace(/^description:\s*(?:>[+-]?)?/, '');
+  if (old.replace(/\s+/g, ' ').trim() === description) return null;
+  const wrapped = [''];
+  for (const word of description.split(' ')) {
+    const line = wrapped[wrapped.length - 1];
+    if (line && line.length + word.length > 106) wrapped.push(word);
+    else wrapped[wrapped.length - 1] = line ? line + ' ' + word : word;
+  }
+  lines.splice(Math.max(start, 0), end - Math.max(start, 0), 'description: >', ...wrapped.map(line => '  ' + line));
+  return head[1] + lines.join(eol) + head[3] + text.slice(head[0].length);
 }
 
 // Existing reserved files that neither AGENTS.md nor CLAUDE.md of the project names.
@@ -87,7 +129,7 @@ const OLD_PREFIX = /^(?:meta|policy|fact|memory|knowledge|playbook|plan|decision
 function spaceFindings(space, shown, entry, library = false) {
   const reserved = library ? LIBRARY_RESERVED : RESERVED;
   const folders = [...reserved.map(folderOf), 'knowledge', 'playbooks', 'templates',
-    ...(library ? [] : ['backlog', 'memory', 'zone-import', 'zone-export'])];
+    'memory', ...(library ? [] : ['backlog', 'zone-import', 'zone-export'])];
   const rootFiles = library ? [...reserved, 'AGENTS.qatlas.md'] : reserved;
   const found = [];
   const add = (kind, name, rest, target = null) => found.push({ kind, path: shown + name,
@@ -158,5 +200,5 @@ function findings(target, library = false) {
     entryText(['AGENTS.md', 'CLAUDE.md'].map(name => path.join(target, name))));
 }
 
-module.exports = { RESERVED, SIZE_REFERENCE, countWords, wordLimit, markdownFiles, sizeNote, unreferencedFiles,
-  unreferencedNote, missingProjectNote, findings };
+module.exports = { RESERVED, SIZE_REFERENCE, INDEX, INDEX_ENTRIES, INDEX_CHARACTERS, countWords, wordLimit, markdownFiles,
+  sizeNote, reservedDescription, withDescription, unreferencedFiles, unreferencedNote, missingProjectNote, findings };

@@ -72,8 +72,8 @@ const PROTECTION_LEVELS = {
   secrets: ['block', 'allow'],
   'personal-data': ['block', 'ask', 'warn', 'allow'],
 };
-// statusline, run and backlog are user-wide; protection.allow is checked by the protection check itself.
-const USER_KEYS = new Set(['format', 'protection', 'memory', 'statusline', 'run', 'backlog']);
+// statusline, run, backlog and library are user-wide; protection.allow is checked by the protection check itself.
+const USER_KEYS = new Set(['format', 'protection', 'memory', 'statusline', 'run', 'backlog', 'library']);
 const PROJECT_KEYS = new Set(['format', 'protection', 'memory']);
 
 function locations(projectRoot = null) {
@@ -312,12 +312,26 @@ function readConfig(projectRoot = null, { projectText } = {}) {
     }
   }
 
+  // An invalid value switches the automatic commit off, as it was meant to change something.
+  const library = { commit: true };
+  if (value.library !== undefined && !isObject(value.library)) {
+    problems.push(paths.configFile + ': library must be an object.');
+    library.commit = false;
+  } else if (value.library) {
+    for (const key of Object.keys(value.library)) {
+      if (key !== 'commit') unknown.push(paths.configFile + ': unknown key library.' + key + '.');
+      else if (typeof value.library.commit === 'boolean') library.commit = value.library.commit;
+      else { problems.push(paths.configFile + ': library.commit must be true or false.'); library.commit = false; }
+    }
+  }
+
   // The fields a new local backlog starts with; the backlog script checks their content.
   if (value.backlog !== undefined && !isObject(value.backlog)) {
     problems.push(paths.configFile + ': backlog must be an object.');
   }
 
   return {
+    library,
     ...paths,
     config,
     protectionValid,

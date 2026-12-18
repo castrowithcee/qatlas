@@ -36,7 +36,7 @@ nicht ohnehin durchsetzen.
 
 | Datei | Aufgabe | Standard-Lesebedingung | Standard-`edit` |
 |---|---|---|---|
-| `PROJECT.md` | was das Projekt sein soll: Zweck, Zielgruppe, Zielbild, Nicht-Ziele und bindende Produktentscheidungen mit ihrem Grund | vor dem Klären, Planen oder Zuschneiden von Arbeit | `locked` |
+| `PROJECT.md` | erklärt das Projekt jemandem, der es nicht kennt: Zweck, Zielgruppe, Zielbild, Nicht-Ziele, Grundsätze für das ganze Produkt mit ihrem Grund und in je einem Satz, was für später vorgesehen ist. Was nur eine Funktion oder einen Bereich betrifft, steht in `project/` | vor dem Klären, Planen oder Zuschneiden von Arbeit | `locked` |
 | `ROADMAP.md` | wohin das Projekt gerade will: die Wirkungen im Fokus und die zwingenden Reihenfolgen, je mit Grund, ohne Tasks und ohne Stand | vor der Wahl, was als Nächstes geklärt, geschnitten oder umgesetzt wird | `shared` |
 | `PLANNING.md` | was beim Planen und Zuschneiden mitzudenken ist: Kopplungen zwischen Teilen des Projekts, mitzuziehende Flächen, wiederkehrende und externe Abhängigkeiten und Pflichtteile der Abnahmekriterien | vor dem Klären, Planen oder Zuschneiden von Arbeit | `locked` |
 | `CONVENTIONS.md` | wie gearbeitet wird: Codestil, Benennung, Muster, Ablage, verbotene Praktiken | vor dem Schreiben von Code oder Dateien | `locked` |
@@ -57,10 +57,14 @@ und überholter Inhalt wird ersetzt, nicht archiviert.
 Widerspricht eine von ihnen oder ein Task der `PROJECT.md`, gilt `PROJECT.md`, bis der Nutzer sie ändert oder
 einer Änderung zustimmt.
 
+`PROJECT.md` beschreibt das Projekt als Ganzes, und der Sessionstart lädt sie in jede Session. Prüfe jeden
+Grundsatz mit der Frage: Gilt er auch für eine Funktion, die es noch nicht gibt? Nur dann gehört er hierher.
+Verhalten, Bedienung, Voreinstellungen und Abläufe einer Funktion oder eines Bereichs stehen in
+`project/project-<bereich>.md`, und `PROJECT.md` nennt diese Datei mit ihrer Lesebedingung.
+
 `PROJECT.md` hält die Absicht fest, nie den Bestand: keine Funktionsliste, keinen Umsetzungsstand und nichts,
-was der Code selbst zeigt. Ändere sie nur, wenn eine Entscheidung des Nutzers Zweck, Zielbild, Nicht-Ziele
-oder eine Produktentscheidung ändert, etwa weil etwas entfällt oder ersetzt wird. Ein erledigter Task ändert
-sie nicht.
+was der Code selbst zeigt. Ändere sie nur, wenn eine Entscheidung des Nutzers etwas ändert, das zu ihrer
+Aufgabe gehört. Ein erledigter Task ändert sie nicht.
 
 `PLANNING.md` nimmt nur auf, was einen Task anders zugeschnitten hätte. Jeder Eintrag ist eine Anweisung für
 den Zuschnitt im Imperativ, ohne Hergang, Datum oder Anlass. Ein Beispiel steht nur dabei, wenn die Anweisung
@@ -116,7 +120,7 @@ Lege im Wissensraum nie einen weiteren Ordner oder Unterordner an, außer der Nu
 ausdrücklich. Einzige Ausnahme ist `zone-import/processed/<yyyy-mm>/`. Inhalt, der in keinen Ordner und keine reservierte Datei passt, ist eine
 Frage an den Nutzer, kein Grund für einen neuen Ordner.
 
-- Memories führst du nach „Memory“ in [Projektwissen aktuell halten](playbook-keep-current.md).
+- Memories führst du, im Projekt wie global, nach „Memory“ in [Projektwissen aktuell halten](playbook-keep-current.md).
 - Nur erfolgreich verarbeitete Originale ziehen von `zone-import/` nach `processed/<yyyy-mm>/`. Ein Original
   zu archivieren ist Routine, eine Zone zu leeren ist ein Löschen. Lege nie von dir aus etwas in
   `zone-export/` ab.
@@ -139,16 +143,19 @@ Arbeitsregeln für das Projekt als Ganzes gehören in `CONVENTIONS.md`.
 
 `~/qatlas/` gehört dem Nutzer, ist optional und hält nur Projektübergreifendes. Sie folgt dem Layout des
 Wissensraums mit den Aufgaben, die über Projekte hinweg gelten können: `PLANNING.md`, `CONVENTIONS.md`,
-`TESTING.md`, `CONTRIBUTING.md` und `OPERATIONS.md` mit ihren gleichnamigen Ordnern sowie `knowledge/`,
+`TESTING.md`, `CONTRIBUTING.md` und `OPERATIONS.md` mit ihren gleichnamigen Ordnern sowie `memory/`, `knowledge/`,
 `playbooks/` und `templates/`. `PROJECT.md`, `ROADMAP.md` und `ARCHITECTURE.md` gibt es dort nicht.
 
+- Das Plugin committet jede Änderung darin selbst, lokal und ohne Push, solange die Library ein eigenes Git-Repo
+  ist und der Nutzer es nicht abschaltet. Committe dort nur selbst, wenn ein Grund in die Historie soll.
 - Einstieg ist `AGENTS.qatlas.md`. Sie nennt jede vorhandene reservierte Datei der Library mit ihrer
   Lesebedingung.
 - Aufgabe, Frontmatter, Dateinamen und Umfangsgrenzen gelten wie im Wissensraum.
 - Die gleichnamige Datei eines Projekts hat Vorrang. Was ein Projekt bindet, steht in dessen Wissensraum und
   zieht mit dem Repo.
-- Lege in der Library nur auf Wunsch des Nutzers etwas an. Vorhandene Ordner und Namen, die diesem Layout
-  nicht folgen, bleiben, bis der Nutzer `qatlas-core migrate library` aufruft.
+- `memory/` ist das globale Memory. Es gilt in jedem Projekt, und der Sessionstart lädt seinen Index.
+- Lege in der Library außer im globalen Memory nur auf Wunsch des Nutzers etwas an. Vorhandene Ordner und
+  Namen, die diesem Layout nicht folgen, bleiben, bis der Nutzer `qatlas-core migrate library` aufruft.
 
 ## Dateinamen
 

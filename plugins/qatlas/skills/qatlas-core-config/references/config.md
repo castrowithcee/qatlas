@@ -10,7 +10,7 @@ Standardwerten abweicht, und Init legt keine an. Eine fehlende Datei ist der Nor
 
 | Datei | Blöcke | Zweck |
 |---|---|---|
-| `~/.qatlas/plugins/config.json` | `protection`, `memory`, `statusline`, `run`, `backlog` | Nutzerweite Einstellungen für alle Projekte |
+| `~/.qatlas/plugins/config.json` | `protection`, `memory`, `statusline`, `run`, `backlog`, `library` | Nutzerweite Einstellungen für alle Projekte |
 | `<repo>/.qatlas/plugins/config.json` | `protection`, `memory` | Versionierte Projektwerte: Ein gesetzter Wert überschreibt den nutzerweiten, ein fehlender erbt. Ein geänderter Projektwert gilt für die Schutzprüfung vor dem Commit erst, wenn die Datei mit ihm gestagt ist, für den lokalen Backlog erst, wenn sie mit ihm committet ist |
 
 Jede Datei trägt `"format": 1`. Ohne diese Angabe ist sie ungültig. Ein Block in der falschen Datei und ein
@@ -33,7 +33,7 @@ ist. Ist die Nutzerdatei kein gültiges JSON oder fehlt ihr `"format": 1`, stopp
 | `protection.secrets` | beide | `block` oder `allow` für Secrets vor dem Commit, auch im lokalen Backlog, Standard `block` |
 | `protection.personal-data` | beide | `block`, `ask`, `warn` oder `allow` für personenbezogene Daten, Standard `ask` |
 | `protection.allow` | beide | Erlaubnisse bestätigter Fehlalarme |
-| `memory.enable` | beide | `false` schaltet das Repo-Memory unter `.qatlas-brain/memory/` ab, Standard `true`. Eingeschaltet lehnt Qatlas in einem eingerichteten Projekt in Claude Code jeden Schreibversuch eines Dateiwerkzeugs ins lokale Memory des Hosts ab und nennt das Repo-Memory als Ziel |
+| `memory.enable` | beide | `false` schaltet das Repo-Memory unter `.qatlas-brain/memory/` und das globale unter `~/qatlas/memory/` ab, Standard `true`. Eingeschaltet lehnt Qatlas in einem eingerichteten Projekt in Claude Code jeden Schreibversuch eines Dateiwerkzeugs ins lokale Memory des Hosts ab und nennt das Repo-Memory als Ziel |
 
 `block` verhindert den Schritt, `ask` fragt vorher, `warn` meldet nur, `allow` prüft nicht. Eine bestandene
 Prüfung bleibt stumm. Ob ein Repo öffentlich oder privat ist, leitet Qatlas nicht ab. Die Projektkonfiguration
@@ -45,6 +45,16 @@ Commits ihn nicht erneut melden. Die Erlaubnis gilt nur für `personal-data` mit
 Kennungen, keinen Klartext. In der Projektdatei ist er im Commit sichtbar, in der Nutzerdatei gilt er sofort
 und nur auf diesem Rechner. Trage ihn im Ablauf
 [Commit und Push](../../qatlas-core-git/references/playbook-commit.md) ein.
+
+## `library`
+
+`library.commit` gilt nur nutzerweit und ist standardmäßig `true`: Am Ende jeder Antwort und beim Sessionstart
+committet Qatlas, was sich in der Library `~/qatlas/` geändert hat, lokal und ohne Push. `false` schaltet es ab.
+
+Uncommittet bleibt alles, solange ein Secret darin steht, jemand Änderungen gestagt hat, ein Merge oder Rebase
+läuft oder die Library in einem größeren Repo liegt, ebenso `zone-import/`, `zone-export/` und jede Datei über
+10 MB. Personenbezogene Daten halten den Commit nur mit `block` auf. Nenne dem Nutzer das, bevor er für die
+Library ein Remote einrichtet.
 
 ## `backlog`
 

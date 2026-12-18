@@ -22,6 +22,10 @@ description: >
   Subject and purpose of the file as one sentence with the decisive search terms.
 ```
 
+Bei einer reservierten Datei ist `description` ihre Aufgabe aus dem [Projekt-Wissensraum](structure.md), in jedem
+Projekt gleich. Das Plugin setzt sie, nachdem du die Datei geschrieben hast. Lass sie stehen und fasse dort
+nicht den Inhalt zusammen.
+
 Optionale `tags` sind eine Liste kleingeschriebener Kebab-Case-Werte, kein zweiter Suchtext.
 
 ## Typen
@@ -67,7 +71,7 @@ normative oder anweisende Inhalte. Ändere sie nur mit Zustimmung des Nutzers od
 Qatlas-Verfahrens und an Ort und Stelle. `edit: shared` lässt Agent und Nutzer die Datei im autorisierten
 Ablauf pflegen, ändert aber nie die Absicht des Projekts ohne passende Entscheidung des Nutzers. Folge dem
 Standard und weiche nur mit benanntem Grund ab: für eine Datei mit `type` aus der Tabelle oben, für eine
-reservierte Datei und die Dateien ihres Ordners aus dem [Projekt-Wissensraum](structure.md), für
+reservierte Datei und die Dateien ihres Ordners aus dem Projekt-Wissensraum, für
 `BACKLOG.md`, `MEMORY.md` und Memories `shared`, für eine `FRAMEWORK.md` `locked`. Entferne ein bestehendes `locked` nie
 pauschal. Ordne Inhalte nach ihrem Inhalt ein und hole die nötige Zustimmung ein. Weder Umbenennen, Verschieben,
 `type`, Ordner noch bloßes Lesen ändern Bearbeitungsrechte, Geltungsbereich oder Rang einer Aussage.
