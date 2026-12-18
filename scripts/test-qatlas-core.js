@@ -1520,7 +1520,7 @@ function testHookRegisters() {
       if (first) assert.ok(hook.commandWindows.includes("Write-Output '" + notice.trim() + "'"), 'Windows prints the same line.');
     }
   }
-  assert.strictEqual(commands, 17);
+  assert.strictEqual(commands, 20);
 }
 
 try {

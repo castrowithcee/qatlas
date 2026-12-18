@@ -129,7 +129,7 @@ const OLD_PREFIX = /^(?:meta|policy|fact|memory|knowledge|playbook|plan|decision
 function spaceFindings(space, shown, entry, library = false) {
   const reserved = library ? LIBRARY_RESERVED : RESERVED;
   const folders = [...reserved.map(folderOf), 'knowledge', 'playbooks', 'templates',
-    'memory', ...(library ? [] : ['backlog', 'zone-import', 'zone-export'])];
+    'memory', ...(library ? ['skills'] : ['backlog', 'zone-import', 'zone-export'])];
   const rootFiles = library ? [...reserved, 'AGENTS.qatlas.md'] : reserved;
   const found = [];
   const add = (kind, name, rest, target = null) => found.push({ kind, path: shown + name,
@@ -156,9 +156,10 @@ function spaceFindings(space, shown, entry, library = false) {
     const folder = parts.length > 1 ? parts[0] : null;
     // Content outside the layout is one finding above, not one per file.
     if (folder ? !folders.includes(folder) : !rootFiles.includes(name)) continue;
-    // The folder backlog/ holds the binding alone; the agent file follows its own standard.
+    // The folder backlog/ holds the binding alone.
     if (folder === 'backlog' && name !== 'backlog/BACKLOG.md') continue;
-    if (name === 'AGENTS.qatlas.md') continue;
+    // The agent file and skills follow their own standards.
+    if (name === 'AGENTS.qatlas.md' || (library && folder === 'skills')) continue;
     let text;
     try { text = fs.readFileSync(file, 'utf8'); } catch { continue; }
 

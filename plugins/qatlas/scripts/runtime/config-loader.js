@@ -104,6 +104,8 @@ function readFile(file) {
   }
 }
 
+// full also pushes, read only fetches.
+const LIBRARY_SYNC = ['off', 'read', 'full'];
 const RUN_PROFILES = ['light', 'standard', 'demanding'];
 const RUN_ROLES = ['lead'];
 const RUN_HOSTS = ['claude-code', 'codex'];
@@ -270,6 +272,35 @@ function normalizeStatusline(value) {
   };
 }
 
+// What Qatlas does with ~/qatlas/ on this device. An invalid value switches its function off, as it was meant to
+// change something.
+function readLibrary(value) {
+  const library = { commit: true, sync: 'off', skills: { enable: false, exclude: [] } };
+  const problems = [];
+  const unknown = [];
+  if (value === undefined) return { library, problems, unknown };
+  if (!isObject(value)) {
+    library.commit = false;
+    return { library, problems: ['library must be an object.'], unknown };
+  }
+  const { commit, sync, skills } = value;
+  unknown.push(...Object.keys(value).filter(key => !(key in library)).map(key => 'library.' + key));
+  if (typeof commit === 'boolean') library.commit = commit;
+  else if (commit !== undefined) { problems.push('library.commit must be true or false.'); library.commit = false; }
+  if (LIBRARY_SYNC.includes(sync)) library.sync = sync;
+  else if (sync !== undefined) problems.push('library.sync must be one of ' + LIBRARY_SYNC.join(', ') + '.');
+  if (skills === undefined) return { library, problems, unknown };
+  if (!isObject(skills)) return { library, problems: [...problems, 'library.skills must be an object.'], unknown };
+  unknown.push(...Object.keys(skills).filter(key => !(key in library.skills)).map(key => 'library.skills.' + key));
+  const { enable = false, exclude = [] } = skills;
+  const named = Array.isArray(exclude) && exclude.every(name => typeof name === 'string');
+  if (typeof enable !== 'boolean') problems.push('library.skills.enable must be true or false.');
+  if (!named) problems.push('library.skills.exclude must be a list of skill names.');
+  else library.skills.exclude = exclude;
+  library.skills.enable = enable === true && named;
+  return { library, problems, unknown };
+}
+
 // projectText replaces the project file on disk: its text, or null for no project file.
 function readConfig(projectRoot = null, { projectText } = {}) {
   const paths = locations(projectRoot);
@@ -312,18 +343,9 @@ function readConfig(projectRoot = null, { projectText } = {}) {
     }
   }
 
-  // An invalid value switches the automatic commit off, as it was meant to change something.
-  const library = { commit: true };
-  if (value.library !== undefined && !isObject(value.library)) {
-    problems.push(paths.configFile + ': library must be an object.');
-    library.commit = false;
-  } else if (value.library) {
-    for (const key of Object.keys(value.library)) {
-      if (key !== 'commit') unknown.push(paths.configFile + ': unknown key library.' + key + '.');
-      else if (typeof value.library.commit === 'boolean') library.commit = value.library.commit;
-      else { problems.push(paths.configFile + ': library.commit must be true or false.'); library.commit = false; }
-    }
-  }
+  const { library, problems: libraryProblems, unknown: libraryUnknown } = readLibrary(value.library);
+  problems.push(...libraryProblems.map(problem => paths.configFile + ': ' + problem));
+  unknown.push(...libraryUnknown.map(key => paths.configFile + ': unknown key ' + key + '.'));
 
   // The fields a new local backlog starts with; the backlog script checks their content.
   if (value.backlog !== undefined && !isObject(value.backlog)) {

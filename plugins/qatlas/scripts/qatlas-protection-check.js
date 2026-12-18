@@ -54,11 +54,19 @@ function addedLines(diff) {
   const lines = [];
   let file = null;
   let line = 0;
+  // Lines the hunk still holds on the new side: within it a row with +++ is content, not a header.
+  let left = 0;
   for (const row of diff.split('\n')) {
+    if (row.startsWith('diff ')) left = 0;
+    if (left > 0 && /^[+ ]/.test(row)) {
+      left -= 1;
+      if (row[0] === '+' && file && file !== '/dev/null') lines.push({ file, line, text: row.slice(1) });
+      line += 1;
+      continue;
+    }
     if (row.startsWith('+++ ')) { file = row.slice(4).replace(/^b\//, ''); continue; }
-    const hunk = /^@@ -\S+ \+(\d+)/.exec(row);
-    if (hunk) { line = Number(hunk[1]); continue; }
-    if (row.startsWith('+') && file && file !== '/dev/null') lines.push({ file, line: line++, text: row.slice(1) });
+    const hunk = /^@@ -\S+ \+(\d+)(?:,(\d+))?/.exec(row);
+    if (hunk) { line = Number(hunk[1]); left = Number(hunk[2] ?? 1); }
   }
   return lines;
 }
@@ -87,8 +95,10 @@ function stagedLines(parents, text = false) {
 function scan(lines, rules) {
   const found = [];
   for (const entry of lines) {
+    // UTF-16 text puts a NUL between its letters.
+    const plain = entry.text.replace(/\0/g, '');
     for (const [rule, pattern] of rules) {
-      if (!pattern.test(entry.text)) continue;
+      if (!pattern.test(plain)) continue;
       const hash = crypto.createHash('sha256').update(entry.file + '\0' + rule + '\0' + entry.text)
         .digest('hex').slice(0, 16);
       found.push({ item: entry.file + ':' + entry.line + ' ' + rule, file: entry.file, line: entry.line, rule, hash });
@@ -133,13 +143,22 @@ function readAllow(file, staged) {
   return { entries, problems: [], value };
 }
 
-// gitleaks if installed: `git --staged` from 8.19, `protect --staged` before. null: not usable.
-function gitleaks() {
+// The environment without a repo of the caller, which would win over -C.
+const OWN_REPO = () => {
+  const env = { ...process.env };
+  for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_EXTERNAL_DIFF']) delete env[name];
+  return env;
+};
+
+// gitleaks if installed: `git` from 8.19, `protect` and `detect` before. null: not usable. Without range it
+// reads what is staged, else the commits of that range.
+function gitleaks(repo, range = null) {
   const report = path.join(os.tmpdir(), 'qatlas-gitleaks-' + process.pid + '.json');
   const options = ['--redact', '--no-banner', '--report-format', 'json', '--report-path', report];
-  const variants = [['git', '--staged', ...options, root], ['protect', '--staged', ...options, '--source', root]];
+  const scope = range ? ['--log-opts=' + range.join(' ')] : ['--staged'];
+  const variants = [['git', ...scope, ...options, repo], [range ? 'detect' : 'protect', ...scope, ...options, '--source', repo]];
   for (const args of variants) {
-    const result = spawnSync('gitleaks', args, { encoding: 'utf8' });
+    const result = spawnSync('gitleaks', args, { encoding: 'utf8', ...(range && { timeout: 60000, env: OWN_REPO() }) });
     try {
       if (result.error) return null;
       if (result.status !== 0 && result.status !== 1) continue;
@@ -228,7 +247,7 @@ function main() {
 
   const results = [];
   if (protection.secrets !== 'allow') {
-    let leaks = gitleaks();
+    let leaks = gitleaks(root);
     // gitleaks diffs against HEAD only; in a merge keep its findings on lines new against every parent.
     if (leaks && parents.length) {
       const fresh = new Set(lines.map(entry => entry.file + ':' + entry.line));
@@ -260,6 +279,29 @@ function main() {
 // For other scripts: the secret findings among the added lines of a unified diff.
 const scanSecrets = diff => scan(addedLines(diff), SECRET_RULES).map(hit => ({ item: hit.item }));
 
+// The findings in the commits of a range, such as ['origin/main..HEAD'], each commit on its own: what a later one
+// removed is still in the history. A merge counts with what it adds to the automatic result. The messages go to the
+// remote as well. No setting of the user and no attribute of a file may hide a line.
+function scanRange(repo, range, kind) {
+  const log = (...options) => execFileSync('git', ['-C', repo, '-c', 'log.showRoot=true', 'log', '--no-color', ...options, ...range, '--'],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28, env: OWN_REPO() });
+  const messages = log('-s', '--format=%x01%h%n%B').split('\x01').slice(1).flatMap(entry => {
+    const [id, ...rows] = entry.split('\n');
+    return rows.map((text, index) => ({ file: 'message of commit ' + id, line: index + 1, text }));
+  });
+  const lines = messages.concat(addedLines(log('-p', '--remerge-diff', '--format=', '--no-ext-diff', '--no-textconv',
+    '--text', '--unified=0')));
+  if (kind === 'secrets') {
+    return [...new Set([...(gitleaks(repo, range) || []), ...scan(lines, SECRET_RULES)].map(hit => hit.item))];
+  }
+  // Binary noise would match the looser patterns; text holds no such control characters.
+  const readable = lines.filter(entry => !/[\x01-\x08\x0e-\x1f]/.test(entry.text));
+  const allowed = [readAllow(locations(repo).projectConfigFile, false), readAllow(locations().configFile, false)]
+    .flatMap(source => source.entries);
+  return [...new Set(scan(readable, PERSONAL_RULES).filter(hit => !allowed.some(entry => entry.file === hit.file
+    && entry.rule === hit.rule && entry.hash === hit.hash)).map(hit => hit.item))];
+}
+
 if (require.main === module) main();
 
-module.exports = { scanSecrets };
+module.exports = { scanSecrets, scanRange };

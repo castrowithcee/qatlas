@@ -1,0 +1,7 @@
+interface:
+  display_name: "Qatlas Skill"
+  short_description: "Eigene Skills für jeden Host anlegen und pflegen"
+  default_prompt: "Nutze $qatlas-skill, um aus diesem Gespräch einen eigenen Skill zu machen."
+
+policy:
+  allow_implicit_invocation: false

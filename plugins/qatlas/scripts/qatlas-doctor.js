@@ -14,6 +14,7 @@ const { readConfig } = require('./runtime/config-loader.js');
 const { readState, stateFolders, readId } = require('./runtime/project-store.js');
 const { INDEX, findings, sizeNote } = require('./runtime/knowledge-checks.js');
 const { compactWindowNote } = require('./runtime/compact-window.js');
+const { syncLibrary, syncProject } = require('./qatlas-skill.js');
 
 const target = projectRoot(process.argv);
 
@@ -108,6 +109,14 @@ for (const [space, shown] of [[brain, '.qatlas-brain/'], [library, '~/qatlas/']]
     const name = link.slice(2, -1);
     if (!present.includes(name)) notes.push(shown + 'memory/MEMORY.md links ' + name + ', which does not exist.');
   }
+}
+if (configState.library.skills.enable) {
+  const { done, problems } = syncLibrary({ write: false });
+  for (const line of [...done, ...problems]) notes.push('skill access: ' + line);
+}
+// A missing access may be intended in a project; one that no longer matches its skill is not.
+for (const line of syncProject(target, { write: false }).done) {
+  if (!line.endsWith(' missing')) notes.push('skill access of the project: ' + line + '; qatlas-skill sync renews it.');
 }
 const compactNote = compactWindowNote(target);
 if (compactNote) notes.push(compactNote);
