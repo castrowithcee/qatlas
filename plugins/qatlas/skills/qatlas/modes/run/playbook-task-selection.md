@@ -79,10 +79,18 @@ Dateien und geänderte Repos aus der Übersicht, sonst aus den Angaben des lesen
 
 ## Pakete nachziehen
 
-Die Paketgrenze ist Ziel und Deckel: Bilde so viele Pakete, wie ausführbare Tasks es erlauben, nie mehr.
+Die Paketgrenze ist Ziel und Deckel: Bilde so viele Pakete, wie ausführbare Tasks es erlauben, nie
+mehr, außer für neue Tasks nach dem letzten Absatz.
 Endet ein Paket, ohne dass ein Nachfolger übernimmt, wähle nach den Schritten oben erneut aus, solange die
 Paketgrenze nicht erreicht ist: aus Tasks, die inzwischen ausführbar sind, etwa weil ihr Blocker gelandet ist,
 übrigen Tasks des Scopes und `ready` angelegten neuen Tasks dieses Laufs. Nimm keinen Task, der schon in einem
 Paket dieses Laufs steht, lass nach Schritt 3 nur Tasks lesen, deren Angaben dir noch fehlen, und bilde Pakete
 nach „Pakete bilden“. Führst du selbst ein Paket, starte für jedes
 neue einen Lead und führe dein eigenes zu Ende.
+
+Nennt der Aufruf kein `--limit`, starte bei erreichter Paketgrenze trotzdem noch `ready` angelegte neue Tasks
+dieses Laufs, damit sie nicht auf den nächsten warten: Wähle sie ebenso aus, sobald ein Paket endet, und bilde
+aus ihnen Pakete, ohne sie gegen die Paketgrenze zu zählen. Nenne jedes davon `neu-<n>`, damit es auch nach
+einer Verdichtung erkennbar ist. Was in einem solchen Paket neu entsteht, bleibt für den nächsten Lauf, sonst
+endet der laufende nicht sicher. Andere Tasks starten über der Grenze nie, und ein genanntes `--limit <n>` gilt
+auch für neue Tasks.

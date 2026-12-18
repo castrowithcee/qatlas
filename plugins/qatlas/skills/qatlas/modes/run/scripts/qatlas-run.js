@@ -10,7 +10,8 @@
 //   qatlas-run.js begin --repo <root> [--limit <n|0>] [--discard | --takeover]
 //     Resumes an unfinished run; --discard archives it and starts anew. Refuses to resume a run that another
 //     session still controls: one that showed activity within the last 600 s; --takeover resumes it anyway.
-//     A new run records --limit, the package limit of the whole run (0 for none); report shows it.
+//     A new run records --limit, the package limit of the whole run (0 for none); report shows it, null when
+//     the call names none and the default applies.
 //     In Claude Code, notice names an auto-compact window that is too low for leads.
 //   qatlas-run.js pack --limit <n|0> (--group | --solo) <id:size[,id:size...]> ...
 //     Distributes tasks over packages by size; reads and writes no run file. One --group per task or per set of
@@ -605,7 +606,7 @@ function stopHook() {
     if (!Array.isArray(input.background_tasks) || input.stop_hook_active === true) return;
     if (input.background_tasks.some(task => task && task.status === 'running')) return;
     if (!sessionRuns(input, closed)) return;
-    out({ decision: 'block', reason: 'The run is not closed and no background work is running: start successors, form new packages from executable tasks up to the package limit, or run end; after end finish the closing work and run close.' });
+    out({ decision: 'block', reason: 'The run is not closed and no background work is running: start successors, form new packages from executable tasks as the package limit allows, or run end; after end finish the closing work and run close.' });
   } catch { /* allow the stop */ }
 }
 

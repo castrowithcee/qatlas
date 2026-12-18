@@ -732,6 +732,7 @@ try {
     fs.mkdirSync(path.dirname(tmpFile), { recursive: true });
     fs.writeFileSync(tmpFile, '');
     assert.deepStrictEqual(ok('begin', '--discard'), { begun: true, cursor: 1 });
+    assert.strictEqual(ok('report').limit, null, 'without --limit the default applies, which report tells from a named limit');
     assert.ok(!fs.existsSync(path.dirname(path.dirname(tmpFile))), 'discard clears run/tmp');
     assert.strictEqual(archives(), 2);
     assert.deepStrictEqual(ok('report').packages, {});

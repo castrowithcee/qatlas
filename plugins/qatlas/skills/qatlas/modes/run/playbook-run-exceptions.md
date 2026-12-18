@@ -43,6 +43,7 @@ ohne `done` als „Lead endet ohne `done`“, auch dein eigenes, weil die Subage
 laufen. Beende dein eigenes Paket nach einer Verdichtung in derselben Session nach „Ende“ in der Lead-Rolle
 und behandle seinen Rest wie „Lead `done` mit `rest`“. Neue Pakete bildest du danach nur nach „Pakete
 nachziehen“ in [Tasks auswählen](playbook-task-selection.md), mit `limit` aus `report` als Paketgrenze.
+Ist es `null`, nannte der Aufruf kein `--limit`.
 
 ## Abbruch
 

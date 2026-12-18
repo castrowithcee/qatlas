@@ -34,7 +34,8 @@ inhaltlich entscheiden muss.
 
 Nennt dein Auftrag statt eines Pakets die rote Schlussprüfung eines beendeten Laufs, ordne zuerst die Ursache
 zu und handle erst danach, weil Rot oft an der Umgebung liegt und ein Revert dann fehlerfreie Arbeit entfernt.
-Rückfrage und `done` entfallen, weil der Lauf beendet ist. Es gilt Punkt 1 der Leseliste der Lead-Rolle.
+Rückfrage und `done` entfallen, weil der Lauf beendet ist, ebenso die Sperre vor dem Landen, weil kein anderer
+Lead dieses Laufs mehr landet. Es gilt Punkt 1 der Leseliste der Lead-Rolle.
 Committe nichts direkt auf den Kontroll-Branch.
 
 1. **Befund:** Lies die roten Prüfungen mit `<run> report --notes final` und das Log jeder von ihnen über die
