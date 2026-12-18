@@ -8,10 +8,11 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { claudeImportNote, gitleaksNote, hasGit, isRepo, missingIdentity, plan, projectRoot } = require('./qatlas-init.js');
+const { claudeImportNote, gitleaksNote, hasGit, isRepo, library, libraryNeedsRepo, missingIdentity, plan, projectRoot } =
+  require('./qatlas-init.js');
 const { readConfig } = require('./runtime/config-loader.js');
 const { readState, stateFolders, readId } = require('./runtime/project-store.js');
-const { findings } = require('./runtime/knowledge-checks.js');
+const { INDEX, findings, sizeNote } = require('./runtime/knowledge-checks.js');
 const { compactWindowNote } = require('./runtime/compact-window.js');
 
 const target = projectRoot(process.argv);
@@ -53,6 +54,7 @@ try {
 } catch { /* no git: reported above */ }
 
 for (const item of plan(target)) missing.push(item.shown + ' is missing; qatlas-core init adds it.');
+if (libraryNeedsRepo()) missing.push('~/qatlas/ is no git repo, so changes to it have no history; qatlas-core init runs git init.');
 
 // readState throws if the project id belongs to several state folders; the message names all of them.
 try { readState(target); } catch (error) { missing.push('project state: ' + error.message); }
@@ -90,17 +92,21 @@ try {
   for (const problem of require('./qatlas-backlog.js').check(target)) notes.push('local backlog: ' + problem);
 } catch (error) { notes.push('local backlog: ' + error.message); }
 
-const indexFile = text(path.join(brain, 'memory', 'MEMORY.md'));
-if (indexFile !== null) {
+for (const [space, shown] of [[brain, '.qatlas-brain/'], [library, '~/qatlas/']]) {
+  const indexFile = text(path.join(space, 'memory', 'MEMORY.md'));
+  if (indexFile === null) continue;
+  // The findings above cover the size of the project's index, qatlas-core migrate library the rest of the library.
+  const size = space === library && sizeNote(INDEX, indexFile, shown);
+  if (size) notes.push(size);
   // The seed explains the line format in a comment.
   const index = indexFile.replace(/<!--[\s\S]*?-->/g, '');
-  const present = fs.readdirSync(path.join(brain, 'memory')).filter(name => name.endsWith('.md') && name !== 'MEMORY.md');
+  const present = fs.readdirSync(path.join(space, 'memory')).filter(name => name.endsWith('.md') && name !== 'MEMORY.md');
   for (const name of present.sort()) {
-    if (!index.includes('(' + name + ')')) notes.push('.qatlas-brain/memory/' + name + ' has no line in MEMORY.md.');
+    if (!index.includes('(' + name + ')')) notes.push(shown + 'memory/' + name + ' has no line in MEMORY.md.');
   }
   for (const link of index.match(/\]\(memory-[^)\s]+\.md\)/g) || []) {
     const name = link.slice(2, -1);
-    if (!present.includes(name)) notes.push('.qatlas-brain/memory/MEMORY.md links ' + name + ', which does not exist.');
+    if (!present.includes(name)) notes.push(shown + 'memory/MEMORY.md links ' + name + ', which does not exist.');
   }
 }
 const compactNote = compactWindowNote(target);

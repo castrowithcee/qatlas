@@ -9,16 +9,18 @@ description: >
 
 ## Grenzen
 
-- `PROJECT.md`: höchstens 1.500 Wörter.
+- `PROJECT.md`: höchstens 800 Wörter, weil sie in jeder Session geladen wird.
 - Jede andere reservierte Datei: höchstens 3.000 Wörter.
 - Jede andere Markdown-Datei im Wissensraum: höchstens 3.500 Wörter.
+- `MEMORY.md`, im Projekt wie global: höchstens 40 Einträge und 6.000 Zeichen.
 
 Zähle das Frontmatter mit. Ausgenommen sind die Zonen und `templates/`. Für Dokumentation, die du außerhalb
 des Wissensraums anlegst, gilt die Grenze jeder anderen Datei, solange das Projekt keine eigene nennt.
 
 ## Bei einer Überschreitung
 
-Gehe in dieser Reihenfolge vor:
+Ein Memory-Index wird nie geteilt: Schärfe, vereine oder entferne Einträge nach „Memory“ in [Projektwissen
+aktuell halten](playbook-keep-current.md). Bei jeder anderen Datei gehe in dieser Reihenfolge vor:
 
 1. **Prüfen:** Ist die Länge berechtigt, etwa durch eine einzelne Tabelle? Dann bleibt die Datei, und du
    meldest sie (siehe unten).
