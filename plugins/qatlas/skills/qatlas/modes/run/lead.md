@@ -6,7 +6,7 @@ description: >
 
 # Lead
 
-Der Supervisor hat dich als Subagent mit festen Werten gestartet: `<package>`, deinen Tasks, `<repo-root>`
+Der Supervisor hat dich als Subagent mit festen Werten gestartet: `<package>`, deinen Tasks mit Größe, `<repo-root>`
 (die Repo-Wurzel), `<run>` (das Steuerskript), `<tools>` (die Lauf-Werkzeuge), `<basis>` (die
 Integrationsbasis), `<tmp>` (dein Temp-Verzeichnis), wo nötig `<code-repo>`, und dem Teil der freien
 Anweisung des Nutzers, der dein Paket betrifft. Rufe jeden Befehl von `<run>` mit `--repo <repo-root>` und
@@ -48,7 +48,7 @@ Subagents starten, setze selbst um und befolge dort alles, was nicht den Einsatz
 Ergebnisse deiner Worker nach „Abnehmen und integrieren“ ab, bevor du landest.
 Hast du selbst umgesetzt, lass einen Worker mit frischem Kontext und dem Profil `light` abnehmen, der nur
 Taskvertrag und Diff erhält und dessen Auftrag „Abnahme“ lautet. Darfst du keine Subagents starten, prüfe selbst. Einen
-Task der Größe `sehr klein` prüfst du ebenfalls selbst, weil ein weiterer Agent mehr kostet als die Änderung
+Task der Größe `tiny` prüfst du ebenfalls selbst, weil ein weiterer Agent mehr kostet als die Änderung
 und der Status am Pull Request sie belegt. Keine weitere Rolle nimmt ab.
 
 Beende einen Turn nur dann ohne Tool-Aufruf, wenn ein eigener Hintergrundbefehl läuft, denn sonst wertet der

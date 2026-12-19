@@ -156,7 +156,7 @@ auswählen](playbook-task-selection.md).
 Starte für jedes Paket, das du nicht selbst führst, einen Lead mit diesem Auftrag, auch wenn mehrere Pakete
 dasselbe Repo ändern. Jeder Lead landet seine Pull Requests selbst, ohne auf einen anderen zu warten:
 
-> Du bist der Lead des Pakets <package> eines Laufs mit den Tasks <id,id,...>. Lies
+> Du bist der Lead des Pakets <package> eines Laufs mit den Tasks <id> (<Größe>), <id> (<Größe>). Lies
 > `<plugin-root>/skills/qatlas/modes/run/lead.md` vollständig und arbeite danach. Steuerskript: `<run>`,
 > Lauf-Werkzeuge: `<tools>`, Repo-Wurzel: `<repo-root>`, Integrationsbasis: `<basis>`, Temp-Verzeichnis:
 > `<tmp>`.

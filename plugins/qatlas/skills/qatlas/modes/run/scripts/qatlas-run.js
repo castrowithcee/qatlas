@@ -81,10 +81,12 @@ const SUPERVISOR_WAKES = new Set(['question', 'done', 'disk']);
 const RESERVED = new Set([...SIGNAL, 'begin', 'resume', 'plan', 'done', 'disk', 'end', 'close', 'lock', 'unlock']);
 const LOCK_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const TASK_ID = /^[A-Za-z0-9#_][A-Za-z0-9#_-]*$/;
-// Sizes of the backlog norm, written with a hyphen for the space, and what a package holds.
 // Largest closing block close stores, so a run log stays readable in one pass.
 const BLOCK_BYTES = 64000;
-const SIZE_POINTS = { 'sehr-klein': 1, klein: 5, mittel: 10, groß: 25 };
+// Sizes of the backlog norm and what a package holds.
+const SIZE_POINTS = { tiny: 1, small: 5, medium: 10, large: 25 };
+// Former German names, which trackers may still carry.
+const SIZE_ALIASES = { 'sehr-klein': 'tiny', klein: 'small', mittel: 'medium', groß: 'large', gross: 'large' };
 const PACKAGE_POINTS = 50;
 const MERGE_METHODS = ['merge', 'squash', 'rebase'];
 
@@ -250,14 +252,15 @@ function pack() {
     const tasks = String(opts[i + 1] || '').split(',').map(item => {
       const at = item.lastIndexOf(':');
       const id = (at < 0 ? item : item.slice(0, at)).trim();
-      const size = at < 0 ? '' : item.slice(at + 1).trim().toLowerCase().replace(/\s+/g, '-').replace(/^gross$/, 'groß');
+      const given = at < 0 ? '' : item.slice(at + 1).trim().toLowerCase().replace(/\s+/g, '-');
+      const size = Object.hasOwn(SIZE_ALIASES, given) ? SIZE_ALIASES[given] : given;
       if (!TASK_ID.test(id)) fail(name + ' takes comma-separated id:size with ids of [A-Za-z0-9#_-]', 2);
       if (!Object.hasOwn(SIZE_POINTS, size)) fail(`Size missing or unknown for ${id}: one of ${sizes}`, 2);
       if (seen.has(id)) fail('Task given twice: ' + id, 2);
       seen.add(id);
       return { id, points: SIZE_POINTS[size] };
     });
-    groups.push({ solo: name === '--solo', large: tasks.some(t => t.points === SIZE_POINTS.groß), tasks,
+    groups.push({ solo: name === '--solo', large: tasks.some(t => t.points === SIZE_POINTS.large), tasks,
       ids: tasks.map(t => t.id), points: tasks.reduce((sum, t) => sum + t.points, 0) });
   });
   if (!groups.length) fail('Missing: --group or --solo', 2);

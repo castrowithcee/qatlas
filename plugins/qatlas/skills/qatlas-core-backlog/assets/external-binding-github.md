@@ -18,7 +18,7 @@ edit: shared
 - **Entwürfe:** offenes Issue mit Label `draft`
 - **Epics:** offenes Issue mit Label `epic` und ohne Status-Label, geschlossen mit Grund `completed`
 - **Bereiche:** ein Label mit dem Namen des Bereichs
-- **Größe:** ein Label `Größe: <Stufe>`
+- **Size:** ein Label `Size: <Stufe>`
 - **Art:** Issue-Typ oder Label `bug` für einen Bug. Jedes andere Issue gilt nicht als Bug.
 - **Status:** offenes Issue mit genau einem der Labels `draft`, `ready`, `in-progress`, `review`, `waiting`,
   `deferred`. Ein Wechsel ersetzt das bisherige Status-Label. Offen ohne Status-Label hat keinen Status.
@@ -26,7 +26,7 @@ edit: shared
   `duplicate`. Geschlossen gilt vor jedem Label. Ein wieder geöffnetes Issue bekommt `draft`, nach einer
   Rücknahme `ready`.
 - **Reihenfolge:** niedrigere Issue-Nummer zuerst, Abhängigkeiten als Beziehung „blocked by“ am Issue
-- **Kopplung:** ein Label `Kopplung: <Name>` an allen gekoppelten Issues
+- **Kopplung:** ein Label `Coupling: <Name>` an allen gekoppelten Issues
 - **Anspruch:** Label `in-progress`
 - **Aktueller Datensatz:** Titel und Body des Issues
 - **Historie:** Kommentare, nicht maßgeblich

@@ -11,20 +11,24 @@ Schreibe Anspruch, Statuswechsel und neue Tasks nach „Planungssystem“ im Git
 ## Worker beauftragen
 
 Wer einen Task umsetzt, richtet sich nach seiner Größe, weil Genauigkeit und Erinnerung mit wachsendem Kontext
-sinken und deiner über das ganze Paket trägt:
+sinken und deiner über das ganze Paket trägt. Dein Auftrag nennt sie je Task. Fehlt sie, ordne den Task nur
+nach seinem Vertrag und „Größe“ in [Tasks zuschneiden](../../../qatlas-core-backlog/references/task-cutting.md)
+ein, bevor du Code liest, im Zweifel als `medium`:
 
-- **`groß`:** Lass Worker umsetzen, auch wenn er der einzige Task des Pakets ist, bei Bedarf in geordneten
+- **`large`:** Lass Worker umsetzen, auch wenn er der einzige Task des Pakets ist, bei Bedarf in geordneten
   Aufträgen mit je einem eigenen Meilenstein.
-- **`klein` und `sehr klein`:** Setze selbst um.
-- **`mittel` oder ohne Größe:** Entscheide nach dem tatsächlichen Auftrag. Ein Worker lohnt sich, wenn die
-  Umsetzung so umfangreich ist, dass sein Start und deine Abnahme sich auszahlen, etwa bei einem Umbau über
-  viele Dateien, auch wenn er mechanisch ist. Setze selbst um, was du in wenigen Schritten erledigst und
-  ohnehin vollständig prüfen musst.
+- **`medium`:** Lass in der Regel einen Worker umsetzen. Setze nur selbst um, wenn schon der Vertrag zeigt,
+  dass die Änderung wenige Dateien betrifft und in wenigen Schritten erledigt ist.
+- **`small` und `tiny`:** Setze selbst um.
+
+Setzt ein Worker um, beauftrage ihn nach dem Taskvertrag und erkunde den Code nicht vorher: Der Worker liest
+ihn ohnehin, und was du liest, trägst du bis zum Ende des Pakets. Schlage nur gezielt nach, was eine Angabe
+im Auftrag verlangt.
 
 Status-, Integrations- und Verifikationsschritte erledigst du immer selbst. Gib jedem Worker genau einen
 begrenzten Auftrag.
 
-Beurteile vor jedem Start den tatsächlichen Auftrag und seinen Verifikationsaufwand: Welche Ergebnisse lassen
+Beurteile vor jedem Start am Taskvertrag den tatsächlichen Auftrag und seinen Verifikationsaufwand: Welche Ergebnisse lassen
 sich unabhängig abnehmen, welche Schritte hängen voneinander ab, welche Sicherheits- und Zielgrenzen gelten,
 und welche Abnahmekriterien kannst du nach der Rückgabe selbst belegen? Schneide kleiner zu bei mehreren unabhängigen
 Tool- oder Endpunktgruppen, unterschiedlichen Risiko- und Berechtigungsgrenzen oder einem Scope, der einen
@@ -57,8 +61,8 @@ aktuellen Eintrag wörtlich mit. Ergänze nur, was der Vertrag nicht enthält, u
   als Abschnitt benennen, gib ihm den Ausschnitt wörtlich mit.
 - **Meilenstein:** bei einem geteilten Task der Teil dieses Workers mit seinen Abnahmekriterien und Prüfungen
   und dem, was späteren Aufträgen bleibt.
-- **Abweichungen:** wo der geprüfte Stand des Repos von der Ausführungsgrundlage des Tasks abweicht, und jede
-  geltende Entscheidung oder Antwort des Supervisors zu diesem Task.
+- **Abweichungen:** wo der Stand des Repos nach deiner Kenntnis von der Ausführungsgrundlage des Tasks abweicht,
+  etwa durch einen schon gelandeten Task, und jede geltende Entscheidung oder Antwort des Supervisors zu diesem Task.
 - **Fehlende Grenzen:** eine für den Gegenstand verbindliche Grenze für Architektur, Sicherheit,
   Kompatibilität oder Dokumentation, die der Vertrag nicht als konkrete Arbeitsanweisung nennt, etwa die
   Bindung fremder Objekt-IDs an das gewählte Ziel oder den Umgang mit nicht vertrauenswürdigen Inhalten.

@@ -28,9 +28,9 @@ description: >
    ganzen Lauf, mit `--limit <n>` bis zu `n`, mit `--limit 0` ohne Grenze. Wie viele Pakete gleichzeitig
    arbeiten, begrenzt `run.parallel` in deiner Qatlas-Konfiguration, ohne Angabe sechs. Ein einzelnes Paket
    führt die Session, in der du `run` aufrufst, selbst. Mehrere lässt sie parallel von je einem eigenen Lead
-   als Subagent abarbeiten und setzt selbst nichts um. Wer ein Paket führt, lässt große Tasks von Workern
-   umsetzen und nimmt deren Ergebnisse ab. Kleine setzt er selbst um und lässt sie von einem frischen Worker
-   abnehmen, bei mittleren entscheidet er nach dem Aufwand. Jeder Task landet über einen Pull Request auf dem
+   als Subagent abarbeiten und setzt selbst nichts um. Wer ein Paket führt, lässt große und in der
+   Regel auch mittlere Tasks von Workern umsetzen und nimmt deren Ergebnisse ab. Kleine setzt er selbst um und
+   lässt sie von einem frischen Worker abnehmen. Trägt ein Task keine Größe, schätzt der Lauf sie. Jeder Task landet über einen Pull Request auf dem
    Integrationsziel des Projekts im Remote, ohne eigene Vorgabe dem Hauptbranch, nachgewiesen allein durch den Status, den eine Prüfung des Projekts am
    Commit meldet. Wer ein Paket führt, landet seine Pull Requests selbst und schließt seine Tasks, auch wenn
    mehrere Pakete dasselbe Repo ändern. Nach dem letzten Merge stößt der Lauf eine Schlussprüfung an, wenn

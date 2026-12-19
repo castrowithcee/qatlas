@@ -86,16 +86,16 @@ Gespräch, das Projektwissen oder der belegte Bestand tragen.
 
 Gib jedem Task, den du anlegst oder zur Ausführungsreife bringst, genau eine Größe und setze das Merkmal, das
 die Bindung dafür nennt. Nennt sie keines, entfällt die Größe. Ordne nach den erwarteten Änderungsflächen und
-Prüfschritten ein, nicht nach Zeilen oder Dauer:
+Prüfschritten ein, nicht nach Zeilen oder Dauer. `sehr klein` bis `groß` sind frühere Namen dieser Stufen:
 
-- `sehr klein`: eine Stelle ohne neue Prüfung, etwa ein Einzeiler oder ein Konfigurationswert.
-- `klein`: eine eng begrenzte Änderungsfläche mit direkter Prüfung.
-- `mittel`: mehrere zusammenhängende Änderungsflächen oder ein neuer Test.
-- `groß`: Änderungsflächen in mehreren Bereichen, mehrere aufeinander aufbauende Umsetzungsschritte oder neue
+- `tiny`: eine Stelle ohne neue Prüfung, etwa ein Einzeiler oder ein Konfigurationswert.
+- `small`: eine eng begrenzte Änderungsfläche mit direkter Prüfung.
+- `medium`: mehrere zusammenhängende Änderungsflächen oder ein neuer Test.
+- `large`: Änderungsflächen in mehreren Bereichen, mehrere aufeinander aufbauende Umsetzungsschritte oder neue
   Prüfschritte über mehrere Bereiche.
 
 Eine größere Stufe gibt es nicht. Liegt ein Task über dem Prüfwert oben, teile ihn. Ist er aus der Sache
-heraus so groß, bleibt er `groß` und nennt den Grund in einem Satz. Schneide nie auf eine Größe hin.
+heraus so groß, bleibt er `large` und nennt den Grund in einem Satz. Schneide nie auf eine Größe hin.
 
 ## Bereiche und Breite
 
