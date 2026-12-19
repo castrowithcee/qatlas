@@ -567,38 +567,41 @@ try {
     refused(/comma-separated ids/, 'plan', '--package', 'c', '--tasks', '1,,2');
 
     // pack: first fit by size in the given order, solo packages first, a group above the package alone and in sections.
-    assert.deepStrictEqual(ok('pack', '--limit', '4', '--group', '1:klein', '--group', '2:mittel,3:groß', '--solo', '9:groß',
-      '--group', '4:groß', '--group', '5:sehr-klein', '--group', '6:groß,7:groß,8:groß'), {
+    assert.deepStrictEqual(ok('pack', '--limit', '4', '--group', '1:small', '--group', '2:medium,3:large', '--solo', '9:large',
+      '--group', '4:large', '--group', '5:tiny', '--group', '6:large,7:large,8:large'), {
       packages: [{ tasks: ['9'], points: 25 }, { tasks: ['1', '2', '3', '5'], points: 41 }, { tasks: ['4'], points: 25 },
         { tasks: ['6', '7', '8'], points: 75, sections: [['6', '7'], ['8']] }],
       rest: [],
     });
     // Large groups get separate packages while one is free, smaller ones fill up in either order.
     const packed = (limit, ...groups) => ok('pack', '--limit', limit, ...groups.flatMap(g => ['--group', g]));
-    assert.deepStrictEqual(packed('2', '12:groß', '37:groß'),
+    assert.deepStrictEqual(packed('2', '12:large', '37:large'),
       { packages: [{ tasks: ['12'], points: 25 }, { tasks: ['37'], points: 25 }], rest: [] });
-    assert.deepStrictEqual(packed('1', '12:groß', '37:groß'), { packages: [{ tasks: ['12', '37'], points: 50 }], rest: [] });
-    assert.deepStrictEqual(packed('2', '1:groß', '2:groß', '3:groß', '4:groß', '5:groß'),
+    assert.deepStrictEqual(packed('1', '12:large', '37:large'), { packages: [{ tasks: ['12', '37'], points: 50 }], rest: [] });
+    assert.deepStrictEqual(packed('2', '1:large', '2:large', '3:large', '4:large', '5:large'),
       { packages: [{ tasks: ['1', '3'], points: 50 }, { tasks: ['2', '4'], points: 50 }], rest: ['5'] });
-    assert.deepStrictEqual(packed('4', '1:klein', '2:klein', '3:klein', '4:klein'),
+    assert.deepStrictEqual(packed('4', '1:small', '2:small', '3:small', '4:small'),
       { packages: [{ tasks: ['1', '2', '3', '4'], points: 20 }], rest: [] });
-    assert.deepStrictEqual(packed('4', '1:klein', '2:groß'), { packages: [{ tasks: ['1', '2'], points: 30 }], rest: [] });
-    assert.deepStrictEqual(packed('4', '2:groß', '1:klein'), { packages: [{ tasks: ['2', '1'], points: 30 }], rest: [] });
+    assert.deepStrictEqual(packed('4', '1:small', '2:large'), { packages: [{ tasks: ['1', '2'], points: 30 }], rest: [] });
+    assert.deepStrictEqual(packed('4', '2:large', '1:small'), { packages: [{ tasks: ['2', '1'], points: 30 }], rest: [] });
     // A long chain keeps its order across sections of at most one package each; a cut never splits a task.
-    assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', 'a:groß,b:groß,c:groß,d:groß,e:groß').packages,
+    assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', 'a:large,b:large,c:large,d:large,e:large').packages,
       [{ tasks: ['a', 'b', 'c', 'd', 'e'], points: 125, sections: [['a', 'b'], ['c', 'd'], ['e']] }]);
-    assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', 'a:mittel,b:groß,c:mittel,d:klein,e:mittel').packages[0].sections,
+    assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', 'a:medium,b:large,c:medium,d:small,e:medium').packages[0].sections,
       [['a', 'b', 'c', 'd'], ['e']]);
     // The limit leaves what fits no package in rest; five very small tasks weigh one small task.
-    assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', '1:gross,2:gross', '--group', '3:klein', '--group', '4:Sehr klein'),
+    assert.deepStrictEqual(ok('pack', '--limit', '1', '--group', '1:large,2:large', '--group', '3:small', '--group', '4:Tiny'),
       { packages: [{ tasks: ['1', '2'], points: 50 }], rest: ['3', '4'] });
-    assert.strictEqual(ok('pack', '--limit', '0', '--group', 'a:sehr-klein,b:sehr-klein,c:sehr-klein,d:sehr-klein,e:sehr-klein').packages[0].points,
-      ok('pack', '--limit', '0', '--group', 'a:klein').packages[0].points);
+    assert.strictEqual(ok('pack', '--limit', '0', '--group', 'a:tiny,b:tiny,c:tiny,d:tiny,e:tiny').packages[0].points,
+      ok('pack', '--limit', '0', '--group', 'a:small').packages[0].points);
+    // The former German names still count as the same sizes.
+    assert.deepStrictEqual(packed('0', 'a:Sehr klein,b:sehr-klein,c:klein,d:mittel,e:groß,f:gross'),
+      packed('0', 'a:tiny,b:tiny,c:small,d:medium,e:large,f:large'));
     refused(/Size missing or unknown for 1/, 'pack', '--limit', '4', '--group', '1');
-    refused(/Size missing or unknown for 2/, 'pack', '--limit', '4', '--group', '1:klein,2:riesig');
-    refused(/Task given twice: 1/, 'pack', '--limit', '4', '--group', '1:klein', '--solo', '1:groß');
-    refused(/--limit takes a whole number/, 'pack', '--limit', 'x', '--group', '1:klein');
-    refused(/Missing: --limit/, 'pack', '--group', '1:klein');
+    refused(/Size missing or unknown for 2/, 'pack', '--limit', '4', '--group', '1:small,2:riesig');
+    refused(/Task given twice: 1/, 'pack', '--limit', '4', '--group', '1:small', '--solo', '1:large');
+    refused(/--limit takes a whole number/, 'pack', '--limit', 'x', '--group', '1:small');
+    refused(/Missing: --limit/, 'pack', '--group', '1:small');
     refused(/Missing: --group or --solo/, 'pack', '--limit', '4');
 
     // Question: no answer within the timeout, the supervisor wakes, repeating the call collects the answer.

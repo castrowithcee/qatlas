@@ -19,7 +19,7 @@ Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
    nennt, paketiere sie ohne Lesen. Fehlt eine dieser Angaben, lass nur lesen, was diese Runde starten kann,
    weil Tasks späterer Runden bis dahin veralten können: Rufe `<run> pack --limit 1 --group
    <id>:<Größe>,...` mit den gewählten Tasks in ihrer Reihenfolge als einer Gruppe auf, mit der Größe aus der
-   Übersicht und `mittel` für einen Task ohne sichtbare Größe. Kandidaten sind die Tasks der ersten
+   Übersicht und `medium` für einen Task ohne sichtbare Größe. Kandidaten sind die Tasks der ersten
    `sections` der Ausgabe, so viele wie Pakete dieser Runde nach „Pakete bilden“ plus einer, ohne `sections`
    alle, und ohne Tasks, deren Angaben du aus einer früheren Runde schon hast. Gib sie einem lesenden Worker mit dem Profil `standard`, der jeden dieser Tasks und seine echten Blocker vollständig
    liest, keine weiteren Kandidaten, und je Task in einer Zeile zurückgibt: Abhängigkeiten, Kopplung mit
@@ -28,8 +28,8 @@ Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
    Dateien er ändert, oder keines, und eine konkrete offene Vertragsfrage oder fehlende externe
    Voraussetzung, auf die er beim Lesen stößt. Nur für einen Task, dem die Übersicht keine Größe zeigt, meldet
    er zusätzlich die Größe: Nenne ihm dafür „Größe“ in
-   `<plugin-root>/skills/qatlas-core-backlog/references/task-cutting.md`. Diese Größe gilt nur für den Lauf,
-   schreibe sie nicht in den Task.
+   `<plugin-root>/skills/qatlas-core-backlog/references/task-cutting.md`. Diese Größe gilt nur für den Lauf:
+   Schreibe sie nicht in den Task, sondern in den Auftrag des Leads.
 4. Werte `ready` als belegte Ausführungsreife und prüfe sie weder selbst noch über einen Subagent erneut.
    Meldet der lesende Worker eine konkrete offene Vertragsfrage oder eine fehlende externe Voraussetzung,
    lies genau diesen Task selbst und entscheide dann, denn die Meldung eines Workers allein ändert keinen
@@ -67,9 +67,8 @@ Dateien und geänderte Repos aus der Übersicht, sonst aus den Angaben des lesen
   Gruppe, die zusammenbleibt. Lass das Steuerskript nach Größe verteilen: `<run> pack --limit <n> --group
   <id>:<Größe>[,<id>:<Größe>...]`, mit einem `--group` je Task oder Gruppe in ihrer Reihenfolge, `--solo`
   statt `--group` für einen Task mit eigenem Paket nach „Serielle Integration“ und der Zahl der Pakete dieser
-  Runde von oben als `--limit`. Das Skript legt unabhängige Gruppen mit einem Task der Größe `groß` in
-  getrennte Pakete, solange eines frei ist, und füllt mit kleineren auf. Schreibe die Größe wie in der Norm,
-  mit Bindestrich statt Leerzeichen. Die Ausgabe nennt je Paket seine Tasks und unter `rest`, was in kein
+  Runde von oben als `--limit`. Das Skript legt unabhängige Gruppen mit einem Task der Größe `large` in
+  getrennte Pakete, solange eines frei ist, und füllt mit kleineren auf. Schreibe die Größe wie in der Norm. Die Ausgabe nennt je Paket seine Tasks und unter `rest`, was in kein
   Paket passt: Das bleibt `ready` für das Nachziehen oder spätere Läufe. Nennt sie für ein Paket `sections`,
   ist seine Gruppe zu groß für einen Lead: Plane das Paket mit allen Tasks, und jeder Abschnitt bekommt einen
   eigenen Lead. Ergänze im Auftrag seines ersten Leads „Bearbeite nur die Tasks <id,id,...> und gib die
