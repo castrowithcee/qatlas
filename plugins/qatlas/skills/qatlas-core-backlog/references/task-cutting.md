@@ -10,18 +10,18 @@ description: >
 Schneide jeden Task so zu, dass er für sich verständlich und beobachtbar abnehmbar ist und ein kleineres
 Worker-Modell ihn in der Regel als abgegrenzten Auftrag bewältigen kann.
 
-Wähle die Lösung der Aufgabe vor dem Zuschnitt nach Ziel, Korrektheit und Folgekosten.
+Wähle die Lösung vor dem Zuschnitt nach Ziel, Korrektheit und Folgekosten.
 Größe ist ein Signal zum Teilen, nie ein Grund für eine schwächere Lösung.
 Eine einfachere Lösung ist nur vorzuziehen, wenn sie das Ziel vollständig erreicht,
 etwa weil der zusätzliche Umfang keiner belegten Anforderung dient oder eine spätere Änderung billig und umkehrbar bleibt.
 Eine Lösung, die das Ziel nur teilweise erreicht, ist eine Scope-Reduktion, über die der Nutzer entscheidet.
-Ein Umstand wie wenige betroffene Nutzer oder reine Testumgebungen kann nur Reihenfolge und
+Wenige betroffene Nutzer oder reine Testumgebungen können nur Reihenfolge und
 einen kurzlebigen Zwischenstand rechtfertigen, nie das Ziel selbst.
 
-Trenne eigenständig abnehmbare Ergebnisse schon hier in eigene Tasks. Mehrere unabhängige
+Trenne eigenständig abnehmbare Ergebnisse in eigene Tasks. Mehrere unabhängige
 Tool- oder Endpunktgruppen, unterschiedliche Risiko- und Berechtigungsgrenzen oder ein erwarteter Umfang, der einen
 Worker über viele Umsetzungs- und Prüfschritte bindet, sind Signale zum Teilen.
-Mehr als etwa drei bis vier neue Operationen oder erwartete 500 bis 800 neue Zeilen dienen als Prüfwert, nicht als starre
+Mehr als etwa drei bis vier neue Operationen oder erwartete 500 bis 800 neue Zeilen sind ein Prüfwert, keine starre
 Grenze. Halte eng gekoppelte Schritte zusammen, wenn getrennte Abnahme künstlich wäre.
 Jeder Task braucht einen konkreten Prüfweg und hinterlässt einen konsistenten Zustand.
 Gliedere Arbeit nach Bereich und Ergebnis, nie nach Phasen oder Etappen: Ein Task wartet nur auf ein konkretes
@@ -41,9 +41,8 @@ jeden neuen Vertrag und hinterlasse keinen leeren Resttask.
 - Verhindert eine offene Frage schon einen sinnvollen Zuschnitt, kläre sie, bevor du den Task anlegst.
 - Steht der Zuschnitt, aber Ergebnis, Scope, Vorgehen oder Abnahmekriterien bleiben konkret offen, lege einen `draft`
   an und halte die Frage im inhaltlich passenden Abschnitt fest, nicht in einer Sammlung.
-- Arbeite geklärte Antworten an ihrem inhaltlichen Platz ein und entferne überholte Alternativen.
 - Lies jeden Ist-Wert der Ausführungsgrundlage, etwa Standardwerte, Grenzen, Namen oder Pfade, im aktuellen
-  Code oder in der aktuellen Konfiguration ab. Übernimm ihn nicht aus Gedächtnis, Gespräch oder älteren Tasks.
+  Code oder in der aktuellen Konfiguration ab. Übernimm ihn nie aus Gedächtnis, Gespräch oder älteren Tasks.
 - Übernimm die für den Gegenstand geltenden Vorgaben als konkrete Anweisungen und prüfbare Abnahmekriterien.
 - Trägt ein Analyseergebnis mehrere Tasks, teile es im selben Zuschnitt nach Gegenstand, mit einem Abschnitt je
   Task.
@@ -85,8 +84,11 @@ Gespräch, das Projektwissen oder der belegte Bestand tragen.
 ## Größe
 
 Gib jedem Task, den du anlegst oder zur Ausführungsreife bringst, genau eine Größe und setze das Merkmal, das
-die Bindung dafür nennt. Nennt sie keines, entfällt die Größe. Ordne nach den erwarteten Änderungsflächen und
-Prüfschritten ein, nicht nach Zeilen oder Dauer. `sehr klein` bis `groß` sind frühere Namen dieser Stufen:
+die Bindung dafür nennt. Steht dort „keine“, entfällt die Größe. Fehlt die Antwort und ist das System
+nicht der lokale Backlog, schlage dem Nutzer einmal eine Zeile nach [der
+Vorlage](../assets/external-binding.md) vor, im Lauf erst im Abschluss. Ordne nach den erwarteten
+Änderungsflächen und Prüfschritten ein, nicht nach Zeilen oder Dauer. `sehr klein` bis `groß` sind frühere
+Namen dieser Stufen:
 
 - `tiny`: eine Stelle ohne neue Prüfung, etwa ein Einzeiler oder ein Konfigurationswert.
 - `small`: eine eng begrenzte Änderungsfläche mit direkter Prüfung.
@@ -94,8 +96,7 @@ Prüfschritten ein, nicht nach Zeilen oder Dauer. `sehr klein` bis `groß` sind 
 - `large`: Änderungsflächen in mehreren Bereichen, mehrere aufeinander aufbauende Umsetzungsschritte oder neue
   Prüfschritte über mehrere Bereiche.
 
-Eine größere Stufe gibt es nicht. Liegt ein Task über dem Prüfwert oben, teile ihn. Ist er aus der Sache
-heraus so groß, bleibt er `large` und nennt den Grund in einem Satz. Schneide nie auf eine Größe hin.
+Liegt ein Task über dem Prüfwert oben, teile ihn. Ist er aus der Sache heraus so groß, bleibt er `large` und nennt den Grund in einem Satz. Schneide nie auf eine Größe hin.
 
 ## Bereiche und Breite
 

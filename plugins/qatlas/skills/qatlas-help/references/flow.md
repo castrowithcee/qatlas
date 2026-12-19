@@ -30,7 +30,8 @@ description: >
    führt die Session, in der du `run` aufrufst, selbst. Mehrere lässt sie parallel von je einem eigenen Lead
    als Subagent abarbeiten und setzt selbst nichts um. Wer ein Paket führt, lässt große und in der
    Regel auch mittlere Tasks von Workern umsetzen und nimmt deren Ergebnisse ab. Kleine setzt er selbst um und
-   lässt sie von einem frischen Worker abnehmen. Trägt ein Task keine Größe, schätzt der Lauf sie. Jeder Task landet über einen Pull Request auf dem
+   lässt sie von einem frischen Worker abnehmen. Trägt ein Task keine Größe, schätzt der Lauf sie
+   und nennt im Abschluss, wenn deine `BACKLOG.md` kein Merkmal dafür festlegt. Jeder Task landet über einen Pull Request auf dem
    Integrationsziel des Projekts im Remote, ohne eigene Vorgabe dem Hauptbranch, nachgewiesen allein durch den Status, den eine Prüfung des Projekts am
    Commit meldet. Wer ein Paket führt, landet seine Pull Requests selbst und schließt seine Tasks, auch wenn
    mehrere Pakete dasselbe Repo ändern. Nach dem letzten Merge stößt der Lauf eine Schlussprüfung an, wenn
