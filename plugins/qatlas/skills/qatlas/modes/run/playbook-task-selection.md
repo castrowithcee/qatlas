@@ -29,7 +29,11 @@ Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
    Voraussetzung, auf die er beim Lesen stößt. Nur für einen Task, dem die Übersicht keine Größe zeigt, meldet
    er zusätzlich die Größe: Nenne ihm dafür „Größe“ in
    `<plugin-root>/skills/qatlas-core-backlog/references/task-cutting.md`. Diese Größe gilt nur für den Lauf:
-   Schreibe sie nicht in den Task, sondern in den Auftrag des Leads.
+   Schreibe sie nicht in den Task, sondern in den Auftrag des Leads. Sagt die Bindung an ein anderes System als
+   den lokalen Backlog nichts zur Größe, auch nicht „keine“, halte dafür nicht an und protokolliere einmal je
+   Lauf `<run> log --type risiko --text "Bindung ohne Size: Jeder Lauf schätzt die Größen neu. Vorschlag für
+   .qatlas-brain/backlog/BACKLOG.md: <Zeile>"`, mit der Zeile nach
+   `<plugin-root>/skills/qatlas-core-backlog/assets/external-binding.md`.
 4. Werte `ready` als belegte Ausführungsreife und prüfe sie weder selbst noch über einen Subagent erneut.
    Meldet der lesende Worker eine konkrete offene Vertragsfrage oder eine fehlende externe Voraussetzung,
    lies genau diesen Task selbst und entscheide dann, denn die Meldung eines Workers allein ändert keinen
