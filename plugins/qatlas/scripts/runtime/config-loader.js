@@ -133,6 +133,10 @@ function runProblems(value) {
     for (const [name, slot] of slots) {
       if (!isObject(slot) || !['model', 'effort'].every(key => slot[key] === null || typeof slot[key] === 'string')) {
         problems.push('hosts.' + host + '.' + name + ' needs model and effort, each text or null.');
+      } else if (host === 'claude-code' && /claude-|^inherit$/i.test(slot.model)) {
+        // The subagent start of Claude Code rejects both, so the role could never start.
+        problems.push('hosts.' + host + '.' + name + ' has the model ' + slot.model + ', but a subagent start takes only '
+          + 'an alias such as opus, or null to leave the model to the host.');
       }
     }
   }

@@ -165,7 +165,7 @@ function testDoctorRunBlock() {
   const settings = path.join(f.home, '.claude', 'settings.json');
   const saved = (opus, general) => write(settings, { model: 'opus[1m]', autoCompactWindow: general,
     modelSettings: { 'claude-sonnet-5-5': { autoCompactWindow: 200000 }, 'claude-opus-5-5': { autoCompactWindow: opus } } });
-  saved(900000);
+  saved(900000, 900000);
   assert.ok(!compact().includes('auto-compact'), 'The window saved for the model of the leads counts.');
   saved(300000, 900000);
   assert.ok(compact().includes('auto-compact window is 300000'), 'The entry of the model wins over the general key.');
@@ -175,8 +175,22 @@ function testDoctorRunBlock() {
   saved(900000);
   assert.ok(compact().includes('auto-compact window is 200000'), 'The run block names the model of the leads.');
   fs.rmSync(config);
-  write(settings, { modelSettings: { 'claude-opus-5-5': { autoCompactWindow: 900000 } } });
-  assert.ok(!compact().includes('auto-compact'), 'Without a model setting, /autocompact alone silences the note.');
+  // An entry for one model id does not cover the version an alias points to next.
+  const only = 'auto-compact window is raised only for claude-opus-5-5; for any other model version, also a newer one, it is ';
+  const entry = { modelSettings: { 'claude-opus-5-5': { autoCompactWindow: 900000 }, 'claude-opus-5': { autoCompactWindow: 200000 } } };
+  for (const model of [undefined, 'opus', 'opus[1m]']) {
+    write(settings, { ...entry, model });
+    assert.ok(compact().includes(only + 'the default'), 'A window raised for one version is a finding: ' + model);
+  }
+  assert.ok(!compact().includes('/autocompact'), 'The note recommends the setting for all models only.');
+  write(settings, { ...entry, model: 'opus', autoCompactWindow: 300000 });
+  assert.ok(compact().includes(only + '300000'), 'A low general key counts for every other version.');
+  write(settings, { ...entry, model: 'opus', autoCompactWindow: 900000 });
+  assert.ok(!compact().includes('auto-compact'), 'The general key covers every version.');
+  write(settings, { ...entry, model: 'claude-opus-5-5[1m]' });
+  assert.ok(!compact().includes('auto-compact'), 'A session pinned to the version needs only its entry.');
+  write(settings, { ...entry, model: 'claude-opus-5' });
+  assert.ok(compact().includes('auto-compact window is 200000'), 'A pinned version takes its own entry, not a newer one.');
   for (const broken of ['{bad', 'null', '[]', '5', '{"model":5,"modelSettings":"x"}', '{"modelSettings":{"claude-opus-5-5":null}}']) {
     write(settings, broken);
     assert.ok(compact().includes('auto-compact window is the default'), 'Unusable settings mean the default: ' + broken);
@@ -189,6 +203,8 @@ function testDoctorRunBlock() {
   saved(200000);
   assert.deepStrictEqual([starts(), starts()], [true, false], 'A changed value is noticed again.');
   saved(900000);
+  assert.deepStrictEqual([starts(), starts()], [true, false], 'A window raised for one version is noticed once.');
+  saved(900000, 900000);
   assert.ok(!starts(), 'A raised window is silent.');
   saved(200000);
   assert.ok(starts(), 'A window lowered again is noticed.');
@@ -205,6 +221,17 @@ function testDoctorRunBlock() {
   assert.ok(bad.includes('run.hosts.claude-code.worker.demanding needs model and effort'), bad);
   assert.ok(bad.includes('run.hosts.claude-code.lead needs model and effort'), bad);
   assert.ok(bad.includes('run.hosts.claude-code.worker.light needs model and effort'), bad);
+  // Claude Code starts a subagent only with an alias; Codex takes full model names.
+  const pinned = JSON.parse(JSON.stringify(VALID_RUN));
+  pinned.hosts['claude-code'].lead.model = 'claude-opus-5-5';
+  pinned.hosts['claude-code'].worker.light.model = 'inherit';
+  pinned.hosts['claude-code'].worker.standard.model = null;
+  pinned.hosts.codex = { ...VALID_RUN.hosts['claude-code'], lead: { model: 'gpt-6-sol', effort: null } };
+  write(config, { format: 1, run: pinned });
+  const ids = check().stdout;
+  assert.ok(ids.includes('run.hosts.claude-code.lead has the model claude-opus-5-5, but'), ids);
+  assert.ok(ids.includes('run.hosts.claude-code.worker.light has the model inherit, but'), ids);
+  assert.strictEqual(ids.split(' has the model ').length, 3, ids);
   write(config, { format: 1, run: { parallel: 4, ...VALID_RUN } });
   assert.ok(!check().stdout.includes('run'), 'parallel is a known key.');
   write(config, { format: 1, run: { parallel: 'six' } });
