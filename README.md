@@ -51,12 +51,12 @@ Tokens zusammen. In langen Läufen von `qatlas run` gehen dabei Details verloren
 vor dem ersten Lauf an, auf jedem Gerät einmal, in `~/.claude/settings.json`:
 
 ```json
-"autoCompactWindow": 900000
+"autoCompactWindow": 600000
 ```
 
-`/autocompact 900k` hebt die Grenze nur für das gerade gewählte Modell an, eine neue Modellversion fällt auf den
+`/autocompact 600k` hebt die Grenze nur für das gerade gewählte Modell an, eine neue Modellversion fällt auf den
 Standard zurück. Die Anhebung ist keine Voraussetzung. Lange Sitzungen können damit mehr Tokens verbrauchen. Liegt die
-Grenze unter 600.000, weist Qatlas dich einmal je Gerät und bei jedem Start von `qatlas run` darauf hin.
+Grenze unter 600.000, weist Qatlas dich bei jedem Start von `qatlas run` darauf hin.
 
 ## Erste Schritte
 
