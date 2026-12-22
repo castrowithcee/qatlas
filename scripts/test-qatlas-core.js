@@ -148,14 +148,20 @@ function testDoctorRunBlock() {
   const config = path.join(f.home, '.qatlas', 'plugins', 'config.json');
   const check = () => runNode(doctor, ['--target', f.project], { cwd: f.project, home: f.home });
   assert.ok(!check().stdout.includes('run'), 'The run block is optional.');
-  // The compact window of Claude Code: only checked where Claude Code keeps its settings.
-  const compact = env => runNode(doctor, ['--target', f.project], { cwd: f.project, home: f.home,
-    env: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: '', ...env } }).stdout;
+  // The compact window of Claude Code: only checked where Claude Code keeps its settings, and named only by a run.
+  const windowModule = path.join(pluginRoot, 'scripts', 'runtime', 'compact-window.js');
+  const compact = env => runNode('-p', ['require(' + JSON.stringify(windowModule) + ').compactWindowNote(' + JSON.stringify(f.project) + ')'],
+    { cwd: f.project, home: f.home, env: { CLAUDE_CONFIG_DIR: '', CLAUDE_CODE_AUTO_COMPACT_WINDOW: '', ...env } }).stdout;
   assert.ok(!compact().includes('auto-compact'), 'No note without ~/.claude.');
   write(path.join(f.home, '.claude', 'settings.json'), { model: 'opus' });
   assert.ok(compact().includes('auto-compact window is the default'), 'No setting means the default window.');
-  write(path.join(f.home, '.claude', 'settings.json'), { autoCompactWindow: 900000 });
-  assert.ok(!compact().includes('auto-compact'), 'A raised window is no finding.');
+  assert.ok(compact().includes('"autoCompactWindow": 600000'), 'The note recommends 600k.');
+  assert.ok(!check().stdout.includes('auto-compact') && !hookOutput(f, 'qatlas', false).includes('auto-compact'),
+    'Neither Doctor nor the session start names the window.');
+  for (const [size, low] of [[600000, false], [900000, false], [599999, true]]) {
+    write(path.join(f.home, '.claude', 'settings.json'), { autoCompactWindow: size });
+    assert.strictEqual(compact().includes('auto-compact'), low, 'From 600k on a window is no finding: ' + size);
+  }
   write(path.join(f.project, '.claude', 'settings.json'), { autoCompactWindow: 300000 });
   assert.ok(compact().includes('auto-compact window is 300000'), 'The project setting wins over the user setting.');
   assert.ok(!compact({ CLAUDE_CODE_AUTO_COMPACT_WINDOW: '700000' }).includes('auto-compact'), 'The variable wins over all.');
@@ -195,19 +201,6 @@ function testDoctorRunBlock() {
     write(settings, broken);
     assert.ok(compact().includes('auto-compact window is the default'), 'Unusable settings mean the default: ' + broken);
   }
-  // The session start says it once, and again only after the value changed.
-  const starts = codex => hookOutput(f, 'qatlas', codex).includes('QATLAS NOTICE');
-  saved(300000);
-  assert.ok(!starts(true), 'Codex has no such window.');
-  assert.deepStrictEqual([starts(), starts()], [true, false], 'The notice appears once.');
-  saved(200000);
-  assert.deepStrictEqual([starts(), starts()], [true, false], 'A changed value is noticed again.');
-  saved(900000);
-  assert.deepStrictEqual([starts(), starts()], [true, false], 'A window raised for one version is noticed once.');
-  saved(900000, 900000);
-  assert.ok(!starts(), 'A raised window is silent.');
-  saved(200000);
-  assert.ok(starts(), 'A window lowered again is noticed.');
   fs.rmSync(path.join(f.home, '.claude'), { recursive: true });
   write(config, { format: 1, run: VALID_RUN });
   const ok = check();

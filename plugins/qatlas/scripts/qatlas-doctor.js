@@ -13,7 +13,6 @@ const { claudeImportNote, gitleaksNote, hasGit, isRepo, library, libraryNeedsRep
 const { readConfig } = require('./runtime/config-loader.js');
 const { readState, stateFolders, readId } = require('./runtime/project-store.js');
 const { INDEX, findings, sizeNote } = require('./runtime/knowledge-checks.js');
-const { compactWindowNote } = require('./runtime/compact-window.js');
 const { syncLibrary, syncProject } = require('./qatlas-skill.js');
 
 const target = projectRoot(process.argv);
@@ -118,8 +117,6 @@ if (configState.library.skills.enable) {
 for (const line of syncProject(target, { write: false }).done) {
   if (!line.endsWith(' missing')) notes.push('skill access of the project: ' + line + '; qatlas-skill sync renews it.');
 }
-const compactNote = compactWindowNote(target);
-if (compactNote) notes.push(compactNote);
 
 const importNote = claudeImportNote(target);
 if (importNote) notes.push(importNote);
@@ -136,6 +133,7 @@ const leftovers = [
   [path.join(target, '.qatlas', 'local', 'run', 'events.jsonl'), 'a run log from before the project state folder'],
   [path.join(target, '.qatlas', 'local', 'slots'), 'test results and their log from before the project state folder'],
   [path.join(os.homedir(), '.qatlas', 'state', 'slots'), 'locks and queue of the test slots, which no longer exist'],
+  [path.join(os.homedir(), '.qatlas', 'state', 'compact-window'), 'marker of a notice at the session start, which no longer exists'],
   ...(state ? [[path.join(state, 'slots'), 'test results and run log of the test slots, which no longer exist']] : []),
 ];
 for (const [place, what] of leftovers) {
