@@ -18,6 +18,16 @@ installiert sein.
   konfiguriere künftige CLI-Sessions und sage deutlich, dass die Fußzeile in der aktuellen Oberfläche nicht
   erscheint.
 
+## Aufruf ohne Argumente
+
+Prüfe zuerst, ob die Statusline schon eingerichtet ist: unter Claude Code zeigt `statusLine` in
+`~/.claude/settings.json` auf `~/.qatlas/plugins/statusline.js` und die Datei existiert, unter Codex gibt es
+eine Liste `status_line`.
+
+- Ist sie es nicht, richte sie ein.
+- Ist sie es, ändere nichts. Nenne in einem Satz, was vom Standard abweicht, und frage, ob der Nutzer sie
+  anpassen, mit `reset` auf den Standard zurücksetzen oder entfernen will.
+
 ## Plugin-Root
 
 Verwende das vom Router aufgelöste `<plugin-root>`. Setze vor einem Skriptaufruf den echten absoluten Pfad
@@ -40,6 +50,17 @@ Nenne dem Nutzer aus der Ausgabe des Skripts, was es angelegt und was es beiseit
 `statusLine`-Eintrag der `~/.claude/settings.json` stellt `remove` wieder her. Das Setup schreibt keine
 `config.json`, und nach einem Plugin-Update ist kein neues Setup nötig.
 
+### Zurücksetzen
+
+Bei `reset`:
+
+1. Fehlt der Block `statusline` in `~/.qatlas/plugins/config.json`, sage, dass der Standard schon gilt, und
+   ändere nichts.
+2. Zeige sonst, welche eigenen Einstellungen verloren gehen, und hole die Zustimmung des Nutzers ein.
+3. Entferne nur den Block `statusline`. Schreibe keine Standardwerte hinein, denn ohne Block gelten auch
+   künftig geänderte Standardwerte. Alle anderen Blöcke bleiben unverändert.
+4. Prüfe die Datei mit `node "<plugin-root>/scripts/qatlas-doctor.js"`.
+
 ### Entfernen
 
 Führe aus: `node "<plugin-root>/scripts/qatlas-statusline-claude.js" remove`
@@ -51,15 +72,15 @@ sichtbar wird.
 
 ### Widgets
 
-Ohne `widgets` im Block `statusline` erscheint jedes ausgelieferte Widget in der ausgelieferten Reihenfolge,
-auch neu ausgelieferte. Ein Objekt `widgets` ist die Auswahl: Ein aufgeführtes Widget erscheint, außer es
-trägt `"on": false`. Fehlende Widgets bleiben aus, neu ausgelieferte ebenso. Bei `layout: wrap` bestimmt die
-Reihenfolge der Einträge auch die Renderreihenfolge. Jeder Eintrag ist ein Objekt, übernimmt die
-Standardwerte seines Widgets und überschreibt nur, was er selbst setzt. `"dir": {}` zeigt das Widget im
-Standardaussehen.
+Ohne `widgets` im Block `statusline` gelten Auswahl und Reihenfolge des Standards, auch künftig geänderte. Im
+Standard ist nur `out` aus, und nur `model` und `thinking` tragen kein Label. Ein Objekt `widgets` ist die
+Auswahl: Ein aufgeführtes Widget erscheint, außer es trägt `"on": false`. Fehlende Widgets bleiben aus, neu
+ausgelieferte ebenso. Bei `layout: wrap` bestimmt die Reihenfolge der Einträge auch die Renderreihenfolge.
+Jeder Eintrag ist ein Objekt, übernimmt die Standardwerte seines Widgets und überschreibt nur, was er selbst
+setzt. `"dir": {}` zeigt das Widget im Standardaussehen.
 
-`model` | `thinking` | `dir` | `branch` | `diff` | `out` | `context` | `cost` | `session` |
-`session-reset` | `weekly` | `weekly-reset` | `method`
+`model` | `thinking` | `dir` | `branch` | `diff` | `out` | `context` | `session` | `session-reset` |
+`weekly` | `weekly-reset` | `method` | `cost`
 
 - Git-Widgets verschwinden außerhalb eines Repos.
 - Nutzungslimits brauchen ein Abonnement und verschwinden bei API-Nutzung. `method` macht den Grund sichtbar.
@@ -104,7 +125,9 @@ ihre Limits.
 Bei Wünschen wie `disable out, weekly-reset`, `enable method`, `put cost first`, `make cost green`,
 `dim all labels` oder `hide all labels` schreibe nur die Abweichung in den Block `statusline` von
 `~/.qatlas/plugins/config.json` und lege die Datei mit `"format": 1` an, falls sie fehlt. Schalte `on` um,
-verschiebe einen Widget-Eintrag oder ändere den Stil seiner Teile. Führe das Setup nicht erneut aus.
+verschiebe einen Widget-Eintrag oder ändere den Stil seiner Teile. Fehlt `widgets`, trage zuerst alle im
+Standard sichtbaren Widgets in ihrer Reihenfolge als leere Objekte ein, sonst verschwinden die nicht
+genannten. Führe das Setup nicht erneut aus.
 
 - `wrap` ist der Standard. Widgets fließen in der Reihenfolge von `widgets` von links nach rechts und
   umbrechen bei Bedarf.
@@ -122,14 +145,21 @@ diese Wahl nicht in den Block `statusline`.
 
 Führe aus: `node "<plugin-root>/scripts/qatlas-statusline-codex.js" setup`
 
-Das Skript ersetzt nur `tui.status_line` und `tui.status_line_use_colors`, behält alle anderen Werte und
-Kommentare und weist doppelte oder gemischte TOML-Definitionen zurück. Das Qatlas-Preset ist:
+Eine vorhandene Liste lässt das Setup ohne Optionen unverändert. Will der Nutzer stattdessen das
+Qatlas-Preset, verfahre nach „Zurücksetzen“. Das Skript schreibt nur `tui.status_line` und
+`tui.status_line_use_colors`, behält alle anderen Werte und Kommentare und weist doppelte oder gemischte
+TOML-Definitionen zurück. Das Qatlas-Preset ist:
 
-`model-with-reasoning` | `project-name` | `git-branch` | `branch-changes` | `context-used` | `used-tokens` |
-`five-hour-limit` | `weekly-limit` | `permissions` | `approval-mode` | `context-window-size`
+`model-with-reasoning` | `project-name` | `context-used` | `used-tokens` | `weekly-limit` |
+`five-hour-limit` | `git-branch` | `branch-changes` | `permissions` | `approval-mode` | `context-window-size`
 
 Bitte den Nutzer nach dem Setup um eine neue Codex-CLI-Session. Der native Picker `/statusline` ist die
 maßgebliche Oberfläche, um die Felder interaktiv anzuzeigen, umzuschalten und zu ordnen.
+
+### Zurücksetzen
+
+Zeige bei `reset` die vorhandene Liste, die das Preset ersetzt, und hole die Zustimmung des Nutzers ein. Führe
+dann aus: `node "<plugin-root>/scripts/qatlas-statusline-codex.js" setup --defaults --colors on`
 
 ### Entfernen
 
