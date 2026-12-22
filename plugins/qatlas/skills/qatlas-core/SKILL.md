@@ -26,7 +26,7 @@ bleiben. Lies keine Modus-Referenz und ändere keinen Zustand.
 | `init` | Richtet Qatlas und seinen Projektzustand ein. |
 | `doctor` | Prüft Qatlas, Scaffold und Abhängigkeiten des Projekts, ohne zu reparieren. |
 | `migrate` | Übernimmt den Wissensraum des Projekts in das gültige Layout, mit `library` die Library des Nutzers, ohne Inhalt zu löschen. |
-| `statusline` | Richtet die Statusline des aktuellen Hosts ein, passt sie an oder entfernt sie. |
+| `statusline` | Richtet die Statusline des aktuellen Hosts ein, passt sie an, setzt sie mit `reset` auf den Standard zurück oder entfernt sie. |
 
 Aufruf: `qatlas-core <argument>`
 

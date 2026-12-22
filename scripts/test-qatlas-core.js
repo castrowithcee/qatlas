@@ -148,14 +148,20 @@ function testDoctorRunBlock() {
   const config = path.join(f.home, '.qatlas', 'plugins', 'config.json');
   const check = () => runNode(doctor, ['--target', f.project], { cwd: f.project, home: f.home });
   assert.ok(!check().stdout.includes('run'), 'The run block is optional.');
-  // The compact window of Claude Code: only checked where Claude Code keeps its settings.
-  const compact = env => runNode(doctor, ['--target', f.project], { cwd: f.project, home: f.home,
-    env: { CLAUDE_CODE_AUTO_COMPACT_WINDOW: '', ...env } }).stdout;
+  // The compact window of Claude Code: only checked where Claude Code keeps its settings, and named only by a run.
+  const windowModule = path.join(pluginRoot, 'scripts', 'runtime', 'compact-window.js');
+  const compact = env => runNode('-p', ['require(' + JSON.stringify(windowModule) + ').compactWindowNote(' + JSON.stringify(f.project) + ')'],
+    { cwd: f.project, home: f.home, env: { CLAUDE_CONFIG_DIR: '', CLAUDE_CODE_AUTO_COMPACT_WINDOW: '', ...env } }).stdout;
   assert.ok(!compact().includes('auto-compact'), 'No note without ~/.claude.');
   write(path.join(f.home, '.claude', 'settings.json'), { model: 'opus' });
   assert.ok(compact().includes('auto-compact window is the default'), 'No setting means the default window.');
-  write(path.join(f.home, '.claude', 'settings.json'), { autoCompactWindow: 900000 });
-  assert.ok(!compact().includes('auto-compact'), 'A raised window is no finding.');
+  assert.ok(compact().includes('"autoCompactWindow": 600000'), 'The note recommends 600k.');
+  assert.ok(!check().stdout.includes('auto-compact') && !hookOutput(f, 'qatlas', false).includes('auto-compact'),
+    'Neither Doctor nor the session start names the window.');
+  for (const [size, low] of [[600000, false], [900000, false], [599999, true]]) {
+    write(path.join(f.home, '.claude', 'settings.json'), { autoCompactWindow: size });
+    assert.strictEqual(compact().includes('auto-compact'), low, 'From 600k on a window is no finding: ' + size);
+  }
   write(path.join(f.project, '.claude', 'settings.json'), { autoCompactWindow: 300000 });
   assert.ok(compact().includes('auto-compact window is 300000'), 'The project setting wins over the user setting.');
   assert.ok(!compact({ CLAUDE_CODE_AUTO_COMPACT_WINDOW: '700000' }).includes('auto-compact'), 'The variable wins over all.');
@@ -195,19 +201,6 @@ function testDoctorRunBlock() {
     write(settings, broken);
     assert.ok(compact().includes('auto-compact window is the default'), 'Unusable settings mean the default: ' + broken);
   }
-  // The session start says it once, and again only after the value changed.
-  const starts = codex => hookOutput(f, 'qatlas', codex).includes('QATLAS NOTICE');
-  saved(300000);
-  assert.ok(!starts(true), 'Codex has no such window.');
-  assert.deepStrictEqual([starts(), starts()], [true, false], 'The notice appears once.');
-  saved(200000);
-  assert.deepStrictEqual([starts(), starts()], [true, false], 'A changed value is noticed again.');
-  saved(900000);
-  assert.deepStrictEqual([starts(), starts()], [true, false], 'A window raised for one version is noticed once.');
-  saved(900000, 900000);
-  assert.ok(!starts(), 'A raised window is silent.');
-  saved(200000);
-  assert.ok(starts(), 'A window lowered again is noticed.');
   fs.rmSync(path.join(f.home, '.claude'), { recursive: true });
   write(config, { format: 1, run: VALID_RUN });
   const ok = check();
@@ -819,6 +812,25 @@ function testStatuslineRefresh() {
   assert.strictEqual(rendered.status, 0, rendered.stderr);
   assert.ok(rendered.stdout.includes('proj') && !rendered.stdout.includes('Some Model'), rendered.stdout);
 
+  // A second setup keeps what the user changed, in the statusline block and in the settings entry.
+  settings.statusLine.refreshInterval = 5;
+  write(settingsFile, settings);
+  const block = fs.readFileSync(path.join(f.home, '.qatlas', 'plugins', 'config.json'), 'utf8');
+  assert.strictEqual(runNode(setup, ['setup'], { cwd: f.project, home: f.home }).status, 0);
+  assert.strictEqual(fs.readFileSync(path.join(f.home, '.qatlas', 'plugins', 'config.json'), 'utf8'), block);
+  assert.strictEqual(JSON.parse(fs.readFileSync(settingsFile, 'utf8')).statusLine.refreshInterval, 5);
+
+  // Without a block the shipped selection applies: cost last, out off, no label on the model.
+  const session = JSON.stringify({ model: { display_name: 'Some Model' }, workspace: { current_dir: '/x/proj' },
+    cost: { total_cost_usd: 1 }, context_window: { total_output_tokens: 5000 } });
+  const render = () => spawnSync(process.execPath, [copy], {
+    input: session, env: { ...process.env, HOME: f.home, NO_COLOR: '1', COLUMNS: '' }, encoding: 'utf8',
+  }).stdout;
+  fs.rmSync(path.join(f.home, '.qatlas', 'plugins', 'config.json'));
+  assert.strictEqual(render(), 'Some Model • Dir: proj • Method: API • Costs: 💰$1.00');
+  write(path.join(f.home, '.qatlas', 'plugins', 'config.json'), { format: 1, statusline: { widgets: { out: {} } } });
+  assert.strictEqual(render(), 'Out: 5K', 'A listed widget shows even if it is off by default.');
+
   // A widget listed without its own bar keeps the shipped thresholds: yellow from 30 %.
   write(path.join(f.home, '.qatlas', 'plugins', 'config.json'), { format: 1, statusline: { widgets: { context: {} } } });
   const bar = spawnSync(process.execPath, [copy], {
@@ -852,7 +864,13 @@ function testStatuslineCodex() {
   const own = '# keep me\nmodel = "x"\n\n[tui]\nstatus_line = [\n  "model", # first\n  "git-branch",\n]\n\n[other]\nkey = 1\n';
   write(config, own);
 
+  // Setup without options keeps an existing list; only --defaults replaces it.
   let result = run('setup');
+  assert.strictEqual(result.status, 0, result.stderr);
+  assert.strictEqual(fs.readFileSync(config, 'utf8'), own);
+  assert.strictEqual(fs.existsSync(previous), false);
+
+  result = run('setup', '--defaults');
   assert.strictEqual(result.status, 0, result.stderr);
   let text = fs.readFileSync(config, 'utf8');
   assert.ok(text.startsWith('# keep me\nmodel = "x"\n') && text.endsWith('[other]\nkey = 1\n'), text);

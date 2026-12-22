@@ -9,8 +9,8 @@ const path = require('path');
 
 const BLOCKED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const WIDGETS = [
-  'model', 'thinking', 'dir', 'branch', 'diff', 'out', 'context', 'cost', 'session',
-  'session-reset', 'weekly', 'weekly-reset', 'method',
+  'model', 'thinking', 'dir', 'branch', 'diff', 'out', 'context', 'session',
+  'session-reset', 'weekly', 'weekly-reset', 'method', 'cost',
 ];
 
 function isObject(value) {
@@ -47,7 +47,8 @@ function defaultStatusline() {
     ],
   });
   const widgets = {};
-  for (const name of WIDGETS) widgets[name] = { on: true };
+  for (const name of WIDGETS) widgets[name] = { on: name !== 'out' };
+  for (const name of ['model', 'thinking']) widgets[name].label = { on: false };
   for (const name of ['model', 'dir', 'branch']) widgets[name].value = { fg: '#f72585' };
   widgets.diff.add = { fg: 'diffgreen' };
   widgets.diff.del = { fg: 'diffred' };
@@ -254,17 +255,17 @@ function statuslineProblems(value, file) {
   return { invalid, unknown };
 }
 
-// Without a widgets map every widget shows in the shipped order. A map is menu and order at once: listed
-// widgets show unless "on": false, missing ones stay off. Every listed entry keeps its widget's defaults
-// and overrides only what it sets.
+// Without a widgets map the shipped selection and order apply. A map is menu and order at once: listed
+// widgets show unless "on": false, also those off by default; missing ones stay off. Every listed entry
+// keeps its widget's other defaults and overrides only what it sets.
 function normalizeStatusline(value) {
   const own = isObject(value) ? value : {};
-  const listed = isObject(own.widgets)
-    ? Object.keys(own.widgets).filter(name => WIDGETS.includes(name) && isObject(own.widgets[name])) : WIDGETS;
+  const map = isObject(own.widgets) ? own.widgets : null;
+  const listed = map ? Object.keys(map).filter(name => WIDGETS.includes(name) && isObject(map[name])) : WIDGETS;
   const widgets = {};
   for (const name of listed) {
-    widgets[name] = merge(DEFAULT_STATUSLINE.widgets[name], isObject(own.widgets) ? own.widgets[name] : null);
-    widgets[name].on = widgets[name].on !== false;
+    widgets[name] = merge(DEFAULT_STATUSLINE.widgets[name], map ? map[name] : null);
+    if (map) widgets[name].on = map[name].on !== false;
   }
   for (const name of WIDGETS) if (!(name in widgets)) widgets[name] = { ...clone(DEFAULT_STATUSLINE.widgets[name]), on: false };
   return {

@@ -2,6 +2,7 @@
 'use strict';
 
 // Sets up or removes the native Codex statusline preset and preserves all other config values and comments.
+// Setup without options keeps an existing list; --defaults replaces it with the preset.
 // Usage: node qatlas-statusline-codex.js setup [--defaults] [--enable a,b] [--disable a,b] [--colors on|off]
 //        node qatlas-statusline-codex.js remove
 // Both accept --config <file> instead of $CODEX_HOME/config.toml.
@@ -13,12 +14,12 @@ const path = require('path');
 const DEFAULT_ITEMS = [
     'model-with-reasoning',
     'project-name',
-    'git-branch',
-    'branch-changes',
     'context-used',
     'used-tokens',
-    'five-hour-limit',
     'weekly-limit',
+    'five-hour-limit',
+    'git-branch',
+    'branch-changes',
     'permissions',
     'approval-mode',
     'context-window-size'
@@ -77,7 +78,6 @@ function parseArgs(argv) {
     if (command === 'remove' && (out.defaults || out.enable.length || out.disable.length || out.colors !== null)) {
         fail('remove accepts only --config');
     }
-    if (command === 'setup' && !out.defaults && !out.enable.length && !out.disable.length) out.defaults = true;
     return out;
 }
 
@@ -272,7 +272,11 @@ try { raw = fs.readFileSync(configFile, 'utf8'); }
 catch (error) { if (error.code !== 'ENOENT') fail(configFile + ' cannot be read: ' + error.message); }
 const state = analyze(raw);
 
-if (args.command === 'setup') {
+const plainSetup = args.command === 'setup' && !args.defaults && !args.enable.length && !args.disable.length && args.colors === null;
+if (plainSetup && state.statusSpans[0]) {
+    console.log('Codex status line already set:\n- kept unchanged in ' + configFile + ': '
+        + (state.existingItems.join(', ') || 'empty list') + '\n- setup --defaults replaces it with the Qatlas preset');
+} else if (args.command === 'setup') {
     // Keep the native list the user had before so that remove can put it back.
     if (state.statusSpans[0] && !fs.existsSync(previousFile)) {
         fs.mkdirSync(path.dirname(previousFile), { recursive: true });
