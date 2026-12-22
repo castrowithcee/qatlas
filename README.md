@@ -54,9 +54,9 @@ vor dem ersten Lauf an, auf jedem Gerät einmal, in `~/.claude/settings.json`:
 "autoCompactWindow": 900000
 ```
 
-Für das gerade gewählte Modell geht es auch mit `/autocompact 900k`, und dieser Wert hat dort Vorrang. Das ist
-keine Voraussetzung. Lange Sitzungen können damit mehr Tokens verbrauchen. Liegt die Grenze unter 600.000, weist
-Qatlas dich einmal je Gerät und bei jedem Start von `qatlas run` darauf hin.
+`/autocompact 900k` hebt die Grenze nur für das gerade gewählte Modell an, eine neue Modellversion fällt auf den
+Standard zurück. Die Anhebung ist keine Voraussetzung. Lange Sitzungen können damit mehr Tokens verbrauchen. Liegt die
+Grenze unter 600.000, weist Qatlas dich einmal je Gerät und bei jedem Start von `qatlas run` darauf hin.
 
 ## Erste Schritte
 
