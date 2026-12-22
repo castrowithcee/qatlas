@@ -109,9 +109,13 @@ function setup() {
   copyRenderer(pluginRoot);
   done.push('renderer and config loader updated at ' + pluginHome);
 
-  settings.statusLine = { type: 'command', command: rendererCommand, refreshInterval: 60 };
+  // An existing Qatlas entry keeps what the user changed in it.
+  settings.statusLine = {
+    type: 'command', command: rendererCommand, refreshInterval: 60,
+    ...(isQatlasEntry(settings.statusLine) ? settings.statusLine : {}),
+  };
   writeSettings(settings);
-  done.push('statusLine with refreshInterval 60 set in ' + settingsFile);
+  done.push('statusLine with refreshInterval ' + settings.statusLine.refreshInterval + ' set in ' + settingsFile);
 
   console.log('Qatlas status line set up:\n- ' + done.join('\n- '));
 }

@@ -819,6 +819,25 @@ function testStatuslineRefresh() {
   assert.strictEqual(rendered.status, 0, rendered.stderr);
   assert.ok(rendered.stdout.includes('proj') && !rendered.stdout.includes('Some Model'), rendered.stdout);
 
+  // A second setup keeps what the user changed, in the statusline block and in the settings entry.
+  settings.statusLine.refreshInterval = 5;
+  write(settingsFile, settings);
+  const block = fs.readFileSync(path.join(f.home, '.qatlas', 'plugins', 'config.json'), 'utf8');
+  assert.strictEqual(runNode(setup, ['setup'], { cwd: f.project, home: f.home }).status, 0);
+  assert.strictEqual(fs.readFileSync(path.join(f.home, '.qatlas', 'plugins', 'config.json'), 'utf8'), block);
+  assert.strictEqual(JSON.parse(fs.readFileSync(settingsFile, 'utf8')).statusLine.refreshInterval, 5);
+
+  // Without a block the shipped selection applies: cost last, out off, no label on the model.
+  const session = JSON.stringify({ model: { display_name: 'Some Model' }, workspace: { current_dir: '/x/proj' },
+    cost: { total_cost_usd: 1 }, context_window: { total_output_tokens: 5000 } });
+  const render = () => spawnSync(process.execPath, [copy], {
+    input: session, env: { ...process.env, HOME: f.home, NO_COLOR: '1', COLUMNS: '' }, encoding: 'utf8',
+  }).stdout;
+  fs.rmSync(path.join(f.home, '.qatlas', 'plugins', 'config.json'));
+  assert.strictEqual(render(), 'Some Model • Dir: proj • Method: API • Costs: 💰$1.00');
+  write(path.join(f.home, '.qatlas', 'plugins', 'config.json'), { format: 1, statusline: { widgets: { out: {} } } });
+  assert.strictEqual(render(), 'Out: 5K', 'A listed widget shows even if it is off by default.');
+
   // A widget listed without its own bar keeps the shipped thresholds: yellow from 30 %.
   write(path.join(f.home, '.qatlas', 'plugins', 'config.json'), { format: 1, statusline: { widgets: { context: {} } } });
   const bar = spawnSync(process.execPath, [copy], {
@@ -852,7 +871,13 @@ function testStatuslineCodex() {
   const own = '# keep me\nmodel = "x"\n\n[tui]\nstatus_line = [\n  "model", # first\n  "git-branch",\n]\n\n[other]\nkey = 1\n';
   write(config, own);
 
+  // Setup without options keeps an existing list; only --defaults replaces it.
   let result = run('setup');
+  assert.strictEqual(result.status, 0, result.stderr);
+  assert.strictEqual(fs.readFileSync(config, 'utf8'), own);
+  assert.strictEqual(fs.existsSync(previous), false);
+
+  result = run('setup', '--defaults');
   assert.strictEqual(result.status, 0, result.stderr);
   let text = fs.readFileSync(config, 'utf8');
   assert.ok(text.startsWith('# keep me\nmodel = "x"\n') && text.endsWith('[other]\nkey = 1\n'), text);
