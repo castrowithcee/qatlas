@@ -10,11 +10,13 @@ description: >
 | **qatlas goal [Idee, Task oder Datei] [--check]** | Klärt im Gespräch eine Idee, ein Vorhaben oder ein neues Feature zu einem Ziel mit beantworteten Fragen oder verwirft es. Mit `--check` bewerten vorab mehrere unabhängige Subagents die Idee aus verschiedenen Blickwinkeln, und du entscheidest, ob sie weiterverfolgt wird. |
 | **qatlas shape [Datei, Task oder Backlog]** | Hält bestätigtes Wissen aus dem Gesprächskontext oder einer Datei fest, bespricht einzeln an jedem Task, was an ihm offen ist, und schneidet kleine, ausführungsreife Tasks zu. Mit einem Task oder `backlog [Scope]` übernimmt es das Backlog Refinement: schärft Entwürfe und Issues ohne Status, schneidet offene Epics weiter und repariert die Queue. |
 | **qatlas run [Scope] [--limit <n\|0>]** | Arbeitet bis zu vier unabhängige Pakete als Subagents ab und zieht nach, was im Lauf ausführbar wird, neue Tasks aus eigenen Funden auch darüber hinaus. `--limit <n>` erlaubt bis zu `n` Pakete im ganzen Lauf, auch mit Funden, `--limit 0` hebt die Grenze auf. Gleichzeitig arbeiten höchstens so viele, wie `run.parallel` erlaubt, ohne Angabe sechs. |
-| **qatlas review [Scope]** | Geht konkrete Erprobungen Schritt für Schritt durch und klärt Entscheidungen einzeln. |
+| **qatlas review** | Knüpft in einer neuen Session an die letzte an, ohne sie zu laden: nach einem Lauf mit dessen offenen Punkten, sonst mit dem Stand des Gesprächs, jeweils mit dem nächsten Schritt. |
+| **qatlas review [Backlog oder Task]** | Geht die Tasks durch, die auf `review` stehen: Erprobungen Schritt für Schritt, Entscheidungen einzeln. Mit `backlog [Scope]` alle des Scopes, mit einem Task nur diesen. |
 | **qatlas-work goal [Idee, Aufgabe oder Datei]** | Klärt im Gespräch ein Vorhaben ohne Code-Plattform: Ergebnis, Empfänger, Material, Vorgaben und Frist. |
 | **qatlas-work shape [Datei, Aufgabe oder Backlog]** | Schneidet das Geklärte in Aufgaben, so gegliedert, wie dein Planungssystem es vorsieht. |
 | **qatlas-work run [Scope]** | Arbeitet die ausführbaren Aufgaben ab, Ketten der Reihe nach und Unabhängiges parallel, ohne Grenze für ihre Zahl. |
-| **qatlas-work review [Scope]** | Legt einzeln vor, was nur du entscheiden, ansehen oder tun kannst. |
+| **qatlas-work review** | Knüpft in einer neuen Session an die letzte an, ohne sie zu laden: nach einem Lauf mit dessen offenen Punkten, sonst mit dem Stand des Gesprächs. |
+| **qatlas-work review [Backlog oder Aufgabe]** | Legt aus den Aufgaben auf `review` einzeln vor, was nur du entscheiden, ansehen oder tun kannst. |
 | **qatlas-core init** | Richtet Git-Repo, Projektzustand, Projektanweisungen und Library ein. |
 | **qatlas-core doctor** | Prüft Abhängigkeiten, Scaffold und Library, ohne etwas zu reparieren. |
 | **qatlas-core migrate [library]** | Übernimmt den Wissensraum eines Projekts oder die Library in das gültige Layout, ohne Inhalt zu löschen. |

@@ -93,7 +93,7 @@ Sicherheitsrisiko nennst du nur im Abschluss, wenn das Planungssystem nicht bele
 Schließe mit der Ankerzeile und danach, je nur wenn vorhanden:
 
 - **Erledigt:** je Aufgabe Thema und Ort des Ergebnisses.
-- **Bei dir:** je Übergabe Thema und was du tun sollst, mit dem Hinweis auf `review`.
+- **Bei dir:** je Übergabe Thema und was du tun sollst, mit dem Hinweis auf `qatlas-work review backlog`.
 - **Wartet:** je Aufgabe Thema und was fehlt.
 - **Nicht begonnen:** je Aufgabe Thema und Grund.
 - **Angenommen:** jede eigene oder von einem Worker gemeldete Annahme, deren Umkehr etwas ändern würde, mit

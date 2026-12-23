@@ -59,9 +59,16 @@ ansteht, oft mehrere nacheinander in derselben Session, etwa `shape` direkt nach
 `shape`. Ob ein Modus in einer neuen Session startet, entscheidest du. Keiner startet von selbst einen anderen.
 `goal` ist optional, und ein Thema kannst du jederzeit im Gespräch besprechen, auch ohne Modus.
 
-`qatlas review` legt einzeln vor, was nur der Nutzer
-entscheiden, erproben oder tun kann, bei einer Erprobung Schritt für Schritt mit Ort und erwartetem Ergebnis,
-hält die Antwort fest und setzt den Status. Es setzt nichts um und integriert nichts.
+`qatlas review` ist der Einstieg in eine neue Session, etwa nach `/clear` oder am nächsten Tag: Es knüpft an die
+letzte Session des Projekts an, ohne sie zu laden. Endete darin ein Lauf, zeigt es, was von ihm nach heutigem Stand
+noch offen ist, sonst, worum es ging, was entschieden ist und was offen blieb. Danach empfiehlt es den nächsten
+Schritt, und du arbeitest direkt weiter. Grundlage ist der Verlauf, den dein Agent-Host auf diesem Gerät speichert:
+In Codex ist es also die letzte Session von Codex, in Claude Code die von Claude Code.
+
+`qatlas review backlog` geht die Tasks durch, die auf `review` stehen, und `qatlas review <Task>` genau einen:
+Es legt einzeln vor, was nur du entscheiden, erproben oder tun kannst, bei einer Erprobung Schritt für Schritt
+mit Ort und erwartetem Ergebnis, hält die Antwort fest und setzt den Status. Keine der Formen setzt etwas um oder
+integriert etwas.
 
 ## Arbeit ohne Code-Plattform
 
@@ -75,7 +82,8 @@ Projektart.
 - `qatlas-work run` arbeitet ohne Pull Request und ohne Prüfung am Commit. Aufgaben, die aufeinander aufbauen,
   laufen der Reihe nach, Unabhängiges läuft parallel. In einem Git-Repo sichert der Lauf jede Aufgabe als
   eigenen Commit und pusht nichts. Ohne Git arbeitet er ohne Rücknahme.
-- `qatlas-work review` legt einzeln vor, was nur du entscheiden, ansehen oder tun kannst.
+- `qatlas-work review` knüpft an die letzte Session an. `qatlas-work review backlog` legt aus den
+  Aufgaben auf `review` einzeln vor, was nur du entscheiden, ansehen oder tun kannst.
 
 Der lokale Backlog trägt `qatlas-work`. Der Lauf von `qatlas` braucht ein anderes Planungssystem.
 

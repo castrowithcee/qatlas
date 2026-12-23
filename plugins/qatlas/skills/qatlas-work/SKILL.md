@@ -2,8 +2,8 @@
 name: qatlas-work
 description: >
   Startet auf ausdrücklichen Aufruf einen der zweckgebundenen Qatlas-Modi für Arbeit: ein Vorhaben klären,
-  in Aufgaben schneiden, Aufgaben eigenständig ausführen und Übergaben an den Menschen abschließen. Ohne Modus nur die
-  Modus-Karte zeigen. Nie automatisch starten.
+  in Aufgaben schneiden, Aufgaben eigenständig ausführen, an die letzte Session anknüpfen und Übergaben an
+  den Menschen abschließen. Ohne Modus nur die Modus-Karte zeigen. Nie automatisch starten.
 disable-model-invocation: true
 argument-hint: "[goal|shape|run|review] [idea|task|file|backlog]"
 ---
@@ -28,7 +28,7 @@ Modus, beide vollständig. Die Modusdatei nennt jeden weiteren Block und wann du
 - **`goal`:** [Vorhaben klären](modes/goal/work-goal.md).
 - **`shape`:** [In Aufgaben schneiden](modes/shape/work-shape.md).
 - **`run`:** [Aufgaben ausführen](modes/run/work-run.md).
-- **`review`:** [Übergaben abschließen](modes/review/work-review.md).
+- **`review`:** [An die letzte Session anknüpfen, Übergaben abschließen](modes/review/work-review.md).
 
 ## Ohne Modus
 
@@ -42,5 +42,5 @@ Du musst einen Modus wählen. Einige Beispiele:
 - `qatlas-work goal [Idee, Aufgabe oder Datei]`
 - `qatlas-work shape [Datei, Aufgabe oder Backlog]`
 - `qatlas-work run [Scope]`
-- `qatlas-work review [Scope]`
+- `qatlas-work review [Backlog oder Aufgabe]`
 ```

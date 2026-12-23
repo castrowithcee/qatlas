@@ -1,87 +1,83 @@
 ---
 description: >
-  Eigenständiger Einstieg für offene Übergaben an den Nutzer: legt jede Entscheidung, Erprobung oder Handlung
-  aus dem Task als Karte vor, hält die Antwort fest und setzt den Status, ohne umzusetzen oder zu
-  integrieren.
+  Einstieg in einer neuen Session: knüpft an die letzte Session des Projekts an, ohne sie zu laden, nach einem
+  Lauf mit dessen Abschluss, sonst mit dem Stand des Gesprächs, und nennt den nächsten Schritt. Mit backlog oder
+  einem Task schließt er Übergaben ab.
 ---
 
-# Übergaben abschließen
+# An die letzte Session anknüpfen
 
-Lege dem Nutzer vor, was nur er entscheiden, erproben oder tun kann, und halte seine Antwort fest. Schreibe
-jede Karte so, dass er dafür keinen Task suchen oder lesen muss.
+Bringe den Nutzer in einer neuen Session dorthin zurück, wo die letzte aufgehört hat: was offen ist, was er klären
+oder tun muss und wie es am besten weitergeht. Er hat die alte Session verlassen, weil es teuer wäre, sie erneut
+zu laden. Halte deshalb klein, was du daraus liest.
 
 ## Aufruf
 
-Nimm bei `review [Scope]` einen Task, ein Projekt oder ohne Scope alle offenen Übergaben des maßgeblichen
-Planungssystems. `review` kennt keine Flags und ändert gesperrte Projektdokumentation nur nach dem gemeinsamen Vertrag.
-Lies den aktuellen Stand, ändere Status und Entscheidungen im maßgeblichen Planungssystem und lege am
-vollständigen Ende einen lokalen Sammelcommit an. Setze nichts um, starte keine Worker und keine technischen
-Tests, integriere nichts, löse keine externe Wirkung aus und pushe nichts.
+- **Ohne Scope:** die letzte Session, wie in dieser Datei beschrieben.
+- **`review backlog [Scope]`** und **`review <eindeutiger Task>`:** Schließe Übergaben nach [Übergaben
+  abschließen](option-backlog.md) ab. Die Abschnitte nach „Aufruf“ gelten dann nicht. Nach `review` ist das Wort
+  `backlog` ein reservierter Scope. Nennt der Aufruf einen anderen Scope, etwa ein Projekt, gilt er wie
+  `review backlog <Scope>`.
+
+`review` kennt keine Flags und führt selbst nichts aus: Setze nichts um, starte keine Worker, integriere nichts,
+löse keine externe Wirkung aus und pushe nichts.
 
 ## Leseliste
 
-Die Blöcke wiederholen nichts aus dieser Datei und nichts voneinander: Was du nicht liest, fehlt in diesem
-Lauf. Lies jeden vollständig zum genannten Zeitpunkt:
-
-1. **Vor dem ersten Schritt:** [die Backlog-Norm](../../../qatlas-core-backlog/SKILL.md).
-2. **Vor der ersten Übergabe:** [Entscheidungen vorlegen](../../references/playbook-decision-card.md).
-3. **Vor dem Sammelcommit:** [die Git-Norm](../../../qatlas-core-git/SKILL.md) und ihre
+1. **Vor dem ersten Schritt:** [Letzte Session lesen](../../../qatlas-core-navigation/references/last-session.md).
+2. **Vor dem Abgleich mit dem Planungssystem:** [die Backlog-Norm](../../../qatlas-core-backlog/SKILL.md).
+3. **Vor der Ausgabe nach einem Lauf:** [der Abschlussblock](../../references/playbook-closing-block.md).
+4. **Vor der ersten offenen Entscheidung:** [Entscheidungen vorlegen](../../references/playbook-decision-card.md),
+   hier nur für die Formulierung und das Festhalten der Antworten. Die Ausgabe ersetzt die Karten.
+5. **Vor einem Commit:** [die Git-Norm](../../../qatlas-core-git/SKILL.md) und ihre
    [Commit-Referenz](../../../qatlas-core-git/references/playbook-commit.md).
 
-## Queue aufbauen
+## Stand ermitteln
 
-1. Bestimme das Planungssystem und den gewählten Scope.
-2. Baue die Queue aus den Tasks in `review`. Lass keine Entwürfe reifen und ändere keinen Task mit laufendem
-   Worker.
-3. Nimm jede Übergabe aus dem aktuellen Eintrag ihres Tasks, wie die Backlog-Norm sie verlangt. Ergänze
-   nichts aus Diff, Verlauf oder eigener Deutung und frage nichts, was der Eintrag schon klärt. Fehlt eine
-   Angabe, die der Nutzer für seine Antwort braucht, nenne sie auf der Karte als Lücke.
-4. Prüfe bei Git Root, Branch, Upstream, Worktrees und Status. Ein neues Review startet sauber. Eine
-   Fortsetzung führt nur den eindeutig zugewiesenen Entscheidungs-Diff fort.
-5. Ordne jede Übergabe ein. Eine **Erprobung** gibt es nur, wenn es ein konkretes Ergebnis gibt, das der
-   Nutzer ansehen, ausführen oder ausprobieren muss. Alles andere ist eine Entscheidung oder Nutzeraktion.
-6. Nenne nur die Anzahl der Tasks in der Queue und lege dann jeweils eine Karte vor.
+1. Bestimme die letzte Session und ob in ihr ein Lauf zu Ende ging, erkennbar am Aufruf von `qatlas-run.js` mit
+   `close`. Suche danach in den Rohdaten des Verlaufs, weil das herausgezogene Gespräch keine Werkzeugaufrufe
+   enthält, und gib nur aus, ob und wann es ihn gibt.
+2. **Mit Lauf:** Hole den gespeicherten Abschluss mit `node
+   <plugin-root>/skills/qatlas/modes/run/scripts/qatlas-run.js report --repo <repo-root> --closing` und lies aus
+   dem Verlauf nur, was der Nutzer und du danach noch besprochen haben. Lautet die Ausgabe `{"closing":null}`, nimm
+   den Abschluss aus dem Verlauf.
+3. **Ohne Lauf:** Ziehe das Gespräch heraus. Hat die Session einen Lauf begonnen, aber nicht beendet, gehört das
+   zum Offenen.
+4. **Kein Verlauf:** Nimm den gespeicherten Abschluss des letzten Laufs und sage, dass er nicht aus der letzten
+   Session stammen muss. Gibt es auch ihn nicht, sage das in einem Satz, gib nur noch die Zeile zum Backlog aus
+   „Ausgeben“ aus und ende.
+5. Gleiche jeden offenen Punkt mit dem heutigen Stand ab: einen Punkt mit Task an dessen aktuellem Eintrag, jeden
+   anderen an der Stelle, die er nennt, etwa einer Datei, einem Commit oder einem Branch. Lies nur, was die offenen
+   Punkte nennen.
+   - **Erledigt:** Lass den Punkt weg, wenn er selbst entschieden oder umgesetzt ist. Ein geschlossener Task
+     erledigt eine Annahme nicht: Sie bleibt, bis der Nutzer sich zu ihr geäußert hat.
+   - **Verändert:** Formuliere ihn nach dem heutigen Stand. Der aktuelle Eintrag geht dem Abschluss und dem
+     Verlauf vor.
+   - **Nicht prüfbar:** Behalte ihn und sage, dass sein heutiger Stand offen ist.
 
-## Erprobung durchführen
+## Ausgeben
 
-Nimm die Schritte der Erprobung aus der Übergabe: was sich geändert hat, wo es sich zeigt und woran sich
-Erfolg zeigt. Lege nur vor, was der Nutzer sehen oder beurteilen muss. Er wiederholt nicht, was Maschinen
-belegt haben.
+Beginne mit der Ankerzeile aus Projekt, `review`, Zeitpunkt der letzten Session und Stand, etwa `shop-api · review ·
+letzte Session gestern 18:40 · 2 Entscheidungen offen`.
 
-Lege die Erprobung zuerst als Karte vor, deren Entscheidung ist, ob sie jetzt läuft: `Jetzt erproben` mit Anzahl
-und Ort der Schritte oder `Überspringen`, wonach der Task unverändert in `review` bleibt. Zeige nach `Jetzt
-erproben` jeweils einen Schritt, als normalen Text und nie in einem Code-Block:
+- **Nach einem Lauf:** Sage in höchstens zwei Sätzen, was er erreicht hat, und stelle dann nach dem Aufbau des
+  Abschlussblocks nur die Fragen `Entscheiden`, `Prüfen`, `Angenommen`, `Festhalten`, `Handeln`, `Risiken` und
+  `Verbesserungen`, jede nur mit dem, was der Abgleich übrig lässt. `Nicht gepusht` nennst du, solange es zutrifft.
+- **Nach einem Gespräch:** Sage in höchstens drei Sätzen, worum es ging und wie weit ihr wart. Nenne danach, was
+  entschieden ist, soweit es für das Weitere zählt, und nummeriert, was offen ist, eine Entscheidung mit deiner
+  Empfehlung. Bewerte das Gespräch nicht.
+- **Wie geht es weiter?** Empfiehl zum Schluss genau einen nächsten Schritt mit seinem Grund, bei einem Modus in
+  der Form, in der der Nutzer ihn aufruft. Leite ihn aus dem Offenen ab, sonst aus der Übersicht des
+  Planungssystems. Warten offene Entscheidungen, ist ihre Beantwortung der Schritt, mit dem, was
+  danach möglich wird. Starte ihn nicht. Ergibt sich keiner, lass ihn weg.
+- **Backlog:** Stehen weitere Tasks auf `review`, die du nicht genannt hast, schließe mit einer Zeile, die ihre Zahl
+  und den Aufruf `qatlas review backlog` nennt. Lies dafür nur die Übersicht.
 
-```markdown
-**Erprobung 1/2:** <was erprobt wird, in einem Satz>
+Ist nichts mehr offen, sage nur, worum es ging und dass alles erledigt ist, und nenne den nächsten Schritt und die
+Zeile zum Backlog.
 
-- **Wo:** <genauer Pfad, URL, Befehl oder Ansicht, direkt nutzbar>
-- **Tun:** <die eine Aktion>
-- **Erwartet:** <das beobachtbare Ergebnis>
+## Weiterarbeiten
 
-Antwort: ok, die Abweichung beschreiben oder überspringen.
-```
-
-- Ein Schritt ist eine Aktion mit einem beobachtbaren Ergebnis. Fasse zusammen, was der Nutzer in einem
-  Zug erproben kann. Er trägt keinen Hintergrund und keine Auswertung des Laufs.
-- Nach `ok` folgt der nächste Schritt ohne Zwischenbericht.
-- Nach einem Überspringen bleibt der Task unverändert in `review` und du gehst zum nächsten Task. Behandle
-  jede andere Nachricht zuerst und setze die Erprobung dann fort oder beende sie, wie es nötig ist.
-- Halte eine Abweichung kurz mit erwartetem und beobachtetem Ergebnis fest und frage nur, wenn sie sonst
-  nicht nachvollziehbar wäre. Führe weitere Schritte des Tasks nur aus, wenn sie trotz der Abweichung
-  sinnvoll bleiben.
-
-## Abschluss
-
-Halte jede Antwort und jedes Erprobungsergebnis so fest, wie es das Vorlegen von Entscheidungen beschreibt. Was du
-im Planungssystem festhältst, gilt sofort. Für geänderte Dateien des Repos legst du keinen Zwischencommit an
-und prüfst nach jeder Antwort, dass der ausgecheckte Branch nicht von jemand anderem geändert wurde. Erst wenn
-jede Übergabe der Ausgangs-Queue abgeschlossen oder übersprungen ist, lege das Dauerhafte aus dem Gespräch,
-das noch eine Bestätigung braucht, nach dem gemeinsamen Vertrag als eine letzte Karte vor. Prüfe dafür auch
-[Fragen ans Projekt](../../references/project-questions.md) gegen die Antworten des Nutzers und nimm den
-Vorschlag auf, eine Wirkung aus dem Fokus einer vorhandenen `.qatlas-brain/ROADMAP.md` zu streichen, für die
-weder offene Tasks noch ein Epic bestehen. Die Karte hat
-nummerierte Punkte statt Optionen, beantwortbar mit den Nummern, einer Korrektur oder einer Ablehnung. Lies danach den vollständigen Diff und lege nach der
-Git-Norm genau einen lokalen Sammelcommit pro betroffenem Repo an. Der ausdrückliche Aufruf ersetzt
-die vorherige Zustimmung zu seiner Nachricht. Zeige danach Nachricht und ID. Bei offenem Rest oder vorzeitigem
-Ende committest du diese Dateien nicht. Pushe nichts.
+Mit der Ausgabe ist `review` beendet, und das Gespräch geht normal weiter: Folge dem, was der Nutzer als Nächstes
+verlangt. Beantwortet er einen offenen Punkt, halte die Antwort nach „Antworten in diesem Chat“ im Abschlussblock
+fest.
