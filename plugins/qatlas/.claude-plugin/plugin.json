@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "qatlas",
   "displayName": "Qatlas",
-  "version": "5.25.0",
+  "version": "5.26.0",
   "description": "Qatlas verbindet passiven Sessionkontext und Projektzustand mit zwei Skills ausdrücklich gestarteter, zweckgebundener Modi für Zielklärung, Zuschnitt, Ausführung und Review, einem für Softwareentwicklung und einem für andere Arbeit, sowie Kernverwaltung.",
   "author": { "name": "Qatlas", "url": "https://github.com/castrowithcee" },
   "homepage": "https://github.com/castrowithcee/qatlas",
