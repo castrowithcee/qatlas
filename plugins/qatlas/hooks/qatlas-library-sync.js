@@ -2,7 +2,8 @@
 'use strict';
 
 // Exchanges the commits of the user library ~/qatlas/ with its upstream (library.sync) and keeps the access of the
-// hosts to its skills up to date (library.skills). Both are off by default.
+// hosts to its skills up to date (library.skills). Both are off by default; skills that no host reaches because of
+// that are reported once per device.
 //
 // start  SessionStart, in the background: fetch, merge, push what is left, then sync the skills.
 // stop   Stop, in the background: push what is new, without any network access when nothing is.
@@ -199,8 +200,19 @@ function exchange(event, { commit: commits, sync }) {
 }
 
 function skills({ enable }) {
-  if (!enable) return;
-  const { problems } = require('../scripts/qatlas-skill.js').syncLibrary();
+  const { syncLibrary } = require('../scripts/qatlas-skill.js');
+  if (!enable) {
+    if (readJson(SEEN).access) return;
+    const { done, problems } = syncLibrary({ write: false });
+    if (done.length + problems.length) {
+      note('access', 'The hosts on this device do not reach every skill under ~/qatlas/skills/ in its current state, as '
+        + 'the access is not switched on. Ask the user whether to set it up. This comes only once per device.');
+    }
+    return;
+  }
+  // Whoever had it on knows it: switching it off later is no reason for a note.
+  keep('access', 'on');
+  const { problems } = syncLibrary();
   if (problems.length) note('skills', 'Not every skill of the library has its access on this device:\n' + problems.join('\n'));
   else settle('skills');
 }
@@ -234,7 +246,7 @@ function main(event, value) {
   if (event === '--approve') return approve(value);
   if (event === 'notes') { notes(); return 0; }
   const { library } = readConfig();
-  if (library.sync === 'off' && !(event === 'start' && library.skills.enable)) return 0;
+  if (library.sync === 'off' && !(event === 'start' && fs.existsSync(path.join(LIBRARY, 'skills')))) return 0;
   locked(() => {
     try { exchange(event, library); } finally { if (event === 'start') skills(library.skills); }
     return true;

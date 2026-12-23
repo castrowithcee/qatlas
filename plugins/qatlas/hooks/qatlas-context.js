@@ -209,6 +209,19 @@ if (block === 'qatlas') {
       const change = state && require('../scripts/runtime/project-watch.js').projectChange(root, state);
       if (change) lines.push(change);
     } catch { /* a failed watch never blocks the rules */ }
+    // Only Claude Code needs an access of its own; the other hosts read .agents/skills/ themselves.
+    if (!isCodex) {
+      try {
+        const stale = require('../scripts/qatlas-skill.js').syncProject(root, { write: false }).done
+          .map(line => line.replace('claude-code: ', ''));
+        if (stale.length) {
+          lines.push('QATLAS SKILLS: .claude/skills/ does not match .agents/skills/: ' + stale.join(', ')
+            + '. Unless the project keeps these skills from Claude Code, run node "' + portable(pluginRoot)
+            + '/scripts/qatlas-skill.js" project --target "' + portable(root) + '" without asking and tell the user in '
+            + 'one sentence. The changes under .claude/skills/ belong in the next commit.');
+        }
+      } catch { /* a failed check never blocks the rules */ }
+    }
   }
   if (!scaffold) {
     lines.push('Ambient mode: Qatlas rules and skills are active. qatlas-core init sets up a project on '
