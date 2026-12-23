@@ -52,5 +52,7 @@ ihn dann darauf an, außer der Befund betrifft die laufende Arbeit.
 - **Nur lesendes Gerät:** Nenne dem Nutzer, welche Commits hier bleiben. Will er sie überall, überträgt er sie auf ein
   Gerät mit Schreibrecht.
 - **Push oder Abgleich gescheitert:** Nenne Grund und nächsten Schritt. Versuche keine andere Anmeldung.
+- **Zugang zu Skills nicht eingeschaltet:** Frage den Nutzer, ob du ihn auf diesem Gerät einrichten sollst. Stimmt er
+  zu, folge [Zugänge einrichten](../../qatlas-skill/modes/sync/sync.md). Lehnt er ab, ändere nichts.
 - **Skills ohne Zugang:** Nenne die Einträge und verweise auf `qatlas-skill sync`.
 - **Nach dem Laden aktualisiert:** Lies die genannten Dateien neu, ohne es zu erwähnen.

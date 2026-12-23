@@ -54,7 +54,7 @@ Der Block gilt nur nutzerweit und nur auf diesem Gerät. Ein ungültiger Wert sc
 |---|---|
 | `library.commit` | `true` committet am Ende jeder Antwort und beim Sessionstart, was sich in der Library `~/qatlas/` geändert hat, `false` nicht, Standard `true` |
 | `library.sync` | `full` holt beim Sessionstart vom Remote und pusht neue Commits am Ende einer Antwort, `read` holt nur, `off` macht beides nicht, Standard `off`. Ohne eingerichteten Upstream geschieht nichts |
-| `library.skills.enable` | `true` gleicht beim Sessionstart die Zugänge der Hosts zu den Skills unter `~/qatlas/skills/` ab, Standard `false`. Schalte es nur über `qatlas-skill sync` ein, das vorher die Hosts prüft |
+| `library.skills.enable` | `true` gleicht beim Sessionstart die Zugänge der Hosts zu den Skills unter `~/qatlas/skills/` ab, `false` meldet nur einmal je Gerät, wenn ein Host sie nicht erreicht, Standard `false`. Schalte es nur über `qatlas-skill sync` ein, das vorher die Hosts prüft |
 | `library.skills.exclude` | Liste der Skills, die auf diesem Gerät keinen Zugang bekommen |
 
 Lies [Library abgleichen](library-sync.md), bevor du ein Remote einrichtest, `library.sync` änderst oder eine Meldung
