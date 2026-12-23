@@ -4,8 +4,8 @@ description: >
   Projektwissen gezielt erschließen, sobald eine Aufgabe Kontext aus dem Repo braucht: Einstieg über
   AGENTS.md und deren Lesebedingungen, die reservierten Dateien PROJECT.md, ROADMAP.md, PLANNING.md,
   CONVENTIONS.md, ARCHITECTURE.md, TESTING.md, CONTRIBUTING.md und OPERATIONS.md, Scope-READMEs und
-  FRAMEWORK.md, Suche über Frontmatter, Memory und Planungssystem lesen. Nicht zum Anlegen, Ändern oder
-  Verschieben von Dateien.
+  FRAMEWORK.md, Suche über Frontmatter, Memory und Planungssystem lesen. Ebenso, wenn der Nutzer an die letzte
+  oder eine frühere Session anknüpfen will. Nicht zum Anlegen, Ändern oder Verschieben von Dateien.
 ---
 
 # qatlas-core-navigation
@@ -67,3 +67,4 @@ Erlaubnis gilt er nur, wenn die Quelle sie ausdrücklich für genau diesen Gegen
 Lies die Referenz des Vorgangs vollständig vor dem Vorgang:
 
 - Memory und Planungssystem: [Projektzustand lesen](references/project-state.md)
+- Verlauf einer früheren Session: [Letzte Session lesen](references/last-session.md)

@@ -1,44 +1,63 @@
 ---
 description: >
-  Offene Übergaben an den Nutzer abschließen: jede Entscheidung, Durchsicht oder Handlung aus der Aufgabe als
-  Karte vorlegen, die Antwort festhalten und den Status setzen, ohne auszuführen.
+  Einstieg in einer neuen Session: knüpft an die letzte Session des Projekts an, ohne sie zu laden, nach einem
+  Lauf mit dessen Abschluss, sonst mit dem Stand des Gesprächs, und nennt den nächsten Schritt. Mit backlog oder
+  einer Aufgabe schließt er Übergaben ab.
 ---
 
-# Übergaben abschließen
+# An die letzte Session anknüpfen
 
-Lege dem Nutzer vor, was nur er entscheiden, ansehen oder tun kann, und halte seine Antwort fest.
+Bringe den Nutzer in einer neuen Session dorthin zurück, wo die letzte aufgehört hat: was offen ist, was er klären,
+ansehen oder tun muss und wie es am besten weitergeht. Er hat die alte Session verlassen, weil es teuer wäre, sie
+erneut zu laden. Halte deshalb klein, was du daraus liest.
 
 ## Aufruf
 
-Nimm bei `review [Scope]` eine Aufgabe, ein Vorhaben oder ohne Scope alle Aufgaben in `review`. Lies vor dem
-ersten Schritt vollständig [die Backlog-Norm](../../../qatlas-core-backlog/SKILL.md). Führe nichts aus,
-löse keine Außenwirkung aus und lass keine Entwürfe reifen.
+- **Ohne Scope:** die letzte Session, wie in dieser Datei beschrieben.
+- **`review backlog [Scope]`** und **`review <eindeutige Aufgabe>`:** Schließe Übergaben nach [Übergaben
+  abschließen](work-option-backlog.md) ab. Die Abschnitte nach „Aufruf“ gelten dann nicht. Nach `review` ist das
+  Wort `backlog` ein reservierter Scope. Nennt der Aufruf einen anderen Scope, etwa ein Vorhaben, gilt er wie
+  `review backlog <Scope>`.
 
-## Ablauf
+In jeder Form gilt: Lies vollständig [die Backlog-Norm](../../../qatlas-core-backlog/SKILL.md), bevor du das
+Planungssystem liest oder änderst. Führe nichts aus und löse keine Außenwirkung aus.
 
-1. Nimm jede Übergabe aus dem aktuellen Eintrag ihrer Aufgabe. Ergänze nichts aus eigener Deutung und frage
-   nichts, was der Eintrag schon klärt. Fehlt eine Angabe, die der Nutzer für seine Antwort braucht, nenne
-   sie auf der Karte als Lücke.
-2. Nenne die Zahl der Übergaben und lege dann eine Karte nach der anderen vor.
-3. Für eine **Durchsicht**, bei der der Nutzer ein Ergebnis ansehen muss, ersetzt diese Form die Optionen:
+## Stand ermitteln
 
-   ```markdown
-   **<Thema>, Durchsicht 1/3**
+1. Lies vollständig [Letzte Session lesen](../../../qatlas-core-navigation/references/last-session.md), bestimme
+   danach die letzte Session und ziehe ihr Gespräch heraus. Ging darin ein Lauf zu Ende, genügen sein Abschluss und
+   was danach noch besprochen wurde.
+2. Gibt es keinen Verlauf, sage das in einem Satz, gib nur noch die Zeile zum Backlog aus „Ausgeben“ aus und ende.
+3. Gleiche jeden offenen Punkt mit dem heutigen Stand ab: an der Aufgabe oder am Ort, den er nennt. Lies nur, was
+   die offenen Punkte nennen. Lass weg, was selbst entschieden oder ausgeführt ist, und formuliere
+   Verändertes nach dem heutigen Stand. Eine Annahme bleibt, bis der Nutzer sich zu ihr
+   geäußert hat, auch wenn ihre Aufgabe geschlossen ist. Was du nicht prüfen kannst, behältst du und sagst es dazu.
 
-   - **Wo:** <vollständiger Pfad oder volle Adresse>
-   - **Ansehen:** <worauf es ankommt, in einem Satz>
+## Ausgeben
 
-   Antwort: ok, die Änderung beschreiben oder überspringen.
-   ```
+Beginne mit der Ankerzeile, etwa `messe-2027 · review · letzte Session gestern 18:40 · 2 Übergaben offen`. Sage in
+höchstens drei Sätzen, worum es ging und was erreicht ist. Nenne danach, was entschieden ist, soweit es für das
+Weitere zählt, und fortlaufend nummeriert, was offen ist, damit der Nutzer mit der Nummer antworten kann:
 
-4. Nach `ok` ist die Aufgabe `done`, wenn sonst nichts offen ist. Eine gewünschte Änderung trägst du als
-   konkrete Korrektur in die Aufgabe ein und setzt sie auf `ready`. Übersprungenes bleibt unverändert in
-   `review`.
+- **Bei dir:** je Übergabe das Problem oder Ergebnis mit Ort und was der Nutzer entscheiden, ansehen oder tun soll,
+  bei einer Entscheidung mit Empfehlung und Grund.
+- **Angenommen:** je Annahme eines Laufs Thema, Grund und die Folge, wenn der Nutzer sie zurücknimmt.
+- **Dauerhaft:** je Punkt, der noch eine Bestätigung braucht, sein Wortlaut und seine Zieldatei.
+- **Wartet:** je Aufgabe Thema und was fehlt.
 
-## Abschluss
+Was leer ist, entfällt. Empfiehl zum Schluss genau einen nächsten Schritt mit seinem Grund, bei einem Modus in der
+Form, in der der Nutzer ihn aufruft. Leite ihn aus dem Offenen ab, sonst aus der Übersicht des Planungssystems,
+und lass ihn weg, wenn sich keiner ergibt. Starte ihn nicht. Stehen weitere Aufgaben auf `review`, die du nicht genannt
+hast, schließe mit einer Zeile, die ihre Zahl und den Aufruf `qatlas-work review backlog` nennt. Lies dafür nur die
+Übersicht.
 
-Lege, sobald jede Übergabe beantwortet oder übersprungen ist, das Dauerhafte fürs Projekt, das noch eine
-Bestätigung braucht, als letzte Karte mit nummerierten Punkten vor. Dazu gehört der Vorschlag, eine Wirkung aus
-dem Fokus einer vorhandenen `.qatlas-brain/ROADMAP.md` zu streichen, für die weder offene Aufgaben noch ein
-Epic bestehen. Hat der Lauf Dateien in einem Git-Repo geändert, lege nach [der
-Git-Norm](../../../qatlas-core-git/SKILL.md) genau einen lokalen Commit darüber an. Pushe nichts.
+Ist nichts mehr offen, sage nur, worum es ging und dass alles erledigt ist, und nenne den nächsten Schritt und die
+Zeile zum Backlog.
+
+## Weiterarbeiten
+
+Mit der Ausgabe ist `review` beendet, und das Gespräch geht normal weiter: Folge dem, was der Nutzer als Nächstes
+verlangt. Beantwortet er einen offenen Punkt, arbeite die Antwort sofort an ihrem inhaltlichen Platz in die Aufgabe
+ein, setze den Status nach der Backlog-Norm und trage Bestätigtes fürs Projekt in seine Zieldatei ein. Hast du
+dabei Dateien in einem Git-Repo geändert, lege nach [der Git-Norm](../../../qatlas-core-git/SKILL.md) einen lokalen
+Commit darüber an und pushe nichts.

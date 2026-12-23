@@ -1,8 +1,8 @@
 ---
 description: >
-  Gemeinsamer Abschluss von run und shape im Chat als Antworten auf feste Fragen: was sich geändert hat,
-  was der Nutzer entscheiden, ausprobieren, bestätigen oder tun muss, was neu, riskant oder zu lang ist und
-  was sich verbessern lässt, dazu Kennzahlen und ungepushte Commits.
+  Gemeinsamer Abschluss von run und shape im Chat und Aufbau der Ausgabe von review als Antworten auf feste
+  Fragen: was sich geändert hat, was der Nutzer entscheiden, ausprobieren, bestätigen oder tun muss, was neu,
+  riskant oder zu lang ist und was sich verbessern lässt, dazu Kennzahlen und ungepushte Commits.
 ---
 
 # Abschlussblock
