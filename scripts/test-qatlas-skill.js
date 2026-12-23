@@ -247,14 +247,79 @@ function testCheck() {
   assert.strictEqual(f.run(script, ['nothing']).status, 1);
 }
 
+// No note without a reason: no skills, all of them reached or left out, or switched off by the user.
+function testNoNote() {
+  const hook = path.join(plugin, 'hooks', 'qatlas-library-sync.js');
+  const silent = (f, message) => {
+    f.run(hook, ['start']);
+    assert.strictEqual(f.run(hook, ['notes'], '{}').stdout, '', message);
+  };
+  const f = fixture('nonote');
+  silent(f, 'No library.');
+  assert.ok(!exists(path.join(f.home, '.qatlas')), 'Without a library nothing is written.');
+  write(path.join(f.library, 'README.md'), '# Skills\n');
+  silent(f, 'No skills.');
+  write(path.join(f.library, 'my-a', 'SKILL.md'), skillText('my-a'));
+  write(f.configFile, { format: 1, library: { skills: { exclude: ['my-a'] } } });
+  silent(f, 'Excluded.');
+  fs.rmSync(f.configFile);
+  for (const dir of [f.claude, f.agents]) {
+    fs.mkdirSync(path.dirname(dir), { recursive: true });
+    fs.symlinkSync(f.library, dir);
+  }
+  silent(f, 'Linked by hand.');
+
+  const off = fixture('switched-off');
+  write(path.join(off.library, 'my-a', 'SKILL.md'), skillText('my-a'));
+  off.skill(['setup']);
+  silent(off, 'Switched on.');
+  off.skill(['remove']);
+  silent(off, 'Switched off by the user.');
+}
+
+// The rule block names what does not match in a project, and changes nothing itself.
+function testProjectStart() {
+  const f = fixture('project-start');
+  const context = codex => {
+    const env = { ...process.env, HOME: f.home, USERPROFILE: f.home, CLAUDE_PLUGIN_ROOT: codex ? '' : plugin };
+    delete env.CLAUDE_PROJECT_DIR;
+    delete env.PLUGIN_ROOT;
+    if (codex) env.PLUGIN_ROOT = plugin;
+    const result = spawnSync(process.execPath, [path.join(plugin, 'hooks', 'qatlas-context.js'), 'qatlas'],
+      { cwd: f.project, encoding: 'utf8', input: '{}', env });
+    assert.ok(result.stdout.includes('QATLAS SCAFFOLD') && !result.stdout.includes('TRUNCATED'), result.stdout + result.stderr);
+    return result.stdout;
+  };
+  const claude = path.join(f.project, '.claude');
+  const skill = path.join(f.project, '.agents', 'skills', 'repo-a', 'SKILL.md');
+  write(skill, skillText('repo-a'));
+  assert.ok(!context().includes('QATLAS SKILLS'), 'Only a project set up with Qatlas is checked.');
+  fs.mkdirSync(path.join(f.project, '.qatlas-brain'));
+  assert.ok(context().includes('repo-a missing'));
+  assert.ok(!exists(claude), 'The hook writes nothing.');
+  assert.ok(!context(true).includes('QATLAS SKILLS'), 'Codex reads the originals.');
+  f.skill(['project', '--target', f.project]);
+  assert.ok(!context().includes('QATLAS SKILLS'));
+  write(skill, skillText('repo-a', 'license: MIT\n'));
+  assert.ok(context().includes('repo-a outdated'));
+  fs.rmSync(path.dirname(skill), { recursive: true });
+  assert.ok(context().includes('repo-a orphaned'));
+}
+
 // The session start keeps the access up to date, only where the user switched it on.
 function testSessionStart() {
   const f = fixture('start');
   const hook = path.join(plugin, 'hooks', 'qatlas-library-sync.js');
   const start = () => assert.strictEqual(f.run(hook, ['start']).stdout, '');
   write(path.join(f.library, 'my-a', 'SKILL.md'), skillText('my-a'));
+  const notes = () => f.run(hook, ['notes'], '{}').stdout;
   start();
-  assert.ok(!exists(f.claude) && !exists(path.join(f.home, '.qatlas')), 'Nothing happens by default.');
+  assert.ok(!exists(f.claude) && !exists(f.agents) && !exists(f.configFile), 'Nothing is set up by default.');
+  assert.ok(notes().includes('access is not switched on'));
+  write(path.join(f.library, 'my-new', 'SKILL.md'), skillText('my-new'));
+  start();
+  assert.strictEqual(notes(), '', 'The user is asked once per device.');
+  fs.rmSync(path.join(f.library, 'my-new'), { recursive: true });
   write(f.configFile, { format: 1, library: { skills: { enable: true } } });
   start();
   assert.ok(isLink(path.join(f.claude, 'my-a')));
@@ -262,7 +327,6 @@ function testSessionStart() {
   write(path.join(f.claude, 'my-b', 'SKILL.md'), 'mine\n');
   start();
   start();
-  const notes = () => f.run(hook, ['notes'], '{}').stdout;
   assert.ok(notes().includes('my-b exists already'));
   assert.strictEqual(notes(), '', 'A finding comes once.');
   write(f.configFile, { format: 1, library: { skills: { enable: true, exclude: 'my-a' } } });
@@ -270,7 +334,7 @@ function testSessionStart() {
   assert.ok(doctor.includes('library.skills.exclude must be a list'), doctor);
 }
 
-const tests = [testLinks, testForeign, testOwnLinks, testForwards, testNoLinks, testProject, testCheck, testSessionStart];
+const tests = [testLinks, testForeign, testOwnLinks, testForwards, testNoLinks, testProject, testCheck, testSessionStart, testNoNote, testProjectStart];
 try {
   for (const test of tests) test();
   process.stdout.write('✓ Qatlas skill access: ' + tests.length + ' scenarios passed.\n');
