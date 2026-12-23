@@ -21,7 +21,7 @@ passt.
 
 | Skill | Gilt, wenn | Zweck |
 |---|---|---|
-| `qatlas-core-navigation` | eine Anfrage Kontext aus dem Repo braucht | Findet Wissen über Einstiegspunkte, Lesebedingungen und Frontmatter |
+| `qatlas-core-navigation` | eine Anfrage Kontext aus dem Repo oder aus einer früheren Session braucht | Findet Wissen über Einstiegspunkte, Lesebedingungen und Frontmatter und liest aus der letzten Session nur das Gespräch |
 | `qatlas-core-filing` | Dateien angelegt, geändert, verschoben oder importiert werden | Setzt Ort, Name und Frontmatter und hält Verweise konsistent |
 | `qatlas-core-backlog` | Planungs- oder Taskarbeit ansteht, auch im Gespräch ohne Modus | Arbeitet im einzigen maßgeblichen Planungssystem nach dessen Regeln, schneidet Tasks zu, klärt sie im Gespräch bis `ready` und bindet oder wechselt das System auf Auftrag |
 | `qatlas-core-git` | in einem Repo gearbeitet wird oder Commits und Pushes anstehen | Prüft den Zustand, schützt parallele Arbeit und hält Commits sauber |
