@@ -81,7 +81,8 @@ einem anderen Repo liegt, und ergänze den Teil der freien Anweisung zum Lauf, d
    falls noch nicht gelesen, [Entscheidungen vorlegen](../../references/playbook-decision-card.md).
 6. **Sobald einer dieser Fälle eintritt:** [Sonderfälle des Supervisors](playbook-run-exceptions.md). Der
    Nutzer nennt weitere Tasks für diesen Lauf („Erweitern“), ein Lead endet mit `rest` oder ohne `done`
-   („Ende eines Subagents“), du setzt einen Lauf nach einer Verdichtung oder in einer neuen Session fort
+   („Ende eines Subagents“), die Umgebung ist gestört oder ließ eine Prüfung scheitern („Störung der
+   Umgebung“), du setzt einen Lauf nach einer Verdichtung oder in einer neuen Session fort
    („Fortsetzen“) oder der Nutzer bricht den Lauf ab („Abbruch“).
 
 ## Ohne Nutzer
@@ -197,8 +198,7 @@ verhalten sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widers
 - **Ende eines Leads mit `rest` oder ohne `done`:** Handle nach „Ende eines Subagents“ in den
   Sonderfällen.
 - **`disk`:** Führe den Bereinigungsschritt aus, den das Projekt dafür nennt. Ohne einen handle nach
-  „Ohne Nutzer“. Fragt ein Lead danach zu einer Prüfung, die an der Umgebung scheiterte, lass sie ihn einmal
-  wiederholen, nicht gleichzeitig mit einer anderen langen Prüfung dieses Laufs.
+  „Ohne Nutzer“.
 
 ## Neue Tasks
 

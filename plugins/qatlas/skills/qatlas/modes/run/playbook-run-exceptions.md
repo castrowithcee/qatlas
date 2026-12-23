@@ -1,7 +1,7 @@
 ---
 description: >
   Sonderfälle des Supervisors im Lauf: weitere Tasks auf Auftrag des Nutzers, Ende eines Subagents mit Rest
-  oder ohne Abschluss, Fortsetzen eines Laufs und Abbruch.
+  oder ohne Abschluss, Störung der Umgebung, Fortsetzen eines Laufs und Abbruch.
 ---
 
 # Sonderfälle des Supervisors
@@ -29,6 +29,24 @@ Merge und externe Wirkung bleiben, wie sie beim Start galten.
   Tasks des Pakets, die `report` nicht als `integrated` führt, und starte einen Nachfolger wie bei `rest`.
   Endet auch er ohne `done`, bleiben nie begonnene Tasks `ready`. Sichere nur Tasks mit eigener Arbeit, wie
   Schritt 2 von „Abbruch“ sie bestimmt, nach dem Git-Workflow als Übergabe an `review`.
+
+## Störung der Umgebung
+
+Hält etwas außerhalb der Tasks die Arbeit auf, etwa ein ausgefallener Dienst oder voller Arbeitsspeicher,
+untersuche und behebe es nicht selbst, auch wenn du ein Paket selbst führst, weil Logs und Prozesslisten bis
+zum Laufende in deinem Kontext blieben. Das Ereignis `disk` behandelst du nach „Überwachung“. Besteht die
+Störung nicht mehr, gilt nur Schritt 3.
+
+1. **Auftrag:** Starte genau einen Worker, der Ursache und Behebung übernimmt. Nenne ihm das Symptom, seit wann
+   es besteht, die betroffenen Pakete und die Vorgaben von Nutzer und Projekt zu Eingriffen in die Umgebung.
+   Erlaube nur Eingriffe, die sich zurücknehmen lassen, keine Daten löschen und keine fremde Arbeit beenden.
+   Alles andere meldet er nur. Verlange als Rückgabe höchstens zehn Zeilen ohne Logauszüge: Ursache, Eingriff,
+   geprüfter Zustand, was offen bleibt und ob der Lauf die Störung ausgelöst hat.
+2. **Rückfragen der Leads:** Beantworte Fragen zu derselben Störung erst mit seinem Ergebnis und starte bis
+   dahin kein neues Paket, das die gestörte Umgebung braucht.
+3. **Danach:** Lass jeden Lead eine Prüfung, die an der Umgebung scheiterte, einmal wiederholen, nicht
+   gleichzeitig mit einer anderen langen Prüfung dieses Laufs. Hat der Lauf die Störung ausgelöst, protokolliere
+   als `regel`, was er ab jetzt unterlässt. Ist sie nicht behoben, handle nach „Ohne Nutzer“.
 
 ## Fortsetzen
 
