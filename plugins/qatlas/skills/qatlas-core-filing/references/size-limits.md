@@ -1,8 +1,8 @@
 ---
 description: >
   Umfangsgrenzen für Markdown-Dateien im Wissensraum und für Dokumentation außerhalb davon: Grenze je
-  Datei mit Zählweise und Ausnahmen, Vorgehen bei einer Überschreitung, Teilen wegen einer eigenen
-  Lesebedingung und Meldung einer notwendig längeren Datei.
+  Datei mit Zählweise und Ausnahmen, Vorgehen bei einer Überschreitung, Vorschlag zum Straffen und Teilen,
+  Teilen wegen einer eigenen Lesebedingung und Meldung einer notwendig längeren Datei.
 ---
 
 # Umfangsgrenzen
@@ -31,6 +31,21 @@ aktuell halten](playbook-keep-current.md). Bei jeder anderen Datei gehe in diese
    - Bei einer reservierten Datei verlagere Details in den gleichnamigen Ordner in Kleinschreibung, etwa
      `conventions/`, und behalte die Datei als Einstieg, der jede Datei dort mit ihrer Lesebedingung nennt.
    - Jede andere Datei teile in mehrere Dateien desselben Ordners, je Gegenstand eine.
+
+## Vorschlag statt Änderung
+
+Darfst du eine zu lange Datei im laufenden Auftrag nicht straffen oder teilen, etwa in einem Lauf oder wegen
+`edit: locked`, gehe die Schritte oben trotzdem durch und schlage dem Nutzer das Ergebnis vor. Lies dafür die
+Datei vollständig, eine reservierte zusammen mit den Dateien ihres Ordners, damit nichts in eine Datei zieht,
+die selbst zu lang ist oder wird. Viel neuer Inhalt in kurzer Zeit erklärt die Länge, berechtigt sie aber
+nicht. Nenne je Datei, was zutrifft:
+
+- **Straffen:** welche Abschnitte entfallen oder kürzer werden und warum, bei einer Wiederholung mit dem Ort,
+  an dem die Aussage schon steht.
+- **Teilen:** jede neue Datei mit Pfad, den Abschnitten, die dorthin ziehen, und ihrer Lesebedingung.
+- **Behalten:** warum weder Straffen noch Teilen hilft.
+
+Schätze dazu die Wortzahl jeder Datei danach.
 
 ## Eigene Lesebedingung
 

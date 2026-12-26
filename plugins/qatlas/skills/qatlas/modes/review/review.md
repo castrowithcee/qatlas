@@ -61,8 +61,9 @@ Beginne mit der Ankerzeile aus Projekt, `review`, Zeitpunkt der letzten Session 
 letzte Session gestern 18:40 · 2 Entscheidungen offen`.
 
 - **Nach einem Lauf:** Sage in höchstens zwei Sätzen, was er erreicht hat, und stelle dann nach dem Aufbau des
-  Abschlussblocks nur die Fragen `Entscheiden`, `Prüfen`, `Angenommen`, `Festhalten`, `Handeln`, `Risiken` und
-  `Verbesserungen`, jede nur mit dem, was der Abgleich übrig lässt. `Nicht gepusht` nennst du, solange es zutrifft.
+  Abschlussblocks nur die Fragen `Entscheiden`, `Prüfen`, `Angenommen`, `Festhalten`, `Handeln`, `Risiken`,
+  `Umfang` und `Verbesserungen`, jede nur mit dem, was der Abgleich übrig lässt. `Nicht gepusht` nennst du,
+  solange es zutrifft.
 - **Nach einem Gespräch:** Sage in höchstens drei Sätzen, worum es ging und wie weit ihr wart. Nenne danach, was
   entschieden ist, soweit es für das Weitere zählt, und nummeriert, was offen ist, eine Entscheidung mit deiner
   Empfehlung. Bewerte das Gespräch nicht.
