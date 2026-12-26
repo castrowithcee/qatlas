@@ -30,15 +30,22 @@ solcher Schritt etwas, das andere Projekte auf dem Host mitnutzen, etwa einen Bu
 Temp-Verzeichnis, lass ihn aus, weil dort Arbeit anderer laufen kann, und nenne ihn im Abschlussblock unter
 `Risiken` mit dem Befehl, den der Nutzer später ausführen kann.
 
+Nennen `umfang`-Notizen Dateien, gib sie alle zusammen einem lesenden Worker mit dem Profil `standard`. Er
+prüft sie am Stand von `origin/<control-branch>` nach „Vorschlag statt Änderung“ in
+[Umfangsgrenzen](../../../qatlas-core-filing/references/size-limits.md), ändert nichts und gibt nur die
+Vorschläge zurück. Halte sie nach „Nebenbefunde festhalten“ in [Einen Task
+ausführen](playbook-task-execution.md) in einem gemeinsamen Task in `review` fest, mit der Zustimmung des
+Nutzers als Übergabe. Setze im Lauf keinen davon um.
+
 Prüfe vor dem Abschlussblock, dass jeder Punkt der `notes`, der noch eine Handlung braucht, einen offenen Task
 nennt oder nach der Vorgabe des Projekts festgehalten ist, und lege einen fehlenden nach „Nebenbefunde
 festhalten“ an. Ausgenommen ist nur ein Sicherheitsrisiko, das dort kein Task tragen darf.
 
 Schließe dann mit genau einem Abschlussblock über alle Pakete: Einträge aus den `notes` von `report`, jede
 `pruefen`-Notiz unter `Prüfen`, jede `erfasst`-Notiz unter `Neu` mit dem Status des Tasks, bei `draft` mit der
-offenen Frage, jede `umfang`-Notiz unter `Umfang`, jede `werkzeug`-Notiz nach „Verbesserungen“, Kennzahlen aus
-den Zählungen von `report`. Halte die Antworten des Nutzers darauf selbst fest, weil die Zuständigkeit der
-Subagents mit dem Lauf endet.
+offenen Frage, jede `umfang`-Notiz unter `Umfang`, bei einer Datei mit dem Vorschlag des Workers, jede
+`werkzeug`-Notiz nach „Verbesserungen“, Kennzahlen aus den Zählungen von `report`. Halte die Antworten des
+Nutzers darauf selbst fest, weil die Zuständigkeit der Subagents mit dem Lauf endet.
 
 Schreibe den fertigen Abschlussblock, wenn sonst nichts mehr aussteht, nach
 `<repo-root>/.qatlas/local/run/tmp/closing.md` und führe `<run> close --text "<Ankerzeile des

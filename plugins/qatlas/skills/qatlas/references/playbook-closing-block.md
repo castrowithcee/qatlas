@@ -11,7 +11,7 @@ Beende den Modus mit genau einem Block, als normalem Text und nie in einem Code-
 dem Nutzer die Fragen der Vorlage in ihrer Reihenfolge. Stelle eine Frage nur, wenn du aus diesem Lauf eine
 belegte Antwort hast. Fülle keine Frage, um sie zu zeigen, und schreibe zu keiner „nichts“. Jeder Punkt steht
 nur hier, einmal, mit dem Thema zuerst und der Task-ID danach. Nummeriere die Punkte der ersten vier Fragen
-fortlaufend, damit der Nutzer mit der Nummer antworten kann.
+und die Vorschläge unter `Umfang` fortlaufend, damit der Nutzer mit der Nummer antworten kann.
 
 ```markdown
 <Projekt> · <Modus> · <Stand, z. B. fertig, 2 Entscheidungen offen>
@@ -47,7 +47,9 @@ fortlaufend, damit der Nutzer mit der Nummer antworten kann.
 - <Thema> (#<ID>): <Problem und seine Folge>. <Nötige Aktion oder Entscheidung>.
 
 **Was ist länger als vorgesehen?**
-- <Datei oder Task (#<ID>)>: <n> Wörter, weil <Grund>.
+6. <Datei> (#<ID>): <n> statt <Grenze> Wörter.
+   Vorschlag: <was entfällt oder kürzer wird, was in welche Datei zieht>. Danach etwa <n> Wörter.
+- <Task> (#<ID>): <n> Wörter, weil <Grund>.
 
 **Was lässt sich verbessern?**
 - <Schwäche mit ihrem Nachweis aus diesem Lauf> (#<Entwurf-ID>): <Datei>: „<Textvorschlag>“.
@@ -67,8 +69,8 @@ Die Anweisungen der Modi nennen eine Frage mit ihrem Kennwort, in der Reihenfolg
   ausführungsreif macht. Formuliere protokollierte Einträge dafür neu, nach „Verständlich formulieren“ in
   [Entscheidungen vorlegen](playbook-decision-card.md).
 - **Task zum offenen Punkt:** Was nach einem Lauf noch eine Handlung braucht, steht in einem offenen Task.
-  `Entscheiden`, `Handeln` und `Risiken` fassen es zusammen und nennen im Lauf dessen ID. Ohne ID steht dort
-  nur ein Hinweis ohne nötige Handlung oder ein Sicherheitsrisiko, das kein Task tragen darf.
+  `Entscheiden`, `Handeln`, `Risiken` und `Umfang` fassen es zusammen und nennen im Lauf dessen ID. Ohne ID
+  steht dort nur ein Hinweis ohne nötige Handlung oder ein Sicherheitsrisiko, das kein Task tragen darf.
 - **Angenommen:** nur Annahmen, deren Umkehr etwas ändern würde.
 - **Festhalten:** das Dauerhafte aus dem Gespräch, das noch eine Bestätigung braucht, nach „Wortlaut zeigen“
   in [Projektwissen aktuell halten](../../qatlas-core-filing/references/playbook-keep-current.md). Der Nutzer
@@ -76,8 +78,12 @@ Die Anweisungen der Modi nennen eine Frage mit ihrem Kennwort, in der Reihenfolg
 - **Risiken:** nur Risiken, die nach dem Lauf noch offen sind, darunter ein unbehobenes Sicherheitsrisiko,
   das nicht öffentlich festgehalten werden darf. Was wie erwartet behandelt wurde, bleibt draußen.
   Formuliere sie wie `Entscheiden`.
-- **Umfang:** jede in diesem Lauf angelegte oder gewachsene Datei über der Umfangsgrenze des Wissensraums und
-  jeder angelegte oder geänderte Task über dem Prüfwert der Backlog-Norm, mit Umfang und Grund.
+- **Umfang:** jede in diesem Lauf angelegte oder gewachsene Datei über der Umfangsgrenze des Wissensraums, mit
+  einem Vorschlag nach „Vorschlag statt Änderung“ in
+  [Umfangsgrenzen](../../qatlas-core-filing/references/size-limits.md) und nie nur mit Wortzahl und Grund.
+  Fasse eine reservierte Datei und die Dateien ihres Ordners zu einem Punkt mit einer Zeile je Datei zusammen.
+  Der Task mit den Vorschlägen steht nur hier, nicht unter `Neu`. Dazu jeder angelegte oder geänderte Task
+  über dem Prüfwert der Backlog-Norm, mit Umfang und Grund.
 - **Verbesserungen:** Ein Eintrag braucht einen Nachweis aus diesem Lauf: eine Rückfrage, eine Nacharbeit,
   eine Übergabe an den Nutzer, ein belegtes Fehlverhalten eines Werkzeugs oder eine protokollierte Annahme
   oder Abweichung, weil zwei Vorgaben sich widersprechen. Ohne Nachweis entsteht kein Eintrag, auch nicht für
