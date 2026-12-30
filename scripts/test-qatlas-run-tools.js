@@ -595,7 +595,7 @@ try {
     }
     const cutCall = call(runner, 'cut', '--repo', repo, '--package', 'p1', '--branch', 'task', '--base', 'main', '--method', 'squash');
     assert.strictEqual(cutCall.status, 0, cutCall.stderr);
-    for (const hook of ['stop-hook', 'spawn-hook']) {
+    for (const hook of ['stop-hook', 'compact-hook', 'spawn-hook']) {
       const res = call(runner, hook, '--bogus');
       assert.deepStrictEqual([res.status, res.stdout, res.stderr], [0, '', '']);
     }

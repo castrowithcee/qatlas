@@ -113,13 +113,14 @@ const USAGE = {
   close: '--repo <root> [--text <text>] [--block <file>]',
   cut: '--repo <root> [--code-repo <path>] --branch <branch> --base <ref> --method <merge|squash|rebase> [--exception <reason>]',
   'stop-hook': '',
+  'compact-hook': '',
   'spawn-hook': '',
 };
 // Only a lead asks, answers, locks and logs done: these commands reject --role with their own message.
 const ROLE = '--role <role>';
 // A hook never fails, as that would disturb the host.
 cli.start('qatlas-run.js', USAGE, '--repo <root> --package <package>',
-  { hidden: { ask: ROLE, answer: ROLE, lock: ROLE, unlock: ROLE, done: ROLE }, unchecked: ['stop-hook', 'spawn-hook'] });
+  { hidden: { ask: ROLE, answer: ROLE, lock: ROLE, unlock: ROLE, done: ROLE }, unchecked: ['stop-hook', 'compact-hook', 'spawn-hook'] });
 
 const command = process.argv[2];
 const { flag, has } = cli;
