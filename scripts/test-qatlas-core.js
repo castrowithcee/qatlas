@@ -1508,12 +1508,18 @@ function testMemoryReminder() {
   };
   const long = 'No, most users do not work like this, think of ten windows at once.';
   assert.strictEqual(remind(long), null, 'Without library and project there is no place to record.');
-  fs.mkdirSync(path.join(f.project, '.qatlas-brain'));
-  assert.ok(!remind(long).additionalContext.includes('qatlas/memory/'), 'Without a library only the repo is named.');
   fs.mkdirSync(path.join(f.home, 'qatlas'));
+  const global = remind(long).additionalContext;
+  assert.ok(global.includes('record only what the user states for all projects in `') && global.includes('/qatlas/memory/`'));
+  assert.ok(!global.includes('repo memory') && !global.includes('reserved file'), 'Without a project only the library is named.');
+  fs.mkdirSync(path.join(f.project, '.qatlas-brain'));
   const note = remind(long);
   assert.strictEqual(note.hookEventName, 'UserPromptSubmit');
-  assert.ok(note.additionalContext.includes('/qatlas/memory/') && note.additionalContext.includes('playbook-keep-current.md'));
+  assert.ok(note.additionalContext.includes('reserved file') && note.additionalContext.includes('repo memory')
+    && note.additionalContext.includes('ask the user') && note.additionalContext.includes('playbook-keep-current.md'));
+  assert.ok(!note.additionalContext.includes('qatlas/memory'), 'In a project the global memory is not named.');
+  fs.rmdirSync(path.join(f.home, 'qatlas'));
+  assert.strictEqual(remind(long).additionalContext, note.additionalContext, 'The library changes nothing in a project.');
   assert.ok(remind('<pasted_content id="1">\n' + long + '\n</pasted_content id="1">'), 'A pasted answer counts.');
   assert.strictEqual(remind('<pasted_content id="1">\nyes\n</pasted_content id="1">'), null);
   for (const quiet of ['1', 'ja, passt', '/qatlas:qatlas shape backlog with a long scope behind it', '$qatlas shape backlog with a long scope behind it',
