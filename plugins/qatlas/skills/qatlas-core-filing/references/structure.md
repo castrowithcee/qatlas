@@ -166,7 +166,7 @@ Wissensraums mit den Aufgaben, die über Projekte hinweg gelten können: `PLANNI
   dem Frontmatter des Wissensraums. Lege sie dort an und nie im Ordner eines Hosts. Das Verfahren ist
   `qatlas-skill`, das der Nutzer startet.
 - `memory/` ist das globale Memory. Es gilt in jedem Projekt, und der Sessionstart lädt seinen Index.
-- Lege in der Library außer im globalen Memory nur auf Wunsch des Nutzers etwas an. Vorhandene Ordner und
+- Lege in der Library nur auf Wunsch des Nutzers etwas an. Vorhandene Ordner und
   Namen, die diesem Layout nicht folgen, bleiben, bis der Nutzer `qatlas-core library` aufruft.
 
 ## Dateinamen
