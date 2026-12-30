@@ -95,13 +95,13 @@ Bring jeden abgenommenen Task über seinen Pull Request auf `origin/<control-bra
 anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` und `<run> cut`
 `--code-repo <code-repo>` mit. Dann beziehen sich `<basis>` und der Kontroll-Branch auf dieses Repo.
 
-1. **Nachziehen:** Nennt eine Projektvorgabe für die Änderungen deines Pull Requests einen Bereich, der nur
-   nacheinander landet, nimm vorher seine Sperre mit `<run> lock --name <Bereich>` als Hintergrundbefehl ohne
-   eigenes `--timeout`, wiederhole ihn bis `locked: true` und gib sie nach der Landung oder wenn du die
-   Landung aufgibst mit `<run> unlock --name <Bereich>` frei. Frage dafür nicht den Supervisor. Hole die
-   aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser Merge-Commit ist keine fremde
-   Änderung. Lies neue Hinweise. Führe auf diesem Stand die schnellen Prüfungen aus der Teststrategie des
-   Projekts aus.
+Verlangt das Projekt, dass Änderungen nacheinander landen, nutze dafür `<run> lock --name <Bereich>`, als
+Hintergrundbefehl wiederholt bis `locked: true`, und `<run> unlock --name <Bereich>`, auch wenn du die Landung
+aufgibst, und halte die Sperre so kurz wie möglich.
+
+1. **Nachziehen:** Hole die aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser
+   Merge-Commit ist keine fremde Änderung. Lies neue Hinweise. Führe auf diesem Stand die schnellen Prüfungen
+   aus der Teststrategie des Projekts aus.
 2. **Zuschnitt:** Prüfe den Zuschnitt vor dem ersten Push mit `<run> cut --branch <task-branch> --base
    <basis> --method <Form>`, mit der Merge-Form aus der `regel` des Laufs als `merge`, `squash` oder
    `rebase`. Ergänze bei einer Ausnahme von der Zuschnittsregel `--exception <Grund>`.
