@@ -712,6 +712,9 @@ try {
 
     // Package ends wake the supervisor, notes do not; done --rest is recorded.
     refused(/Reserved event type/, 'log', '--type', 'done');
+    const unchanged = ok('report', '--brief').cursor;
+    refused(/Unknown --type xx: one of annahme, .*integrated/, 'log', '--type', 'xx', '--text', 't');
+    assert.strictEqual(ok('report', '--brief').cursor, unchanged, 'a refused type writes no entry');
     ok('log', '--type', 'erfasst', '--package', 'a', '--task', '7', '--text', 'Bug: x - y');
     ok('log', '--type', 'regel', '--text', 'Flaky test: rerun once');
     ok('done', '--package', 'a', '--rest', '2');
@@ -728,8 +731,8 @@ try {
     assert.deepStrictEqual([rep.ended, rep.open], [false, []]);
     assert.deepStrictEqual(rep.packages, { a: { tasks: ['1', '2'], questions: 1, finished: 1, rest: ['2'] },
       b: { tasks: ['3'], questions: 0, finished: 0 } });
-    // a ended with a rest for its successor and b has not ended: both still run.
-    assert.strictEqual(rep.running, 2);
+    // a ended with a rest and no successor yet: only b runs.
+    assert.strictEqual(rep.running, 1);
     const userConfig = path.join(process.env.HOME, '.qatlas', 'plugins', 'config.json');
     fs.mkdirSync(path.dirname(userConfig), { recursive: true });
     fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run: { parallel: 2 } }));
@@ -846,6 +849,43 @@ try {
     ok('unlock', '--package', 'd', '--name', 'tui');
     assert.deepStrictEqual(ok('report').locks, {});
     refused(/Reserved event type: lock/, 'log', '--type', 'lock', '--text', 'tui');
+
+    // Wait and hold time of a lock come from the log: queued, granted once, released.
+    {
+      const lockLog = () => fs.readFileSync(path.join(stateOf(repo), 'run', 'events.jsonl'), 'utf8').split('\n').filter(Boolean)
+        .map(l => JSON.parse(l)).filter(e => e.text === 'db' && e.sender === 'f');
+      const since = ok('report', '--brief').cursor;
+      ok('lock', '--package', 'e', '--name', 'db');
+      ok('lock', '--package', 'f', '--name', 'db', '--timeout', '0.1');
+      assert.deepStrictEqual(lockLog().map(e => e.type), ['lock'], 'no grant while another package holds the lock');
+      ok('unlock', '--package', 'e', '--name', 'db');
+      ok('lock', '--package', 'f', '--name', 'db');
+      ok('lock', '--package', 'f', '--name', 'db');
+      ok('unlock', '--package', 'f', '--name', 'db');
+      assert.deepStrictEqual(lockLog().map(e => e.type), ['lock', 'locked', 'unlock']);
+      assert.ok(lockLog().every(e => Number.isFinite(Date.parse(e.at))));
+      assert.deepStrictEqual(supervise(since).events, []);
+      assert.ok(!('locked' in ok('report').notes));
+      refused(/Reserved event type: locked/, 'log', '--type', 'locked', '--text', 'db');
+    }
+
+    // A successor is announced by a second plan; only an ended package with a rest takes one.
+    {
+      ok('plan', '--package', 's', '--tasks', '7,8');
+      const running = () => ok('report', '--brief').running;
+      const before = running();
+      refused(/already planned/, 'plan', '--package', 's', '--tasks', '8');
+      ok('done', '--package', 's', '--rest', '8');
+      assert.strictEqual(running(), before - 1);
+      ok('plan', '--package', 's', '--tasks', '8');
+      assert.strictEqual(running(), before);
+      assert.deepStrictEqual(ok('report').packages.s, { tasks: ['7', '8'], questions: 0, finished: 0 });
+      refused(/already planned/, 'plan', '--package', 's', '--tasks', '8');
+      ok('done', '--package', 's');
+      refused(/already planned/, 'plan', '--package', 's', '--tasks', '8');
+      assert.strictEqual(running(), before - 1);
+      assert.deepStrictEqual(Object.keys(ok('report', '--brief')), ['ended', 'cursor', 'limit', 'parallel', 'running', 'open']);
+    }
 
     // An answered question of a lead that logged done is no longer open.
     ok('plan', '--package', 'p', '--tasks', '5');

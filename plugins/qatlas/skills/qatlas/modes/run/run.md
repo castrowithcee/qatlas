@@ -131,10 +131,10 @@ die Paketgrenze hinaus erlauben nur „Erweitern“ in den Sonderfällen und „
 3. **Arbeitsweise:** Eine Abweichung von diesen Anweisungen gilt für den Lauf nur, wenn sie vor seinem Start
    feststeht: als Projektvorgabe oder als ausdrückliche Anweisung des Nutzers im Gespräch für diesen Lauf.
    Während des Laufs ändert keine Rolle die Arbeitsweise.
-4. **Voriger Lauf:** Zeigt `<run> report` einen `cursor` über 0 und `ended: false`, rufe `<run> begin` auf,
-   das den Lauf fortsetzt, und mache danach nach „Fortsetzen“ in den Sonderfällen weiter. Verweigert `begin`
-   das oder nennt der Aufruf Übernehmen oder Verwerfen, gilt „Fortsetzen“ ebenso. Sonst beginne den Lauf mit
-   `<run> begin`, mit `--limit <n>` nur, wenn der Aufruf es nennt.
+4. **Voriger Lauf:** Zeigt `<run> report --brief` einen `cursor` über 0 und `ended: false`, rufe `<run> begin`
+   auf, das den Lauf fortsetzt, und mache danach nach „Fortsetzen“ in den Sonderfällen weiter. Verweigert
+   `begin` das oder nennt der Aufruf Übernehmen oder Verwerfen, gilt „Fortsetzen“ ebenso. Sonst beginne den
+   Lauf mit `<run> begin`, mit `--limit <n>` nur, wenn der Aufruf es nennt.
 5. **Basis:** Die Integrationsbasis `<basis>` ist `origin/<control-branch>`.
 6. **Teststrategie:** Fehlt `.qatlas-brain/TESTING.md` in einem vorhandenen `.qatlas-brain/` und nennen auch
    die übrigen Projektanweisungen keine Teststrategie, lege sie nicht selbst an. Halte nach „Nebenbefunde
@@ -183,12 +183,13 @@ fort, starte nach Lage Nachfolger oder neue Pakete oder führe `<run> end` aus. 
 
 Protokolliere, was du selbst zum Abschlussblock beiträgst, sofort mit `<run> log --type <type> --package
 <package> --task <id> --text "<text>"`, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`,
-`risiko` (Hinweis ohne nötige Handlung oder Sicherheitsrisiko, das kein Task tragen darf), `erfasst` (jeder
-Task, den du neu anlegst, als `<Thema>: <was>. <Warum>. <Status>`, bei `draft` mit der offenen Frage),
-`entscheiden` (mit der ID seines offenen Tasks), `pruefen` (jede Erprobung, die ein an `review` übergebener
-Task vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit Umfang und Grund),
-`regel` (geltende Entscheidung für alle) und `werkzeug` (Steuerskript, Lauf-Werkzeuge oder diese Anweisungen
-verhalten sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widersprechen sich, mit Nachweis).
+`risiko` (Hinweis oder Sicherheitsrisiko, das kein Task tragen darf, je mit „nur zur Kenntnis“ oder Behebung
+und Kosten), `erfasst` (jeder Task, den du neu anlegst, als `<Thema>: <was>. <Warum>. <Status>`, bei `draft`
+mit der offenen Frage), `entscheiden` (mit der ID seines offenen Tasks), `pruefen` (jede Erprobung, die ein an
+`review` übergebener Task vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit
+Umfang und Grund), `regel` (geltende Entscheidung für alle) und `werkzeug` (Steuerskript, Lauf-Werkzeuge oder
+diese Anweisungen verhalten sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widersprechen
+sich, mit Nachweis).
 
 - **`question`:** Antworte mit `<run> answer --package <package> --answer "<Antwort>"` an das Paket des
   Ereignisses: aus dem Projektwissen mit Quelle, sonst nach „Ohne Nutzer“. Kann die Lage wiederkehren, etwa ein instabiler Test, protokolliere die Antwort einmal als

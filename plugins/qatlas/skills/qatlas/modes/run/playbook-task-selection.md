@@ -31,8 +31,8 @@ Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
    `<plugin-root>/skills/qatlas-core-backlog/references/task-cutting.md`. Diese Größe gilt nur für den Lauf:
    Schreibe sie nicht in den Task, sondern in den Auftrag des Leads. Sagt die Bindung an ein anderes System als
    den lokalen Backlog nichts zur Größe, auch nicht „keine“, halte dafür nicht an und protokolliere einmal je
-   Lauf `<run> log --type risiko --text "Bindung ohne Size: Jeder Lauf schätzt die Größen neu. Vorschlag für
-   .qatlas-brain/backlog/BACKLOG.md: <Zeile>"`, mit der Zeile nach
+   Lauf `<run> log --type risiko --text "Bindung ohne Size: Jeder Lauf schätzt die Größen neu. Behebung: eine
+   Zeile in .qatlas-brain/backlog/BACKLOG.md: <Zeile>"`, mit der Zeile nach
    `<plugin-root>/skills/qatlas-core-backlog/assets/external-binding.md`.
 4. Werte `ready` als belegte Ausführungsreife und prüfe sie weder selbst noch über einen Subagent erneut.
    Meldet der lesende Worker eine konkrete offene Vertragsfrage oder eine fehlende externe Voraussetzung,
@@ -53,10 +53,11 @@ Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
 Verteile die ausgewählten Tasks des Scopes, ohne Scope des Backlogs, auf Pakete. Die Paketgrenze zählt alle
 Pakete des Laufs: ohne Angabe vier, mit `--limit <n>` genau `n`, mit `--limit 0` keine. Verteile nur Tasks,
 deren Angaben nach Schritt 3 vorliegen. Die übrigen bleiben für eine spätere Runde. Bilde in einer Runde
-höchstens so viele Pakete, wie sofort starten können: `parallel` aus `<run> report` abzüglich `running`, und
-nie mehr, als die Paketgrenze abzüglich der schon gebildeten Pakete erlaubt. Ein Paket ist die Zuständigkeit
-eines Leads für unveränderte Tasks. Am Zuschnitt der Tasks änderst du nichts. Nimm Abhängigkeiten, Kopplung, gemeinsame
-Dateien und geänderte Repos aus der Übersicht, sonst aus den Angaben des lesenden Workers.
+höchstens so viele Pakete, wie sofort starten können: `parallel` aus `<run> report --brief` abzüglich
+`running`, und nie mehr, als die Paketgrenze abzüglich der schon gebildeten Pakete erlaubt. Ein Paket ist die
+Zuständigkeit eines Leads für unveränderte Tasks. Am Zuschnitt der Tasks änderst du nichts. Nimm
+Abhängigkeiten, Kopplung, gemeinsame Dateien und geänderte Repos aus der Übersicht, sonst aus den Angaben des
+lesenden Workers.
 
 - **Kopplung:** Halte Abhängigkeiten und echte Kopplung über gemeinsame Invarianten, Migrationen oder
   Laufzeitressourcen innerhalb eines Pakets. Lässt sich Kopplung nicht ausschließen, lege die Tasks in dasselbe
