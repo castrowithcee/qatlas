@@ -15,6 +15,8 @@ nur, wo die Antwort steht.
 | Wie soll sich eine Funktion oder ein Bereich verhalten? | `project/`, genannt in `PROJECT.md` |
 | Was steht im Fokus, und welche Reihenfolgen sind zwingend? | `ROADMAP.md` |
 | Was muss ein Zuschnitt mitziehen? | `PLANNING.md` |
+| Wie sieht die Oberfläche aus, wie bedient sie sich, und welcher Entwurf ist maßgeblich? | `DESIGN.md` |
+| Wie sind Daten, Schnittstellen und Rechte gebaut? | `ARCHITECTURE.md` |
 | Wo liegt die Planung, und woran zeigt sie einen Status und den Bereich eines Tasks? | `backlog/BACKLOG.md` |
 | In welchem Repo liegt der Code, den ein Task ändert? | `AGENTS.md` oder `ARCHITECTURE.md` |
 | Auf welchem Branch im Remote landet die Arbeit eines Laufs? | `CONTRIBUTING.md` |
@@ -22,9 +24,8 @@ nur, wo die Antwort steht.
 | In welcher Form wird gemergt, und ist Auto-Merge erlaubt? | `CONTRIBUTING.md` |
 | Welche Prüfung meldet den Status am Commit? | `TESTING.md` |
 | Welche Prüfungen laufen vor einem Push, und welche Ressource ist exklusiv? | `TESTING.md` |
-| Wie entstehen Version, Tag, Release und Auslieferung, und wer gibt sie frei? | `OPERATIONS.md` |
-| Ab welchem freien Platz wird bereinigt, und womit? | `OPERATIONS.md` |
-| Nach welcher Vorgabe richtet sich die Bedienung? | `CONVENTIONS.md` |
+| Wie entstehen Version, Tag, Release und Auslieferung, und wer gibt sie frei? | `DEPLOYMENT.md` |
+| Ab welchem freien Platz wird bereinigt, und womit? | `TESTING.md` |
 | In welcher Sprache und nach welchen Mustern entstehen Code und Dateien? | `CONVENTIONS.md` |
 
 Die reservierten Dateien liegen in `.qatlas-brain/`. Eine Antwort gilt auch, wenn sie in den nativen

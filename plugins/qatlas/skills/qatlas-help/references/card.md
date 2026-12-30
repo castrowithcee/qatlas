@@ -17,10 +17,12 @@ description: >
 | **qatlas-work run [Scope]** | Arbeitet die ausführbaren Aufgaben ab, Ketten der Reihe nach und Unabhängiges parallel, ohne Grenze für ihre Zahl. |
 | **qatlas-work review** | Knüpft in einer neuen Session an die letzte an, ohne sie zu laden: nach einem Lauf mit dessen offenen Punkten, sonst mit dem Stand des Gesprächs. |
 | **qatlas-work review [Backlog oder Aufgabe]** | Legt aus den Aufgaben auf `review` einzeln vor, was nur du entscheiden, ansehen oder tun kannst. |
-| **qatlas-core init** | Richtet Git-Repo, Projektzustand, Projektanweisungen und Library ein. |
-| **qatlas-core doctor** | Prüft Abhängigkeiten, Scaffold und Library, ohne etwas zu reparieren. |
-| **qatlas-core migrate [library]** | Übernimmt den Wissensraum eines Projekts oder die Library in das gültige Layout, ohne Inhalt zu löschen. |
+| **qatlas-project init** | Richtet Git-Repo, Projektzustand, Projektanweisungen und Library ein. |
+| **qatlas-project doctor** | Prüft Abhängigkeiten, Scaffold und Library, ohne etwas zu reparieren. |
+| **qatlas-project migrate** | Übernimmt den Wissensraum des Projekts in das gültige Layout, ohne Inhalt zu löschen. |
+| **qatlas-project audit** | Prüft, ob im Wissensraum alles am richtigen Ort, einmalig, aktuell und kurz genug ist, und zieht es nach deiner Zustimmung glatt. |
 | **qatlas-core statusline** | Konfiguriert oder entfernt die Statusline des aktuellen Hosts, `reset` stellt den Standard wieder her. |
+| **qatlas-core library** | Übernimmt deine Library in das gültige Layout, ohne Inhalt zu löschen. |
 | **qatlas-skill create [Beschreibung]** | Legt aus Gespräch und Beschreibung einen eigenen Skill an, global oder im Projekt, den jeder Host findet. |
 | **qatlas-skill improve [Skill]** | Verbessert einen eigenen Skill nach einer Nutzung oder prüft ihn als Ganzes. |
 | **qatlas-skill import [Skill]** | Übernimmt einen Skill aus dem Ordner eines Hosts in die Library oder das Projekt. |

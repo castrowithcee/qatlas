@@ -126,8 +126,8 @@ Secrets benannt und entweder verfügbar oder im Taskvertrag beschaffbar.
   Übernahme erzwingt. Kläre im Gespräch, was fehlt oder dazukommt, schneide es als eigenen Task oder halte es
   als Abhängigkeit fest.
 - Entsteht eine neue Bedienung oder ändert sie sich wesentlich, steht fest, nach welcher Vorgabe sie sich
-  richtet. Demo, Beispiel oder Nachbarprojekt gelten nur als Vorgabe, wenn Nutzer oder Projektwissen das
-  sagen.
+  richtet, zuerst nach `.qatlas-brain/DESIGN.md`. Demo, Beispiel oder Nachbarprojekt gelten nur, wenn Nutzer oder
+  Projektwissen das sagen.
 - Beides gilt für jedes Vorhaben, auch große Epics, Features und Themen aus `goal`.
 - Eine fehlende externe Voraussetzung führt zu `waiting`, eine ungeklärte Berechtigung oder Vertragsfrage zu
   `draft`. Reversible technische Details im ausdrücklichen Entscheidungsspielraum verhindern die Reife nicht.
@@ -177,7 +177,7 @@ Eintrag, so vollständig, dass der Nutzer ohne Task, Diff und Verlauf antworten 
   `<plugin-root>/scaffold/.qatlas-brain/backlog/BACKLOG.md`, mit `<plugin-root>` als im Sessionkontext
   genanntem `QATLAS PLUGIN ROOT`. Übernimm sie unverändert, wenn ein Projekt zum lokalen Backlog wechselt.
 - Fehlt `.qatlas-brain/`, gilt der lokale Backlog mit dieser Bindung. Lege dafür keine Datei des Wissensraums
-  an und nenne dem Nutzer einmal `qatlas-core init`.
+  an und nenne dem Nutzer einmal `qatlas-project init`.
 - Lege die Bindung an ein anderes System aus [der Bindungsvorlage](assets/external-binding.md) an und prüfe
   eine bestehende gegen deren Zeilen. Bei normaler Taskarbeit liest du nur `BACKLOG.md`.
 - Beantworte die Zeilen der Vorlage in dieser Reihenfolge: aus Vorgaben des Nutzers oder des Projekts zum

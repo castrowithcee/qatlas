@@ -23,7 +23,7 @@ const notes = [];     // worth mentioning once, not blocking
 if (!hasGit()) {
   missing.push('git: not on PATH. Without Git there is neither version control nor qatlas-core-git.');
 } else if (!isRepo(target)) {
-  missing.push('git repo: this folder is none. qatlas-core init runs git init.');
+  missing.push('git repo: this folder is none. qatlas-project init runs git init.');
 } else {
   const identity = missingIdentity(target);
   if (identity.length) {
@@ -53,8 +53,8 @@ try {
   }
 } catch { /* no git: reported above */ }
 
-for (const item of plan(target)) missing.push(item.shown + ' is missing; qatlas-core init adds it.');
-if (libraryNeedsRepo()) missing.push('~/qatlas/ is no git repo, so changes to it have no history; qatlas-core init runs git init.');
+for (const item of plan(target)) missing.push(item.shown + ' is missing; qatlas-project init adds it.');
+if (libraryNeedsRepo()) missing.push('~/qatlas/ is no git repo, so changes to it have no history; qatlas-project init runs git init.');
 
 // readState throws if the project id belongs to several state folders; the message names all of them.
 try { readState(target); } catch (error) { missing.push('project state: ' + error.message); }
@@ -79,7 +79,7 @@ for (const folder of stateFolders()) {
 const brain = path.join(target, '.qatlas-brain');
 const text = file => { try { return fs.readFileSync(file, 'utf8'); } catch { return null; } };
 // The layout the filing rules fix. Everything here is a note, as the user may have asked for an exception.
-// qatlas-core migrate works through the same findings.
+// qatlas-project migrate works through the same findings.
 for (const finding of findings(target)) notes.push(finding.note);
 // The folder backlog/ holds the binding alone; issues of the local backlog live on their own branch.
 let backlogEntries = [];
@@ -95,7 +95,7 @@ try {
 for (const [space, shown] of [[brain, '.qatlas-brain/'], [library, '~/qatlas/']]) {
   const indexFile = text(path.join(space, 'memory', 'MEMORY.md'));
   if (indexFile === null) continue;
-  // The findings above cover the size of the project's index, qatlas-core migrate library the rest of the library.
+  // The findings above cover the size of the project's index, qatlas-core library the rest of the library.
   const size = space === library && sizeNote(INDEX, indexFile, shown);
   if (size) notes.push(size);
   // The seed explains the line format in a comment.

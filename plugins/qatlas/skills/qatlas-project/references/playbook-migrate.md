@@ -7,7 +7,7 @@ description: >
 
 # Qatlas übernehmen
 
-Übernimm `.qatlas-brain/` des Projekts in das gültige Layout, mit dem Argument `library` stattdessen
+Übernimm `.qatlas-brain/` des Projekts in das gültige Layout, aus `qatlas-core library` aufgerufen stattdessen
 `~/qatlas/`. Das Verfahren berührt nur diesen Ordner und seine Einstiegsdatei, also `AGENTS.md` oder
 `AGENTS.qatlas.md`. Es löscht keinen Inhalt: Eine Quelle entfällt erst, wenn ihr ganzer Inhalt am Ziel steht.
 Ein leerer fester Ordner wie `zone-import/` bleibt bestehen.
@@ -21,7 +21,7 @@ node <plugin-root>/scripts/qatlas-migrate.js [--library]
 ```
 
 - Meldet es `OK`, antworte mit einer Zeile und ende.
-- Meldet es `NO SPACE`, gibt es nichts zu übernehmen. Nenne für ein Projekt `qatlas-core init` und ende.
+- Meldet es `NO SPACE`, gibt es nichts zu übernehmen. Nenne für ein Projekt `qatlas-project init` und ende.
 
 Prüfe danach den Git-Zustand des Ordners. Liegen dort uncommittete Änderungen, nenne sie und beginne erst,
 wenn der Nutzer sie committet hat oder die Übernahme trotzdem verlangt: Nur von einem sauberen Stand aus lässt
@@ -48,7 +48,8 @@ Setze erst nach der Zustimmung um und nur, wozu der Nutzer zugestimmt hat. Es gi
 `edit: locked` das Umbenennen, Verschieben und Korrigieren des Frontmatters, nicht eine Änderung der Aussage.
 
 - **`rename`:** Benenne auf das genannte Ziel um und ziehe Verweise und Indexzeilen nach. Existiert das Ziel,
-  führe zusammen, statt zu überschreiben.
+  führe zusammen, statt zu überschreiben. Trägt eine reservierte Datei einen früheren Namen, benenne sie samt
+  Ordner um, ordne ihren Inhalt den Abschnitten des neuen Seeds zu und ändere ihre Zeile in `AGENTS.md`.
 - **`frontmatter`:** Entferne einen `type`, den der Ort ersetzt, und ergänze fehlendes Frontmatter nach dem
   [Frontmatter-Schema](../../qatlas-core-filing/references/frontmatter.md). Ein bestehendes `edit` bleibt.
 - **`sort`:** Verschiebe den Inhalt Aussage für Aussage an das bestätigte Ziel. Was zu keiner Aufgabe passt,
@@ -57,8 +58,9 @@ Setze erst nach der Zustimmung um und nur, wozu der Nutzer zugestimmt hat. Es gi
 - **`split`:** Gehe nach den
   [Umfangsgrenzen](../../qatlas-core-filing/references/size-limits.md) vor.
 - **`entry`:** Ergänze die Zeile mit der Lesebedingung in der Einstiegsdatei.
-- **`missing`:** Führe `node <plugin-root>/scripts/qatlas-init.js` aus. Es ergänzt nur, was fehlt, auch
-  außerhalb des Ordners, und ersetzt nichts.
+- **`missing`:** Führe zuletzt, nach jedem `rename`, `node <plugin-root>/scripts/qatlas-init.js` aus. Es ergänzt nur, was fehlt, auch
+  außerhalb des Ordners, und ersetzt nichts. Ergänze danach die
+  Zeilen, die es unter `NOTES` für `AGENTS.md` nennt.
 
 Widersprechen sich zwei Aussagen beim Zusammenführen, übernimm keine stillschweigend und frage den Nutzer.
 

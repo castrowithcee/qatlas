@@ -24,7 +24,7 @@ const target = library ? path.join(os.homedir(), 'qatlas') : projectRoot(process
 const space = library ? target : path.join(target, '.qatlas-brain');
 
 if (!fs.existsSync(space)) {
-  process.stdout.write('NO SPACE: ' + space + ' does not exist. qatlas-core init sets it up.\n');
+  process.stdout.write('NO SPACE: ' + space + ' does not exist. qatlas-project init sets it up.\n');
   process.exit(0);
 }
 

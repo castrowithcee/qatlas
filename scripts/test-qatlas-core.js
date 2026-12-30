@@ -338,7 +338,10 @@ function testProjectContext() {
     assert.ok(start.includes('playbook-reserved-files.md'), 'The note names the procedure.');
     assert.ok(!start.includes('QATLAS ENTRY: '), 'No reserved file exists yet.');
   }
-  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), '# Project\n');
+  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), '---\nedit: locked\n---\n\n# Project\n\n<!-- Empty. -->\n');
+  assert.ok(hookOutput(f, 'qatlas').includes('QATLAS PROJECT: .qatlas-brain/PROJECT.md has no content yet.'));
+  assert.strictEqual(hookOutput(f, 'project'), '', 'An empty foundation is not loaded as one.');
+  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), '# Project\n\nPurpose.\n');
   write(path.join(f.project, '.qatlas-brain', 'TESTING.md'), '# Tests\n');
   write(path.join(f.project, 'AGENTS.md'), '# Project\n\n- `.qatlas-brain/PROJECT.md` before planning.\n');
   const unreferenced = hookOutput(f, 'qatlas');
@@ -391,7 +394,7 @@ function testProjectContext() {
   const ambient = fixture('context-ambient');
   const ambientOutput = hookOutput(ambient, 'qatlas');
   assert.ok(ambientOutput.includes('QATLAS SCAFFOLD: no'));
-  assert.ok(ambientOutput.includes('qatlas-core init'));
+  assert.ok(ambientOutput.includes('qatlas-project init'));
   assert.strictEqual(hookOutput(ambient, 'project-backlog'), '');
 }
 
@@ -547,22 +550,33 @@ function testInit() {
   assert.ok(before.includes('git repo: this folder is none'), before);
   assert.strictEqual(fs.existsSync(path.join(f.project, '.git')), false, 'The doctor writes nothing.');
 
+  const { RESERVED, entryLine, isUnfilled, reservedDescription } = require('../plugins/qatlas/scripts/runtime/knowledge-checks.js');
   const first = run(init);
   assert.strictEqual(first.status, 1, 'A missing git identity is reported as a problem.');
   assert.ok(first.stdout.includes('- git repo') && first.stdout.includes('git identity: user.name and user.email'),
     first.stdout);
   assert.ok(fs.existsSync(path.join(f.project, '.git')), 'Init runs git init without asking.');
   assert.deepStrictEqual(fs.readdirSync(path.join(f.project, '.qatlas-brain')).sort(),
-    ['backlog', 'memory', 'zone-import']);
+    [...RESERVED, 'backlog', 'memory', 'zone-import'].sort());
   assert.deepStrictEqual(fs.readdirSync(path.join(f.project, '.qatlas-brain', 'backlog')), ['BACKLOG.md']);
   assert.deepStrictEqual(fs.readdirSync(path.join(f.project, '.qatlas-brain', 'memory')), ['MEMORY.md']);
   assert.deepStrictEqual(fs.readdirSync(path.join(f.project, '.qatlas-brain', 'zone-import')), ['.gitkeep']);
   assert.strictEqual(fs.readFileSync(path.join(f.project, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n');
-  assert.ok(fs.readFileSync(path.join(f.project, 'AGENTS.md'), 'utf8').includes('## Projektwissen'));
+  const entryFile = fs.readFileSync(path.join(f.project, 'AGENTS.md'), 'utf8');
+  assert.ok(entryFile.includes('## Projektwissen'));
+  for (const name of RESERVED) {
+    const seed = fs.readFileSync(path.join(f.project, '.qatlas-brain', name), 'utf8');
+    assert.ok(isUnfilled(seed), name);
+    assert.ok(!isUnfilled(seed + '\n- An entry.\n'), name);
+    assert.ok(seed.replace(/\s+/g, ' ').includes(reservedDescription(name)), name);
+    assert.ok(entryFile.includes(entryLine(name) + '\n'), name);
+  }
+  assert.ok(/\n## Release\n\n## Hosting\n$/.test(fs.readFileSync(path.join(f.project, '.qatlas-brain', 'DEPLOYMENT.md'), 'utf8')));
   assert.strictEqual(fs.readFileSync(path.join(f.project, 'README.md'), 'utf8'), '# project\n',
     'Init adds a minimal README named after the folder.');
-  assert.strictEqual(fs.existsSync(path.join(f.project, '.qatlas')), false,
-    'A project configuration arises only on request.');
+  const projectConfig = path.join(f.project, '.qatlas', 'plugins', 'config.json');
+  assert.deepStrictEqual(Object.keys(JSON.parse(fs.readFileSync(projectConfig, 'utf8'))), ['format', 'audit'],
+    'Init writes nothing but the date of the first audit.');
   const ignore = fs.readFileSync(path.join(f.project, '.gitignore'), 'utf8');
   assert.ok(ignore.startsWith('# foreign\n/custom/\n'));
   for (const rule of ['/.qatlas-brain/zone-import/*', '/.qatlas-brain/zone-export/*', '/.qatlas/local/']) {
@@ -578,14 +592,15 @@ function testInit() {
   write(path.join(f.project, 'AGENTS.md'), '# Own\n');
   const second = run(init);
   assert.strictEqual(second.status, 0, second.stdout);
-  assert.strictEqual(second.stdout.trim(), 'OK: nothing to do.');
+  assert.ok(!second.stdout.includes('CREATED'), second.stdout);
+  for (const name of RESERVED) assert.ok(second.stdout.includes('  ' + entryLine(name)), 'The note lacks the line for ' + name);
   const gitDir = path.dirname(spawnSync('which', ['git'], { encoding: 'utf8' }).stdout.trim());
   const bare = { PATH: [gitDir, path.dirname(process.execPath)].join(path.delimiter) };
   const noLeaks = script => runNode(script, ['--target', f.project], { cwd: f.project, home: f.home, env: { ...bare,
     GIT_CONFIG_GLOBAL: path.join(f.home, '.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' } });
   const leaksInit = noLeaks(init);
   assert.strictEqual(leaksInit.status, 0, 'Missing gitleaks is a note, not a problem.');
-  assert.ok(leaksInit.stdout.includes('NOTES\n- gitleaks: not on PATH'), leaksInit.stdout);
+  assert.ok(leaksInit.stdout.includes('\n- gitleaks: not on PATH'), leaksInit.stdout);
   assert.ok(noLeaks(doctor).stdout.includes('- gitleaks: not on PATH'));
   assert.ok(fs.readFileSync(backlog, 'utf8').includes('https://example.invalid/project'));
   assert.strictEqual(fs.readFileSync(path.join(f.project, 'AGENTS.md'), 'utf8'), '# Own\n');
@@ -593,7 +608,7 @@ function testInit() {
 
   const long = 'word '.repeat(3501);
   write(path.join(f.project, '.qatlas-brain', 'TESTING.md'), 'word '.repeat(3001));
-  write(path.join(f.project, '.qatlas-brain', 'OPERATIONS.md'), 'word '.repeat(3000));
+  write(path.join(f.project, '.qatlas-brain', 'DEPLOYMENT.md'), 'word '.repeat(3000));
   write(path.join(f.project, '.qatlas-brain', 'knowledge', 'knowledge-long.md'), long);
   write(path.join(f.project, '.qatlas-brain', 'knowledge', 'knowledge-short.md'), 'word\n'.repeat(3500));
   write(path.join(f.project, '.qatlas-brain', 'zone-import', 'raw.md'), long);
@@ -603,10 +618,11 @@ function testInit() {
   assert.ok(limits.includes('Procedure: ' + path.join(pluginRoot, 'skills', 'qatlas-core-filing', 'references',
     'size-limits.md')), 'The note names the absolute path of the reference.\n' + limits);
   assert.ok(limits.includes('.qatlas-brain/knowledge/knowledge-long.md has 3501 words, limit 3500. Split it'), limits);
-  assert.ok(!/knowledge-short\.md has \d|OPERATIONS\.md has \d|raw\.md|template\.md/.test(limits), 'Files at the limit, zones and templates stay unreported.');
-  for (const part of ['TESTING.md', 'OPERATIONS.md', 'knowledge', 'templates', path.join('zone-import', 'raw.md')]) {
+  assert.ok(!/knowledge-short\.md has \d|DEPLOYMENT\.md has \d|raw\.md|template\.md/.test(limits), 'Files at the limit, zones and templates stay unreported.');
+  for (const part of ['TESTING.md', 'DEPLOYMENT.md', 'knowledge', 'templates', path.join('zone-import', 'raw.md')]) {
     fs.rmSync(path.join(f.project, '.qatlas-brain', part), { recursive: true });
   }
+  assert.ok(run(init).stdout.includes('- .qatlas-brain/DEPLOYMENT.md'), 'Init restores a lost reserved file.');
 
   write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), 'word\n'.repeat(801));
   assert.ok(run(doctor).stdout.includes('.qatlas-brain/PROJECT.md has 801 words, limit 800. Move details into project/'));
@@ -660,12 +676,12 @@ function testInit() {
   assert.ok(!/knowledge-fine|conventions-fine|roadmap|ROADMAP\.md is none|playbook-fine|plan-old|task-0001-old|PROJECT\.md (has (no|the)(?! line)|carries)/.test(structure), structure);
   assert.ok(!structure.includes('MISSING'), 'Structure findings are notes.');
 
-  // qatlas-core migrate reads the same findings and changes nothing.
+  // qatlas-project migrate reads the same findings and changes nothing.
   const migrate = path.join(pluginRoot, 'scripts', 'qatlas-migrate.js');
   const tree = () => spawnSync('git', ['-C', f.project, 'status', '--porcelain', '-uall'], { encoding: 'utf8' }).stdout;
   const treeBefore = tree();
   const overview = run(migrate).stdout;
-  for (const line of ['MIGRATION ' + brainDir, '- rename: 2 ', '- frontmatter: 5 ', '- sort: 3 ', '- entry: 3 ']) {
+  for (const line of ['MIGRATION ' + brainDir, '- rename: 2 ', '- frontmatter: 5 ', '- sort: 3 ', '- entry: ' + RESERVED.length + ' ']) {
     assert.ok(overview.includes(line), line + '\n' + overview);
   }
   const listed = runNode(migrate, ['--target', f.project, '--list'], { cwd: f.project, home: f.home }).stdout;
@@ -750,7 +766,90 @@ function testInit() {
   assert.strictEqual(fs.readFileSync(path.join(claudeOnly.project, 'CLAUDE.md'), 'utf8'), '# Own\n',
     'The CLAUDE.md of the user stays untouched.');
   assert.ok(entry.stdout.includes('NOTES\n- CLAUDE.md does not import AGENTS.md'), entry.stdout);
-  assert.ok(!bound.stdout.includes('NOTES'), 'A CLAUDE.md that imports AGENTS.md needs no note.');
+  assert.ok(!bound.stdout.includes('does not import AGENTS.md'), 'A CLAUDE.md that imports AGENTS.md needs no note.');
+}
+
+// A knowledge space of the former names is a matter of migrate; init must not put an empty file beside it.
+function testFormerNames() {
+  const f = fixture('former-names');
+  initProject(f);
+  const brain = path.join(f.project, '.qatlas-brain');
+  write(path.join(brain, 'OPERATIONS.md'), '---\ndescription: >\n  Test.\nedit: locked\n---\n\n# Operations\n\nRelease by hand.\n');
+  write(path.join(brain, 'operations', 'operations-app.md'), '---\ndescription: >\n  Test.\nedit: locked\n---\n\n# App\n');
+  const run = (script, ...args) => runNode(path.join(pluginRoot, 'scripts', script), ['--target', f.project, ...args],
+    { cwd: f.project, home: f.home });
+  assert.strictEqual(run('qatlas-init.js').status, 0);
+  assert.strictEqual(fs.existsSync(path.join(brain, 'DEPLOYMENT.md')), false);
+  assert.ok(fs.existsSync(path.join(brain, 'DESIGN.md')));
+  const list = run('qatlas-migrate.js', '--list').stdout;
+  assert.ok(list.includes('rename: .qatlas-brain/OPERATIONS.md -> .qatlas-brain/DEPLOYMENT.md\n'), list);
+  assert.ok(list.includes('rename: .qatlas-brain/operations/ -> .qatlas-brain/deployment/\n'), list);
+  assert.ok(!/(sort|missing): .*(OPERATIONS|DEPLOYMENT|operations)/.test(list), list);
+  fs.renameSync(path.join(brain, 'OPERATIONS.md'), path.join(brain, 'DEPLOYMENT.md'));
+  fs.renameSync(path.join(brain, 'operations'), path.join(brain, 'deployment'));
+  assert.ok(run('qatlas-migrate.js', '--list').stdout.includes(
+    'rename: .qatlas-brain/deployment/operations-app.md -> .qatlas-brain/deployment/deployment-app.md'));
+}
+
+// The audit is due without a date and until it is done, postponed or switched off.
+function testAudit() {
+  const f = fixture('audit');
+  initProject(f);
+  const file = path.join(f.project, '.qatlas', 'plugins', 'config.json');
+  const userFile = path.join(f.home, '.qatlas', 'plugins', 'config.json');
+  const audit = (...args) => runNode(path.join(pluginRoot, 'scripts', 'qatlas-audit.js'), ['--target', f.project, ...args],
+    { cwd: f.project, home: f.home });
+  const due = (block = 'qatlas') => hookOutput(f, block).split('\n').find(line => line.startsWith('QATLAS AUDIT: ')) || '';
+  const stored = () => JSON.parse(fs.readFileSync(file, 'utf8'));
+  const inDays = days => { const date = new Date(); date.setDate(date.getDate() + days);
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-'); };
+
+  assert.strictEqual(due(), '', 'A project without Qatlas has nothing to audit.');
+  assert.ok(audit('--done').stdout.startsWith('NO SPACE'));
+  assert.strictEqual(fs.existsSync(file), false);
+
+  write(path.join(f.project, '.qatlas-brain', 'PROJECT.md'), '# Project\n\nPurpose.\n');
+  assert.ok(due().includes('no date set yet') && due().includes('Start nothing before they answer'), due());
+  assert.ok(fs.existsSync(due().split('Procedure: ')[1]), 'The note names an existing procedure.');
+  assert.strictEqual(due('subagent'), '', 'Only the session start reports.');
+
+  write(file, { format: 1, protection: { 'personal-data': 'warn' }, audit: { days: 14 } });
+  assert.strictEqual(audit('--done').stdout.trim(), 'NEXT AUDIT ' + inDays(14));
+  assert.deepStrictEqual(stored(), { format: 1, protection: { 'personal-data': 'warn' }, audit: { days: 14, next: inDays(14) } },
+    'Everything else in the file stays.');
+  assert.strictEqual(due(), '');
+  assert.strictEqual(audit('--until', inDays(3)).stdout.trim(), 'NEXT AUDIT ' + inDays(3));
+  for (const wrong of ['2020-01-01', '2099-02-30', 'soon']) assert.strictEqual(audit('--until', wrong).status, 2, wrong);
+  assert.strictEqual(audit('--until').status, 2);
+  assert.strictEqual(stored().audit.next, inDays(3), 'A refused date changes nothing.');
+
+  write(file, { format: 1, audit: { next: inDays(0) } });
+  assert.ok(due().includes('since ' + inDays(0)), 'The day itself is due.');
+  write(userFile, { format: 1, audit: { mode: 'auto' } });
+  assert.ok(due().includes('without asking'), due());
+  write(userFile, { format: 1, audit: { mode: 'off' } });
+  assert.strictEqual(due(), '', 'The user switches it off for all projects.');
+  write(file, { format: 1, audit: { mode: 'remind' } });
+  assert.ok(due(), 'A project value overrides the one of the user.');
+  fs.rmSync(userFile);
+  write(file, { format: 1, audit: { mode: 'off' } });
+  assert.strictEqual(due(), '');
+
+  for (const [bad, text] of [[{ mode: 'yes' }, 'audit.mode must be one of'], [{ days: 0 }, 'audit.days must be'],
+    [{ next: '2099-02-30' }, 'audit.next must be a date'], [[], 'audit must be an object']]) {
+    write(file, { format: 1, audit: bad });
+    const state = readConfigWithHome(f.home, f.project);
+    assert.ok(state.problems.some(line => line.includes(text)), text);
+    assert.strictEqual(state.protectionValid, true, 'A mistake here never stops a commit.');
+    assert.strictEqual(due(), '', 'An invalid value starts nothing.');
+  }
+  write(userFile, { format: 1, audit: { next: inDays(3) } });
+  assert.ok(readConfigWithHome(f.home, f.project).unknown.some(line => line.endsWith('unknown key audit.next.')),
+    'The date belongs to a project.');
+  write(file, '{ broken');
+  assert.strictEqual(audit('--done').status, 1);
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), '{ broken', 'A broken file is never overwritten.');
+  assert.strictEqual(due(), '');
 }
 
 // The backlog block carries the counts of the local backlog only while the project is bound to it.
@@ -1574,6 +1673,8 @@ try {
   testDoctorRunBlock();
   testConfigMigration();
   testProjectContext();
+  testFormerNames();
+  testAudit();
   testLocalBacklogLine();
   testBrainMigration();
   testInit();
@@ -1591,7 +1692,7 @@ try {
   testReservedDescription();
   testMemoryReminder();
   testLibraryCommit();
-  process.stdout.write('✓ Qatlas init, doctor and context: 22 scenarios passed.\n');
+  process.stdout.write('✓ Qatlas init, doctor and context: 24 scenarios passed.\n');
 } finally {
   for (const directory of temporary) fs.rmSync(directory, { recursive: true, force: true });
 }

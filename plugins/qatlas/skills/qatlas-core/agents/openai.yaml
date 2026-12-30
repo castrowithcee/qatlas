@@ -1,7 +1,7 @@
 interface:
   display_name: "Qatlas Core"
-  short_description: "Projekt einrichten und Qatlas-Kern verwalten"
-  default_prompt: "Nutze $qatlas-core doctor, um den Qatlas-Projektzustand ohne Änderungen zu prüfen."
+  short_description: "Statusline und Library verwalten"
+  default_prompt: "Nutze $qatlas-core statusline, um die Statusline einzurichten."
 
 policy:
   allow_implicit_invocation: false

@@ -1,16 +1,16 @@
 ---
 description: >
   Eine reservierte Datei des Wissensraums erstmals füllen: Antworten aus dem Vorhandenen belegen, nur das
-  Offene in einfachen Worten fragen, dazu die Kernfragen für PROJECT.md, ROADMAP.md, PLANNING.md,
-  CONTRIBUTING.md, TESTING.md, CONVENTIONS.md, ARCHITECTURE.md und OPERATIONS.md.
+  Offene in einfachen Worten fragen, dazu die Kernfragen für PROJECT.md, ROADMAP.md, PLANNING.md, DESIGN.md,
+  ARCHITECTURE.md, CONVENTIONS.md, TESTING.md, CONTRIBUTING.md und DEPLOYMENT.md.
 ---
 
 # Reservierte Datei füllen
 
 Aufgabe, Lesebedingung und Bearbeitungsrecht jeder reservierten Datei stehen im [Projekt-Wissensraum](structure.md).
 
-Entsteht die Datei aus einer einzelnen Aussage des Nutzers, trage genau diese ein und frage nichts weiter.
-Entsteht sie, weil eine Arbeit ihre Antworten braucht, gehe so vor:
+Stammt der erste Eintrag aus einer einzelnen Aussage des Nutzers, trage genau diese ein und frage nichts weiter.
+Füllst du die Datei, weil eine Arbeit ihre Antworten braucht, gehe so vor:
 
 1. **Belegen:** Beantworte jede Kernfrage der Datei zuerst selbst aus dem, was das Repo zeigt: Manifeste,
    Skripte, CI- und Linter-Konfiguration, Git-Historie, Branches und Remotes, vorhandene Anweisungen und
@@ -45,6 +45,7 @@ ein. Lehnt er das Anlegen ab, arbeite ohne sie weiter.
 3. Was soll es ausdrücklich nicht sein oder nicht können?
 4. Welche Grundsätze gelten für das ganze Produkt, auch für Funktionen, die es noch nicht gibt, und aus welchem
    Grund?
+5. Welche Fachbegriffe braucht man, um das Projekt zu verstehen, und was bedeuten sie hier?
 
 Nennt eine Antwort das Verhalten einer einzelnen Funktion oder eines Bereichs, trage sie in
 `project/project-<bereich>.md` ein.
@@ -68,6 +69,50 @@ aus dem, was die übrigen reservierten Dateien über Kopplungen und Abhängigkei
 2. Was muss ein Task hier immer mittragen, das sich aus seinem Gegenstand allein nicht ergibt?
 3. Welche externen Abhängigkeiten, Zustimmungen oder Fristen bestimmen Zuschnitt oder Reihenfolge?
 
+## DESIGN.md
+
+Ein Projekt ohne Oberfläche hält nur diesen Satz fest. Eine Oberfläche ist auch eine im Terminal.
+
+1. Welchen Eindruck soll die Oberfläche machen, und gibt es ein Vorbild oder einen abgenommenen Entwurf? Wo liegt er?
+2. Auf welchen Geräten und mit welchen Eingaben muss sie bedienbar sein, und welches ist das wichtigste?
+3. Welche Muster gelten überall, etwa für Navigation, Anlegen, Speichern, Löschen und Tasten? Belegt meist durch
+   die vorhandenen Komponenten.
+4. Wie zeigt sie leere, ladende und fehlerhafte Zustände?
+5. In welcher Sprache und in welchem Ton spricht sie den Nutzer an?
+6. Welche Anforderungen an Barrierefreiheit gelten?
+
+## ARCHITECTURE.md
+
+1. Aus welchen Teilen besteht das System, und wofür ist jeder zuständig? Belegt meist durch den Code.
+2. Welcher Teil darf welchen kennen oder aufrufen, und wie fließen die Daten?
+3. Wie sind die Daten aufgebaut, und wie ändert sich ihre Form, ohne Bestehendes zu verlieren?
+4. Welche Schnittstellen sind nach außen oder zwischen Teilen zugesagt, wie melden sie Fehler, und was darf an ihnen
+   brechen?
+5. Welche Grenzen gelten unbedingt, etwa zwischen öffentlich und privat oder an einer Sicherheitsgrenze?
+6. Wo werden Rechte geprüft und durchgesetzt?
+7. Welche Entscheidungen sind bindend, und aus welchem Grund? Frage nach dem Grund, wenn ihn nichts belegt.
+8. In welchen Bereichen können mehrere Agents oder Menschen parallel arbeiten, ohne dieselben Stellen zu
+   ändern, und über welche Schnittstellen berühren sie sich? In einem Projekt ohne Code sind das Themen oder
+   Ordner.
+
+## CONVENTIONS.md
+
+1. In welcher Sprache stehen Texte, Code-Kommentare und Commit-Nachrichten? Belegt meist durch die
+   vorhandenen Dateien und die Historie.
+2. Welche Regeln zu Stil, Benennung und Ablage gelten, die kein Werkzeug durchsetzt?
+3. Welche Muster sind vorgeschrieben, und welche Praktiken sind verboten?
+
+## TESTING.md
+
+1. Welche Prüfungen gibt es, mit welchem Befehl, und welche sind schnell, welche teuer? Belegt meist durch
+   Manifeste, Skripte und CI-Konfiguration.
+2. Was muss vor einem Commit grün sein, was vor einer Übergabe, und was prüft nur die CI? Erwartet das Projekt
+   eine bestimmte Abdeckung?
+3. Braucht eine Prüfung etwas, das sich nicht teilen lässt, etwa einen Port, eine Datenbank oder ein Gerät?
+   Ab welchem freien Platz auf dem Rechner wird bereinigt, und womit?
+4. Was geschieht bei einem roten, einem instabilen und einem defekten Test: Wer repariert, was wird
+   abgebrochen, und was wird als Entwurf im Planungssystem erfasst?
+
 ## CONTRIBUTING.md
 
 1. Auf welchem Branch landet fertige Arbeit, und ist er geschützt? Belegt meist durch den Standard-Branch und
@@ -81,45 +126,24 @@ aus dem, was die übrigen reservierten Dateien über Kopplungen und Abhängigkei
 5. Was darf ein Agent ohne Rückfrage: committen, pushen, eine Review-Anfrage öffnen, mergen? Immer eine Frage
    an den Nutzer.
 
-## TESTING.md
+## DEPLOYMENT.md
 
-1. Welche Prüfungen gibt es, mit welchem Befehl, und welche sind schnell, welche teuer? Belegt meist durch
-   Manifeste, Skripte und CI-Konfiguration.
-2. Was muss vor einem Commit grün sein, was vor einer Übergabe, und was prüft nur die CI? Erwartet das Projekt
-   eine bestimmte Abdeckung?
-3. Braucht eine Prüfung etwas, das sich nicht teilen lässt, etwa einen Port, eine Datenbank oder ein Gerät?
-4. Was geschieht bei einem roten, einem instabilen und einem defekten Test: Wer repariert, was wird
-   abgebrochen, und was wird als Entwurf im Planungssystem erfasst?
+Die Fragen 1 bis 5 gehören in den Abschnitt `Release`, 6 bis 9 in den Abschnitt `Hosting`. Läuft das Projekt nur
+auf den Rechnern seiner Nutzer, sagt `Hosting` genau das in einem Satz. Wird ein Server in einem eigenen Repo
+gepflegt, nennt `Hosting` nur dessen Adresse.
 
-## CONVENTIONS.md
-
-1. In welcher Sprache stehen Texte, Code-Kommentare und Commit-Nachrichten? Belegt meist durch die
-   vorhandenen Dateien und die Historie.
-2. Welche Regeln zu Stil, Benennung und Ablage gelten, die kein Werkzeug durchsetzt?
-3. Welche Muster sind vorgeschrieben, und welche Praktiken sind verboten?
-
-## ARCHITECTURE.md
-
-1. Aus welchen Teilen besteht das System, und wofür ist jeder zuständig? Belegt meist durch den Code.
-2. Welcher Teil darf welchen kennen oder aufrufen, und wie fließen die Daten?
-3. Welche Grenzen gelten unbedingt, etwa zwischen öffentlich und privat oder an einer Sicherheitsgrenze?
-4. Welche Entscheidungen sind bindend, und aus welchem Grund? Frage nach dem Grund, wenn ihn nichts belegt.
-5. In welchen Bereichen können mehrere Agents oder Menschen parallel arbeiten, ohne dieselben Stellen zu
-   ändern, und über welche Schnittstellen berühren sie sich? In einem Projekt ohne Code sind das Themen oder
-   Ordner.
-
-## OPERATIONS.md
-
-1. In welchen Umgebungen läuft das System, und wo? Belegt meist durch Konfiguration, Skripte und CI.
-2. Wie wird ausgeliefert oder veröffentlicht, mit welchem Befehl oder welcher Pipeline, und was muss davor
+1. Wie wird ausgeliefert oder veröffentlicht, mit welchem Befehl oder welcher Pipeline, und was muss davor
    erfüllt sein?
-3. Zählt das Projekt Versionen, und wenn ja, nach welchem Schema? Durchläuft eine Version Stufen, bevor sie
+2. Zählt das Projekt Versionen, und wenn ja, nach welchem Schema? Durchläuft eine Version Stufen, bevor sie
    fertig ist? Belegt meist durch Manifeste, vorhandene Tags und die Historie.
-4. Setzt das Projekt Versions-Tags, und mit welchem Befehl oder Workflow? Stellt dieser selbst fest, dass die
+3. Setzt das Projekt Versions-Tags, und mit welchem Befehl oder Workflow? Stellt dieser selbst fest, dass die
    Prüfungen für genau diesen Commit grün sind, und verweigert er den Tag sonst? Belegt meist durch Skripte und
    CI-Konfiguration.
-5. Wie wird eine Auslieferung zurückgenommen?
-6. Wo liegen Zugänge und Secrets, und wie kommt ein Agent an das, was er braucht, ohne sie ins Repo zu
+4. Wie wird eine Auslieferung zurückgenommen?
+5. Wer darf einen Versions-Tag setzen, und was darf ein Agent ohne Rückfrage: veröffentlichen, ausliefern, einen
+   Versions-Tag setzen? Immer eine Frage an den Nutzer.
+6. In welchen Umgebungen läuft das System, und wo? Belegt meist durch Konfiguration, Skripte und CI.
+7. Was wird gesichert, wie wird es wiederhergestellt, und woran bemerkt man eine Störung?
+8. Wo liegen Zugänge und Secrets, und wie kommt ein Agent an das, was er braucht, ohne sie ins Repo zu
    schreiben?
-7. Wer darf einen Versions-Tag setzen, und was darf ein Agent ohne Rückfrage: ausliefern, veröffentlichen,
-   einen Versions-Tag setzen, in eine laufende Umgebung eingreifen? Immer eine Frage an den Nutzer.
+9. Darf ein Agent ohne Rückfrage in eine laufende Umgebung eingreifen? Immer eine Frage an den Nutzer.

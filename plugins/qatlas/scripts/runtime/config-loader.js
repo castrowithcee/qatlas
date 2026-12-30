@@ -74,8 +74,8 @@ const PROTECTION_LEVELS = {
   'personal-data': ['block', 'ask', 'warn', 'allow'],
 };
 // statusline, run, backlog and library are user-wide; protection.allow is checked by the protection check itself.
-const USER_KEYS = new Set(['format', 'protection', 'memory', 'statusline', 'run', 'backlog', 'library']);
-const PROJECT_KEYS = new Set(['format', 'protection', 'memory']);
+const USER_KEYS = new Set(['format', 'protection', 'memory', 'statusline', 'run', 'backlog', 'library', 'audit']);
+const PROJECT_KEYS = new Set(['format', 'protection', 'memory', 'audit']);
 
 function locations(projectRoot = null) {
   return {
@@ -306,6 +306,38 @@ function readLibrary(value) {
   return { library, problems, unknown };
 }
 
+const AUDIT_MODES = ['remind', 'auto', 'off'];
+
+// The recurring audit of a project's knowledge space. A project value overrides the user's; the date belongs to the
+// project alone. An invalid value switches the audit off instead of starting something nobody asked for.
+function readAudit(userValue, projectValue) {
+  const audit = { mode: 'remind', days: 30, next: null };
+  const problems = { user: [], project: [] };
+  const unknown = { user: [], project: [] };
+  for (const [level, value] of [['user', userValue], ['project', projectValue]]) {
+    if (value === undefined) continue;
+    const bad = text => { problems[level].push(text); audit.mode = 'off'; };
+    if (!isObject(value)) { bad('audit must be an object.'); continue; }
+    const known = level === 'project' ? ['mode', 'days', 'next'] : ['mode', 'days'];
+    unknown[level].push(...Object.keys(value).filter(key => !known.includes(key)).map(key => 'audit.' + key));
+    if (AUDIT_MODES.includes(value.mode)) audit.mode = value.mode;
+    else if (value.mode !== undefined) bad('audit.mode must be one of ' + AUDIT_MODES.join(', ') + '.');
+    if (Number.isInteger(value.days) && value.days >= 1 && value.days <= 3650) audit.days = value.days;
+    else if (value.days !== undefined) bad('audit.days must be a whole number from 1 to 3650.');
+    if (level === 'project' && value.next !== undefined) {
+      if (isDate(value.next)) audit.next = value.next;
+      else bad('audit.next must be a date as YYYY-MM-DD.');
+    }
+  }
+  return { audit, problems, unknown };
+}
+
+function isDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
 // projectText replaces the project file on disk: its text, or null for no project file.
 function readConfig(projectRoot = null, { projectText } = {}) {
   const paths = locations(projectRoot);
@@ -352,12 +384,21 @@ function readConfig(projectRoot = null, { projectText } = {}) {
   problems.push(...libraryProblems.map(problem => paths.configFile + ': ' + problem));
   unknown.push(...libraryUnknown.map(key => paths.configFile + ': unknown key ' + key + '.'));
 
+  const { audit, problems: auditProblems, unknown: auditUnknown } = readAudit(value.audit, (project.value || {}).audit);
+  // A file nobody can read may hold the word off.
+  if (user.error || project.error) audit.mode = 'off';
+  for (const [level, file] of [['user', paths.configFile], ['project', paths.projectConfigFile]]) {
+    problems.push(...auditProblems[level].map(problem => file + ': ' + problem));
+    unknown.push(...auditUnknown[level].map(key => file + ': unknown key ' + key + '.'));
+  }
+
   // The fields a new local backlog starts with; the backlog script checks their content.
   if (value.backlog !== undefined && !isObject(value.backlog)) {
     problems.push(paths.configFile + ': backlog must be an object.');
   }
 
   return {
+    audit,
     library,
     ...paths,
     config,
@@ -379,4 +420,4 @@ function readStatusline() {
   return { configFile: state.configFile, error: state.userError, exists: state.hasStatusline, statusline: state.statusline };
 }
 
-module.exports = { locations, parseConfigText, readConfig, readStatusline };
+module.exports = { isDate, locations, parseConfigText, readConfig, readStatusline };

@@ -7,7 +7,7 @@ description: >
 # Importieren
 
 Fehlt `.qatlas-brain/zone-import/`, suche nicht an anderen Orten nach vermeintlichen Eingängen, sondern
-melde das fehlende Scaffold und verweise auf `qatlas-core init`.
+melde das fehlende Scaffold und verweise auf `qatlas-project init`.
 
 ## Invarianten
 

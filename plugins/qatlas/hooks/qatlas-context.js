@@ -156,6 +156,8 @@ let body;
 try { body = bodyOf(specification.file).replace(/<plugin-root>/g, portable(pluginRoot)); }
 catch { quiet(); }
 if (specification.entries && !/^- \[/m.test(body)) quiet();
+// The foundation as init delivers it says nothing yet; the rule block reports it.
+if (block === 'project' && !body.split('\n').some(line => line.trim() && !line.startsWith('#'))) quiet();
 
 const lines = [
   `QATLAS-${specification.kind}: ${specification.name}`,
@@ -203,6 +205,10 @@ if (block === 'qatlas') {
         lines.push('QATLAS ENTRY: ' + checks.unreferencedNote(name) + ' Add the line.');
       }
     } catch { /* a failed check never blocks the rules */ }
+    try {
+      const due = require('../scripts/qatlas-audit.js').dueNote(root);
+      if (due) lines.push(due);
+    } catch { /* a failed check never blocks the rules */ }
     // Reads an existing state folder only: the session start creates no project state.
     try {
       const state = require('../scripts/runtime/project-store.js').readState(root);
@@ -224,7 +230,7 @@ if (block === 'qatlas') {
     }
   }
   if (!scaffold) {
-    lines.push('Ambient mode: Qatlas rules and skills are active. qatlas-core init sets up a project on '
+    lines.push('Ambient mode: Qatlas rules and skills are active. qatlas-project init sets up a project on '
       + 'request.');
   }
 }
