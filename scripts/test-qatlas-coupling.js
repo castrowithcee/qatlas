@@ -54,6 +54,25 @@ const mentions = (text, word) => new RegExp('(?<![\\w-])' + word.replace(/[.*+?^
   }
 }
 
+// Log types: the control script accepts exactly the types the role texts name.
+{
+  const run = ['skills', 'qatlas', 'modes', 'run'];
+  const script = read(...run, 'scripts', 'qatlas-run.js').match(/const LOG_TYPES = (\[[^\]]*\]);/);
+  assert.ok(script, 'qatlas-run.js no longer declares the log types as the array literal LOG_TYPES.');
+  const coded = evaluate(script[1]);
+  const named = new Set();
+  for (const name of fs.readdirSync(path.join(plugin, ...run)).filter(n => n.endsWith('.md'))) {
+    const text = read(...run, name);
+    for (const match of text.matchAll(/--(?:type|notes)\s+([a-z][a-z-]*)/g)) named.add(match[1]);
+    // The paragraph of the role files that lists what goes into the closing block; draft and review are statuses.
+    for (const paragraph of text.split('\n\n').filter(p => /log --type <type>/.test(p))) {
+      for (const match of paragraph.matchAll(/`([a-z]+)`/g)) if (!['draft', 'review'].includes(match[1])) named.add(match[1]);
+    }
+  }
+  assert.deepStrictEqual([...named].sort(), [...coded].sort(),
+    'The log types of the run texts (actual) differ from LOG_TYPES in qatlas-run.js (expected).');
+}
+
 // Task sizes: the list of the backlog norm against the table of the control script.
 {
   const script = read('skills', 'qatlas', 'modes', 'run', 'scripts', 'qatlas-run.js').match(/const SIZE_POINTS = (\{[^}]*\});/);

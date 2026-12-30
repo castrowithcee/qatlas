@@ -131,10 +131,10 @@ die Paketgrenze hinaus erlauben nur „Erweitern“ in den Sonderfällen und „
 3. **Arbeitsweise:** Eine Abweichung von diesen Anweisungen gilt für den Lauf nur, wenn sie vor seinem Start
    feststeht: als Projektvorgabe oder als ausdrückliche Anweisung des Nutzers im Gespräch für diesen Lauf.
    Während des Laufs ändert keine Rolle die Arbeitsweise.
-4. **Voriger Lauf:** Zeigt `<run> report` einen `cursor` über 0 und `ended: false`, rufe `<run> begin` auf,
-   das den Lauf fortsetzt, und mache danach nach „Fortsetzen“ in den Sonderfällen weiter. Verweigert `begin`
-   das oder nennt der Aufruf Übernehmen oder Verwerfen, gilt „Fortsetzen“ ebenso. Sonst beginne den Lauf mit
-   `<run> begin`, mit `--limit <n>` nur, wenn der Aufruf es nennt.
+4. **Voriger Lauf:** Zeigt `<run> report --brief` einen `cursor` über 0 und `ended: false`, rufe `<run> begin`
+   auf, das den Lauf fortsetzt, und mache danach nach „Fortsetzen“ in den Sonderfällen weiter. Verweigert
+   `begin` das oder nennt der Aufruf Übernehmen oder Verwerfen, gilt „Fortsetzen“ ebenso. Sonst beginne den
+   Lauf mit `<run> begin`, mit `--limit <n>` nur, wenn der Aufruf es nennt.
 5. **Basis:** Die Integrationsbasis `<basis>` ist `origin/<control-branch>`.
 6. **Teststrategie:** Fehlt `.qatlas-brain/TESTING.md` in einem vorhandenen `.qatlas-brain/` und nennen auch
    die übrigen Projektanweisungen keine Teststrategie, lege sie nicht selbst an. Halte nach „Nebenbefunde

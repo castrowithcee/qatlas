@@ -53,10 +53,11 @@ Wähle nicht mehr Tasks, als die Pakete nach „Pakete bilden“ fassen können.
 Verteile die ausgewählten Tasks des Scopes, ohne Scope des Backlogs, auf Pakete. Die Paketgrenze zählt alle
 Pakete des Laufs: ohne Angabe vier, mit `--limit <n>` genau `n`, mit `--limit 0` keine. Verteile nur Tasks,
 deren Angaben nach Schritt 3 vorliegen. Die übrigen bleiben für eine spätere Runde. Bilde in einer Runde
-höchstens so viele Pakete, wie sofort starten können: `parallel` aus `<run> report` abzüglich `running`, und
-nie mehr, als die Paketgrenze abzüglich der schon gebildeten Pakete erlaubt. Ein Paket ist die Zuständigkeit
-eines Leads für unveränderte Tasks. Am Zuschnitt der Tasks änderst du nichts. Nimm Abhängigkeiten, Kopplung, gemeinsame
-Dateien und geänderte Repos aus der Übersicht, sonst aus den Angaben des lesenden Workers.
+höchstens so viele Pakete, wie sofort starten können: `parallel` aus `<run> report --brief` abzüglich
+`running`, und nie mehr, als die Paketgrenze abzüglich der schon gebildeten Pakete erlaubt. Ein Paket ist die
+Zuständigkeit eines Leads für unveränderte Tasks. Am Zuschnitt der Tasks änderst du nichts. Nimm
+Abhängigkeiten, Kopplung, gemeinsame Dateien und geänderte Repos aus der Übersicht, sonst aus den Angaben des
+lesenden Workers.
 
 - **Kopplung:** Halte Abhängigkeiten und echte Kopplung über gemeinsame Invarianten, Migrationen oder
   Laufzeitressourcen innerhalb eines Pakets. Lässt sich Kopplung nicht ausschließen, lege die Tasks in dasselbe

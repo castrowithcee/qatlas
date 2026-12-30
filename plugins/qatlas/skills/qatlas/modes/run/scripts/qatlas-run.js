@@ -23,6 +23,7 @@
 //     order. A package above PACKAGE_POINTS gets sections: its tasks in order, cut at task boundaries into runs
 //     of at most PACKAGE_POINTS (a single larger task alone), one lead after another.
 //   qatlas-run.js plan --repo <root> --package <package> --tasks <id,id,...>
+//     Announces a package; a second plan announces the successor of a package that ended with a rest.
 //   qatlas-run.js ask --repo <root> --package <package> --question <text> [--timeout <s>]
 //     Waits 100 s for the answer unless --timeout says otherwise.
 //   qatlas-run.js answer --repo <root> --package <package> --answer <text>
@@ -35,17 +36,20 @@
 //   qatlas-run.js lock --repo <root> --package <package> --name <name> [--timeout <s>]
 //     Queues the package for the lock <name> once and waits (default 3000 s) until it is first in the queue.
 //     Output: {"locked":true} or, at the timeout, {"locked":false,"ahead"}; repeating the call keeps the place.
+//     The first call that finds the package first logs locked, so lock, locked and unlock give wait and hold time.
 //   qatlas-run.js unlock --repo <root> --package <package> --name <name>
 //     Leaves the queue of <name>; done of a package leaves every queue it is in.
 //   qatlas-run.js done --repo <root> --package <package> [--rest <id,id,...>] [--text <text>]
 //   qatlas-run.js log --repo <root> --type <type> [--package <package>] [--task <id>] [--text <text>]
+//     Types: LOG_TYPES, any other is refused.
 //     Type integrated: a lead records a task it landed and closed; report counts it as integrated.
 //     Type hinweis: a note from one lead to the others; only report --notes hinweis shows it.
-//   qatlas-run.js report --repo <root> [--notes <type> [--since <seq>] | --closing]
+//   qatlas-run.js report --repo <root> [--brief | --notes <type> [--since <seq>] | --closing]
+//     --brief gives only ended, cursor, limit, parallel, running and open.
 //     --since gives only the notes from that log index on and adds the cursor for the next call.
 //     --closing gives only the closing block that close stored, null before close.
 //     Besides the log: limit of the run, parallel (run.parallel of the user config or its default) and running,
-//     the packages without done or with a successor for their rest.
+//     the packages without done since their last plan.
 //   qatlas-run.js heartbeat --repo <root> [--timeout <s>]
 //     Only waits (default 3000 s, like wait) and ends with {"heartbeat":true}; reads and writes no run file, so
 //     it also works before begin and after end. Wakes a waiting supervisor before its prompt cache expires.
@@ -79,7 +83,9 @@ const cli = require('./cli-options.js');
 
 const SIGNAL = new Set(['question', 'answer', 'picked']);
 const SUPERVISOR_WAKES = new Set(['question', 'done', 'disk']);
-const RESERVED = new Set([...SIGNAL, 'begin', 'resume', 'plan', 'done', 'disk', 'end', 'close', 'lock', 'unlock']);
+const RESERVED = new Set([...SIGNAL, 'begin', 'resume', 'plan', 'done', 'disk', 'end', 'close', 'lock', 'locked', 'unlock']);
+const LOG_TYPES = ['annahme', 'abweichung', 'risiko', 'erfasst', 'entscheiden', 'pruefen', 'umfang', 'werkzeug', 'regel', 'hinweis',
+  'final', 'rerun', 'conflict', 'integrated'];
 const LOCK_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const TASK_ID = /^[A-Za-z0-9#_][A-Za-z0-9#_-]*$/;
 // Largest closing block close stores, so a run log stays readable in one pass.
@@ -104,7 +110,7 @@ const USAGE = {
   unlock: '--repo <root> --package <package> --name <name>',
   done: '--repo <root> --package <package> [--rest <id,id,...>] [--text <text>]',
   log: '--repo <root> --type <type> [--package <package>] [--task <id>] [--text <text>]',
-  report: '--repo <root> [--notes <type> [--since <seq>] | --closing]',
+  report: '--repo <root> [--brief | --notes <type> [--since <seq>] | --closing]',
   heartbeat: '--repo <root> [--timeout <s>]',
   end: '--repo <root>',
   close: '--repo <root> [--text <text>] [--block <file>]',
@@ -323,7 +329,10 @@ function plan() {
   const tasks = idList('--tasks');
   const all = events(repo);
   if (!all.some(e => e.type === 'begin') || ended(all)) fail('No running run: start one with begin', 2);
-  if (all.some(e => e.type === 'plan' && e.package === name)) fail('Package already planned: ' + name, 2);
+  const last = all.filter(e => (e.type === 'plan' && e.package === name) || (e.type === 'done' && e.sender === name)).pop();
+  if (all.some(e => e.type === 'plan' && e.package === name) && !(last.type === 'done' && last.rest)) {
+    fail(`Package already planned: ${name}; only a package ended with a rest takes a successor`, 2);
+  }
   record(repo, 'plan', { package: name, tasks });
   out({ planned: name, tasks });
 }
@@ -449,7 +458,11 @@ async function lock() {
   for (;;) {
     beat(repo);
     const queue = lockQueues(events(repo))[name] || [];
-    if (queue[0] === who) return out({ locked: true, name });
+    if (queue[0] === who) {
+      const last = events(repo).filter(e => e.sender === who && e.text === name && (e.type === 'lock' || e.type === 'locked')).pop();
+      if (last.type === 'lock') record(repo, 'locked', { sender: who, text: name });
+      return out({ locked: true, name });
+    }
     if (Date.now() >= end) return out({ locked: false, name, ahead: queue.indexOf(who), hint: 'Not your turn yet. Repeat the same call.' });
     await sleep(2000);
   }
@@ -475,8 +488,8 @@ function done() {
 function logEvent() {
   const repo = repoKey();
   const [type] = need('--type');
-  if (!/^[a-z][a-z0-9-]*$/.test(type)) fail('--type must match [a-z][a-z0-9-]*', 2);
   if (RESERVED.has(type)) fail('Reserved event type: ' + type, 2);
+  if (!LOG_TYPES.includes(type)) fail(`Unknown --type ${type}: one of ${LOG_TYPES.join(', ')}`, 2);
   const text = flag('--text');
   if (!Object.hasOwn(counts, type) && !(text && text.trim())) fail(`log --type ${type} needs a non-empty --text`, 2);
   // An entry without a run would make the next begin take the log for a run to resume.
@@ -506,7 +519,12 @@ function reportData(repo, since = 0) {
     else if (e.seq >= since && !RESERVED.has(e.type) && e.type !== 'unreadable') {
       (notes[e.type] ||= []).push(Object.fromEntries(['package', 'task', 'text'].filter(k => e[k]).map(k => [k, e[k]])));
     }
-    if (e.type === 'plan') packages[e.package] = { tasks: e.tasks, questions: 0, finished: 0 };
+    if (e.type === 'plan') {
+      const known = packages[e.package];
+      // The successor of an ended lead: the package runs again and keeps its full task list.
+      if (known && known.finished) { known.finished = 0; delete known.rest; }
+      else packages[e.package] = { tasks: e.tasks, questions: 0, finished: 0 };
+    }
     const lead = e.sender ? (packages[e.sender] ||= { tasks: [], questions: 0, finished: 0 }) : null;
     if (e.type === 'question' && lead) lead.questions++;
     if (e.type === 'done' && lead) { lead.finished++; lead.rest = e.rest || []; }
@@ -514,7 +532,7 @@ function reportData(repo, since = 0) {
   }
   const started = all.filter(e => e.type === 'begin').pop();
   const { readConfig } = require('../../../../../scripts/runtime/config-loader.js');
-  const running = Object.values(packages).filter(p => !p.finished || (p.rest && p.rest.length)).length;
+  const running = Object.values(packages).filter(p => !p.finished).length;
   const open = [...openSignals(all).values()].map(o => ({ sender: o.sender, type: o.type, question: o.text, answered: o.answer !== null }));
   return { ended: ended(all), cursor: all.length, duration: all.length ? secs(time(all[all.length - 1]) - time(all[0])) : null,
     limit: started && Number.isInteger(started.limit) ? started.limit : null, parallel: readConfig().parallel, running,
@@ -529,6 +547,10 @@ function report() {
   if (!has('--notes')) {
     if (continued) fail('--since needs --notes <type>', 2);
     const data = reportData(repo);
+    if (has('--brief')) {
+      const { ended, cursor, limit, parallel, running, open } = data;
+      return out({ ended, cursor, limit, parallel, running, open });
+    }
     delete data.notes.hinweis; // between leads only, neither for the supervisor nor for the closing block
     return out(data);
   }

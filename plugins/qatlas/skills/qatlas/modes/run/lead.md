@@ -172,6 +172,6 @@ entfällt die Schlussmeldung, weil dein Abschlussblock sie enthält.
 **Nachfolger:** Übernimmst du ein Paket, übernimm Branches und Worktrees eines Tasks erst, wenn kein laufender
 oder unbekannter Worker sie nutzt und die Branches den in Task oder Protokoll genannten Stand tragen. Das Ende
 deines Vorgängers allein belegt das nicht. Kläre eine Abweichung vor jeder Änderung mit dem Supervisor. Räume
-übernommene Branches und Worktrees, die inzwischen gelandet sind, nach dem Worktree-Vertrag auf. Zeigt
-`report` unter `open` eine offene Rückfrage deines Pakets, rufe `ask` mit derselben Frage erneut auf, um die
+übernommene Branches und Worktrees, die inzwischen gelandet sind, nach dem Worktree-Vertrag auf. Zeigt `report
+--brief` unter `open` eine offene Rückfrage deines Pakets, rufe `ask` mit derselben Frage erneut auf, um die
 Antwort abzuholen.

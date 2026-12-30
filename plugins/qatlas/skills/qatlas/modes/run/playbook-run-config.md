@@ -28,8 +28,8 @@ ohne Modell und Effort. Was er dann erbt, bestimmt der Host.
 ```
 
 `parallel` legt fest, wie viele Pakete eines Laufs gleichzeitig arbeiten, als ganze Zahl ab 1, damit ein Lauf
-den Rechner nicht überlastet. Fehlt der Schlüssel oder ist er ungültig, gilt der Standard 6. `<run> report`
-nennt den geltenden Wert als `parallel`.
+den Rechner nicht überlastet. Fehlt der Schlüssel oder ist er ungültig, gilt der Standard 6. `<run> report
+--brief` nennt den geltenden Wert als `parallel`.
 
 `profiles` und `hosts` stehen nur gemeinsam. Die Beschreibungen unter `profiles` entscheiden, wie Arbeit
 geschnitten wird. `hosts` trägt je Host (`claude-code`, `codex`) für `lead` und unter `worker`
