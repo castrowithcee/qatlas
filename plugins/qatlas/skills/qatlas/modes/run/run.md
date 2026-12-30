@@ -102,7 +102,7 @@ die Paketgrenze hinaus erlauben nur „Erweitern“ in den Sonderfällen und „
    Ausführungsreife nur so.
 3. **Annehmen:** Ist die Antwort nicht belegt, die Entscheidung aber reversibel, lokal und ohne Änderung von
    Ziel, Scope oder Abnahmekriterien, gib die begründet beste Option als Antwort weiter und protokolliere sie mit
-   `log --type annahme`.
+   `log --type annahme --text "<text>"`.
 4. **Übergeben:** Übergib nur in diesen Fällen: eine Änderung an Ziel, Scope oder Abnahmekriterien, eine
    Wirkung nach außen oder eine, die sich nicht zurücknehmen lässt, eine Frage zu Sicherheit oder
    Berechtigung, ein Widerspruch zwischen maßgeblichen Quellen oder zu einer Entscheidung des Nutzers, oder
@@ -194,7 +194,7 @@ verhalten sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widers
   Ereignisses: aus dem Projektwissen mit Quelle, sonst nach „Ohne Nutzer“. Kann die Lage wiederkehren, etwa ein instabiler Test, protokolliere die Antwort einmal als
   `regel` mit `--text "<Lage>: <Entscheidung>"`. Fragt ein Lead nach einer weiteren Korrektur, antworte nach
   „Korrekturbudget“ in [Abnehmen und integrieren](playbook-acceptance.md) und protokolliere die Zustimmung mit
-  `log --type annahme` und `--task <id>`.
+  `log --type annahme --task <id> --text "<text>"`.
 - **Ende eines Leads mit `rest` oder ohne `done`:** Handle nach „Ende eines Subagents“ in den
   Sonderfällen.
 - **`disk`:** Führe den Bereinigungsschritt aus, den das Projekt dafür nennt. Ohne einen handle nach

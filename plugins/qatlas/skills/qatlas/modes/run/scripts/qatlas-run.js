@@ -6,7 +6,7 @@
 // ~/.qatlas/projects; `seq` is the line index, derived on read. A sender is a lead (--package) and has at most
 // one open question until it picks up the answer by repeating the same call or logs done after the answer arrived.
 // wait wakes the supervisor on question, done and disk, and a lead on the answer to its open question.
-// Usage:
+// Usage (--help shows it per command; an option the command does not know is refused):
 //   qatlas-run.js begin --repo <root> [--limit <n|0>] [--discard | --takeover]
 //     Resumes an unfinished run; --discard archives it and starts anew. Refuses to resume a run that another
 //     session still controls: one that showed activity within the last 600 s; --takeover resumes it anyway.
@@ -75,6 +75,7 @@ const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const { readState, ensureState, excludeLocal } = require('../../../../../scripts/runtime/project-store.js');
 const { compactWindowNote } = require('../../../../../scripts/runtime/compact-window.js');
+const cli = require('./cli-options.js');
 
 const SIGNAL = new Set(['question', 'answer', 'picked']);
 const SUPERVISOR_WAKES = new Set(['question', 'done', 'disk']);
@@ -89,10 +90,36 @@ const SIZE_POINTS = { tiny: 1, small: 5, medium: 10, large: 25 };
 const SIZE_ALIASES = { 'sehr-klein': 'tiny', klein: 'small', mittel: 'medium', groß: 'large', gross: 'large' };
 const PACKAGE_POINTS = 50;
 const MERGE_METHODS = ['merge', 'squash', 'rebase'];
+// Log types report only counts, so their entries need no text.
+const counts = { rerun: 0, conflict: 0, integrated: 0 };
 
-const opts = process.argv.slice(3);
+const USAGE = {
+  begin: '--repo <root> [--limit <n|0>] [--discard | --takeover]',
+  pack: '--limit <n|0> (--group <id:size,...> | --solo <id:size,...>) ...',
+  plan: '--repo <root> --package <package> --tasks <id,id,...>',
+  ask: '--repo <root> --package <package> --question <text> [--timeout <s>]',
+  answer: '--repo <root> --package <package> --answer <text>',
+  wait: '--repo <root> [--role <supervisor> | --package <package>] [--since <seq>] [--timeout <s>] [--min-free <GB>]',
+  lock: '--repo <root> --package <package> --name <name> [--timeout <s>]',
+  unlock: '--repo <root> --package <package> --name <name>',
+  done: '--repo <root> --package <package> [--rest <id,id,...>] [--text <text>]',
+  log: '--repo <root> --type <type> [--package <package>] [--task <id>] [--text <text>]',
+  report: '--repo <root> [--notes <type> [--since <seq>] | --closing]',
+  heartbeat: '--repo <root> [--timeout <s>]',
+  end: '--repo <root>',
+  close: '--repo <root> [--text <text>] [--block <file>]',
+  cut: '--repo <root> [--code-repo <path>] --branch <branch> --base <ref> --method <merge|squash|rebase> [--exception <reason>]',
+  'stop-hook': '',
+  'spawn-hook': '',
+};
+// Only a lead asks, answers, locks and logs done: these commands reject --role with their own message.
+const ROLE = '--role <role>';
+// A hook never fails, as that would disturb the host.
+cli.start('qatlas-run.js', USAGE, '--repo <root> --package <package>',
+  { hidden: { ask: ROLE, answer: ROLE, lock: ROLE, unlock: ROLE, done: ROLE }, unchecked: ['stop-hook', 'spawn-hook'] });
+
 const command = process.argv[2];
-const flag = name => { const i = opts.indexOf(name); return i >= 0 ? opts[i + 1] : null; };
+const { flag, has } = cli;
 const out = value => process.stdout.write(JSON.stringify(value) + '\n');
 const fail = (message, code = 1) => { process.stderr.write(message + '\n'); process.exit(code); };
 const need = (...names) => names.map(name => flag(name) || fail('Missing: ' + name, 2));
@@ -206,12 +233,12 @@ function begin() {
   const repo = repoKey();
   const all = events(repo);
   if (all.length) {
-    if (!ended(all) && !opts.includes('--discard')) {
+    if (!ended(all) && !has('--discard')) {
       const own = process.env.CLAUDE_CODE_SESSION_ID;
       const holder = (controller(all) || {}).session;
       const idle = idleSeconds(repo);
       // A second writer on the branches and worktrees of a living run; the own session may always resume.
-      if (idle < ALIVE_SECONDS && !opts.includes('--takeover') && !(own && holder === own)) {
+      if (idle < ALIVE_SECONDS && !has('--takeover') && !(own && holder === own)) {
         fail(`Run not resumed: ${holder ? 'session ' + holder : 'a session'} still controls it, last activity ${Math.round(idle)} s ago. `
           + `begin resumes it after ${ALIVE_SECONDS} s without activity, or at once with --takeover, only on the user's explicit instruction.`, 2);
       }
@@ -247,9 +274,9 @@ function pack() {
   const sizes = Object.keys(SIZE_POINTS).join(', ');
   const seen = new Set();
   const groups = [];
-  opts.forEach((name, i) => {
+  cli.all().forEach(([name, value]) => {
     if (name !== '--group' && name !== '--solo') return;
-    const tasks = String(opts[i + 1] || '').split(',').map(item => {
+    const tasks = value.split(',').map(item => {
       const at = item.lastIndexOf(':');
       const id = (at < 0 ? item : item.slice(0, at)).trim();
       const given = at < 0 ? '' : item.slice(at + 1).trim().toLowerCase().replace(/\s+/g, '-');
@@ -440,7 +467,7 @@ function unlock() {
 function done() {
   const repo = repoKey();
   const who = sender();
-  const rest = opts.includes('--rest') ? idList('--rest') : null;
+  const rest = has('--rest') ? idList('--rest') : null;
   record(repo, 'done', { sender: who, rest, text: flag('--text') });
   out({ done: who, ...(rest ? { rest } : {}) });
 }
@@ -450,9 +477,11 @@ function logEvent() {
   const [type] = need('--type');
   if (!/^[a-z][a-z0-9-]*$/.test(type)) fail('--type must match [a-z][a-z0-9-]*', 2);
   if (RESERVED.has(type)) fail('Reserved event type: ' + type, 2);
+  const text = flag('--text');
+  if (!Object.hasOwn(counts, type) && !(text && text.trim())) fail(`log --type ${type} needs a non-empty --text`, 2);
   // An entry without a run would make the next begin take the log for a run to resume.
   if (!events(repo).some(e => e.type === 'begin')) fail('No run: start one with begin', 2);
-  record(repo, type, { package: flag('--package'), task: flag('--task'), text: flag('--text') });
+  record(repo, type, { package: flag('--package'), task: flag('--task'), text });
   // No cursor: continuing a wait from it would skip events that arrived since that wait.
   out({ logged: type });
 }
@@ -470,10 +499,10 @@ function reportData(repo, since = 0) {
   const secs = ms => Math.round(ms) / 1000;
   const packages = {};
   const tasks = {};
-  const counts = { rerun: 0, conflict: 0, integrated: 0 };
+  const counted = { ...counts };
   const notes = {};
   for (const e of all) {
-    if (Object.hasOwn(counts, e.type)) counts[e.type]++;
+    if (Object.hasOwn(counted, e.type)) counted[e.type]++;
     else if (e.seq >= since && !RESERVED.has(e.type) && e.type !== 'unreadable') {
       (notes[e.type] ||= []).push(Object.fromEntries(['package', 'task', 'text'].filter(k => e[k]).map(k => [k, e[k]])));
     }
@@ -490,14 +519,14 @@ function reportData(repo, since = 0) {
   return { ended: ended(all), cursor: all.length, duration: all.length ? secs(time(all[all.length - 1]) - time(all[0])) : null,
     limit: started && Number.isInteger(started.limit) ? started.limit : null, parallel: readConfig().parallel, running,
     locks: lockQueues(all),
-    packages, open, tasks, log: counts, notes };
+    packages, open, tasks, log: counted, notes };
 }
 
 function report() {
   const repo = repoKey();
-  if (opts.includes('--closing')) return out({ closing: (events(repo).filter(e => e.type === 'close').pop() || {}).block || null });
-  const continued = opts.includes('--since');
-  if (!opts.includes('--notes')) {
+  if (has('--closing')) return out({ closing: (events(repo).filter(e => e.type === 'close').pop() || {}).block || null });
+  const continued = has('--since');
+  if (!has('--notes')) {
     if (continued) fail('--since needs --notes <type>', 2);
     const data = reportData(repo);
     delete data.notes.hinweis; // between leads only, neither for the supervisor nor for the closing block
@@ -584,7 +613,7 @@ function cut(repo) {
   const method = flag('--method');
   if (!MERGE_METHODS.includes(method)) bad('--method must be one of ' + MERGE_METHODS.join(', ') + '.');
   const exception = flag('--exception');
-  if (opts.includes('--exception') && !(exception && exception.trim())) bad('--exception needs a non-empty reason.');
+  if (has('--exception') && !(exception && exception.trim())) bad('--exception needs a non-empty reason.');
   resolveCommit(repo, branch, 'branch', bad);
   resolveCommit(repo, base, 'base', bad);
   checkCut(repo, base, branch, `branch ${branch}`, exception === null ? undefined : exception, bad, method === 'squash');

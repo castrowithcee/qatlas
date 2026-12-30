@@ -34,7 +34,11 @@
 const fs = require('fs');
 const { spawnSync } = require('child_process');
 const { parseFrontmatter } = require('./handover-frontmatter.js');
-const { command, opts, repo, flag, out, fail, need, git, tryGit, remoteOf, onBase, squashProof } = require('./qatlas-run-tools.js');
+const cli = require('./cli-options.js');
+// Before the tools module, which reads --repo when loaded.
+cli.start('qatlas-run-github.js',
+  { land: '--pr <number> --report <file> [--resolved] [--timeout <s>] [--interval <s>] [--repo <path>]' }, '--repo <path>');
+const { command, repo, flag, out, fail, need, git, tryGit, remoteOf, onBase, squashProof } = require('./qatlas-run-tools.js');
 
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const number = (name, fallback) => {
@@ -96,7 +100,7 @@ function land() {
   if (!/^\d+$/.test(pr)) fail('Invalid: --pr needs a number', 2);
   const timeout = number('--timeout', 3000) * 1000;
   const interval = number('--interval', 20) * 1000;
-  const resolved = opts.includes('--resolved');
+  const resolved = cli.has('--resolved');
 
   let text;
   try { text = fs.readFileSync(reportFile, 'utf8'); } catch (error) { fail('Report not readable: ' + error.message, 2); }

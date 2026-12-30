@@ -92,7 +92,7 @@ Projekts zur Abstimmung geht vor. Besteht der Lauf nur aus deinem Paket, entfäl
 ## Landen
 
 Bring jeden abgenommenen Task über seinen Pull Request auf `origin/<control-branch>`. Liegt der Code in einem
-anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` und dem Steuerskript
+anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` und `<run> cut`
 `--code-repo <code-repo>` mit. Dann beziehen sich `<basis>` und der Kontroll-Branch auf dieses Repo.
 
 Verlangt das Projekt, dass Änderungen nacheinander landen, nutze dafür `<run> lock --name <Bereich>`, als
