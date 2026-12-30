@@ -225,10 +225,22 @@ function testDoctorRunBlock() {
   assert.ok(ids.includes('run.hosts.claude-code.lead has the model claude-opus-5-5, but'), ids);
   assert.ok(ids.includes('run.hosts.claude-code.worker.light has the model inherit, but'), ids);
   assert.strictEqual(ids.split(' has the model ').length, 3, ids);
-  write(config, { format: 1, run: { parallel: 4, ...VALID_RUN } });
-  assert.ok(!check().stdout.includes('run'), 'parallel is a known key.');
-  write(config, { format: 1, run: { parallel: 'six' } });
-  assert.ok(check().stdout.includes('run.parallel must be a whole number from 1'), 'parallel alone is checked.');
+  write(config, { format: 1, run: { 'max-packages-per-run': 4, 'max-packages-total': 12,
+    projects: { kiesel: { 'max-packages-per-run': 2, enable: false } }, ...VALID_RUN } });
+  assert.ok(!check().stdout.includes('run'), 'The package limits are known keys.');
+  write(config, { format: 1, run: { 'max-packages-per-run': 'six', 'max-packages-total': 0, parallel: 4,
+    'max-package-total': 3, projects: { kiesel: { 'max-packages-per-run': 1.5, enable: 'no', enabled: true }, werft: 4 } } });
+  const limits = check().stdout;
+  for (const key of ['max-packages-per-run', 'max-packages-total', 'projects.kiesel.max-packages-per-run']) {
+    assert.ok(limits.includes('run.' + key + ' must be a whole number from 1.'), limits);
+  }
+  assert.ok(limits.includes('run.projects.kiesel.enable must be true or false.'), limits);
+  assert.ok(limits.includes('run.projects.werft must be an object.'), limits);
+  for (const key of ['parallel', 'max-package-total', 'projects.kiesel.enabled']) {
+    assert.ok(limits.includes('unknown key run.' + key + '.'), limits);
+  }
+  write(config, { format: 1, run: { projects: [] } });
+  assert.ok(check().stdout.includes('run.projects must be an object.'));
   write(config, { format: 1, team: VALID_RUN });
   assert.ok(check().stdout.includes('unknown key team.'), 'Doctor only reads: the old team block is an unknown key.');
   const misspelt = JSON.parse(JSON.stringify(VALID_RUN));
@@ -296,6 +308,17 @@ function testConfigMigration() {
   hookOutput(f, 'qatlas');
   assert.deepStrictEqual([fs.statSync(config).mtimeMs, fs.statSync(config).ino], [before.mtimeMs, before.ino],
     'A current config stays untouched.');
+  // run.parallel takes its new name in place; every other entry stays.
+  write(config, { format: 1, memory: { enable: true }, run: { parallel: 8, ...VALID_RUN } });
+  assert.ok(!/migrat|unknown key/i.test(hookOutput(f, 'qatlas')), 'The upgrade is silent.');
+  assert.strictEqual(read().trim(), JSON.stringify({ format: 1, memory: { enable: true },
+    run: { 'max-packages-per-run': 8, ...VALID_RUN } }, null, 2));
+  assert.deepStrictEqual(readConfigWithHome(f.home, f.project).problems, []);
+  // With both keys the new one already holds the value, so nothing is rewritten.
+  const both = '{ "format": 1, "run": { "parallel": 8, "max-packages-per-run": 3 } }\n';
+  write(config, both);
+  hookOutput(f, 'qatlas');
+  assert.strictEqual(read(), both);
   write(config, { format: 1, team: { profiles: VALID_RUN.profiles } });
   hookOutput(f, 'qatlas', true);
   assert.deepStrictEqual(JSON.parse(read()), { format: 1, run: { profiles: VALID_RUN.profiles } });

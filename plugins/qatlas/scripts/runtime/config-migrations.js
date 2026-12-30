@@ -11,16 +11,20 @@ const { locations, parseConfigText } = require('./config-loader.js');
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
+// Re-adding every key keeps the position of the renamed one.
+function rename(object, from, to) {
+  for (const key of Object.keys(object)) {
+    const entry = object[key];
+    delete object[key];
+    object[key === from ? to : key] = entry;
+  }
+}
+
 const STEPS = [
   // Up to 1.1.0 the block run was named team.
   function teamBlock(value) {
     if (!('team' in value) || 'run' in value) return false;
-    // Re-adding every key keeps the position of the block.
-    for (const key of Object.keys(value)) {
-      const entry = value[key];
-      delete value[key];
-      value[key === 'team' ? 'run' : key] = entry;
-    }
+    rename(value, 'team', 'run');
     return true;
   },
   // Up to 1.3.0 lead and integrator held a bare model instead of model and effort.
@@ -48,6 +52,12 @@ const STEPS = [
     if (!isObject(value.run) || !('test-slots' in value.run)) return false;
     delete value.run['test-slots'];
     if (!Object.keys(value.run).length) delete value.run;
+    return true;
+  },
+  // Up to 5.30.0 run.max-packages-per-run was named parallel. With both, the new key already holds the value.
+  function parallelKey(value) {
+    if (!isObject(value.run) || !('parallel' in value.run) || 'max-packages-per-run' in value.run) return false;
+    rename(value.run, 'parallel', 'max-packages-per-run');
     return true;
   },
 ];

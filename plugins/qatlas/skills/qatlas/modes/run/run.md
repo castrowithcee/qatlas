@@ -147,7 +147,8 @@ die Paketgrenze hinaus erlauben nur „Erweitern“ in den Sonderfällen und „
 Wähle die Tasks aus und verteile sie auf Pakete nach [Tasks auswählen](playbook-task-selection.md).
 
 Protokolliere jedes Paket mit `<run> plan --package <package> --tasks <id,id,...>` und starte es sofort. Sag
-dem Nutzer in einer Zeile, wie viele Tasks und Leads starten.
+dem Nutzer in einer Zeile, wie viele Tasks und Leads starten, bei weniger gleichzeitigen Paketen mit Grund
+nach „Gleichzeitige Pakete“ der Lauf-Konfiguration.
 
 Endet ein Paket ohne Nachfolger, handle nach „Pakete nachziehen“ in [Tasks
 auswählen](playbook-task-selection.md).
@@ -155,7 +156,7 @@ auswählen](playbook-task-selection.md).
 ## Leads starten
 
 Starte für jedes Paket, das du nicht selbst führst, einen Lead mit diesem Auftrag, auch wenn mehrere Pakete
-dasselbe Repo ändern. Jeder Lead landet seine Pull Requests selbst, ohne auf einen anderen zu warten:
+dasselbe Repo ändern. Kein Lead wartet mit dem Landen auf einen anderen:
 
 > Du bist der Lead des Pakets <package> eines Laufs mit den Tasks <id> (<Größe>), <id> (<Größe>). Lies
 > `<plugin-root>/skills/qatlas/modes/run/lead.md` vollständig und arbeite danach. Steuerskript: `<run>`,
@@ -205,7 +206,7 @@ sich, mit Nachweis).
 
 Neue Tasks entstehen im Lauf nur aus Befunden der laufenden Arbeit. Lege einen Befund, den du selbst erfasst,
 sofort nach „Nebenbefunde festhalten“ in [Einen Task ausführen](playbook-task-execution.md) an und entscheide
-dabei selbst über seinen Status. Der Status eines Tasks, den ein Lead anlegt, steht mit dem Anlegen fest:
-Prüfe ihn nicht nach und lass ihn von keinem Subagent prüfen.
+dabei selbst über seinen Status. Prüfe den Status eines Tasks, den ein Lead anlegt, nicht nach, auch nicht
+durch einen Subagent.
 
 Ein neuer Task in `ready` kann noch in diesem Lauf starten, ein `draft` nie.

@@ -111,13 +111,42 @@ const RUN_PROFILES = ['light', 'standard', 'demanding'];
 const RUN_ROLES = ['lead'];
 const RUN_HOSTS = ['claude-code', 'codex'];
 
-// Packages of a run that may work at the same time, unless run.parallel says otherwise.
-const RUN_PARALLEL = 6;
+// Packages of a run that may work at the same time, unless run.max-packages-per-run says otherwise.
+const RUN_MAX_PACKAGES = 4;
+const isCount = value => Number.isInteger(value) && value >= 1;
+
+// An invalid value counts as missing: doctor names it, and a run never stops over it.
+function packageLimits(run) {
+  const block = run || {};
+  const projects = isObject(block.projects) ? block.projects : {};
+  const general = isCount(block['max-packages-per-run']) ? block['max-packages-per-run'] : RUN_MAX_PACKAGES;
+  return {
+    total: isCount(block['max-packages-total']) ? block['max-packages-total'] : null,
+    // The name of the state folder means exactly one project, so its entry goes before the folder name's.
+    perRun(stateName, folderName) {
+      for (const name of [stateName, folderName]) {
+        if (!name || !Object.hasOwn(projects, name) || !isObject(projects[name])) continue;
+        if (projects[name].enable === false) return general;
+        if (isCount(projects[name]['max-packages-per-run'])) return projects[name]['max-packages-per-run'];
+      }
+      return general;
+    },
+  };
+}
 
 function runProblems(value) {
   const problems = [];
-  if ('parallel' in value && !(Number.isInteger(value.parallel) && value.parallel >= 1)) {
-    problems.push('parallel must be a whole number from 1.');
+  const count = (object, key, prefix) => {
+    if (key in object && !isCount(object[key])) problems.push(prefix + key + ' must be a whole number from 1.');
+  };
+  count(value, 'max-packages-per-run', '');
+  count(value, 'max-packages-total', '');
+  if ('projects' in value && !isObject(value.projects)) problems.push('projects must be an object.');
+  for (const [name, entry] of Object.entries(isObject(value.projects) ? value.projects : {})) {
+    const at = 'projects.' + name;
+    if (!isObject(entry)) { problems.push(at + ' must be an object.'); continue; }
+    count(entry, 'max-packages-per-run', at + '.');
+    if ('enable' in entry && typeof entry.enable !== 'boolean') problems.push(at + '.enable must be true or false.');
   }
   // Model settings are optional; profiles and hosts only come together.
   if (!('profiles' in value) && !('hosts' in value)) return problems;
@@ -151,7 +180,10 @@ function runUnknown(value) {
     if (!isObject(object)) return;
     for (const key of Object.keys(object)) if (!known.includes(key)) unknown.push('unknown key run.' + prefix + key + '.');
   };
-  extra(value, ['parallel', 'profiles', 'hosts'], '');
+  extra(value, ['max-packages-per-run', 'max-packages-total', 'projects', 'profiles', 'hosts'], '');
+  for (const [name, entry] of Object.entries(isObject(value.projects) ? value.projects : {})) {
+    extra(entry, ['max-packages-per-run', 'enable'], 'projects.' + name + '.');
+  }
   extra(value.profiles, RUN_PROFILES, 'profiles.');
   extra(value.hosts, RUN_HOSTS, 'hosts.');
   for (const [host, entry] of Object.entries(isObject(value.hosts) ? value.hosts : {})) {
@@ -409,8 +441,7 @@ function readConfig(projectRoot = null, { projectText } = {}) {
     statusline: normalizeStatusline(isObject(value.statusline) ? value.statusline : null),
     hasStatusline: isObject(value.statusline),
     run: runBlock,
-    // An invalid value counts as missing: doctor names it, and a run still keeps its default.
-    parallel: runBlock && Number.isInteger(runBlock.parallel) && runBlock.parallel >= 1 ? runBlock.parallel : RUN_PARALLEL,
+    packages: packageLimits(runBlock),
     backlog: isObject(value.backlog) ? value.backlog : null,
   };
 }
