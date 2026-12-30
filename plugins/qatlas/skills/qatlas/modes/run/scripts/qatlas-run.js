@@ -63,6 +63,9 @@
 //   qatlas-run.js stop-hook
 //     Stop hook of the host, input on stdin (no --repo). Blocks a stop once while the run of this session is
 //     not closed and no background work runs; allows it silently (exit 0) in every other case and on any error.
+//   qatlas-run.js compact-hook
+//     SessionStart hook for source compact, input on stdin (no --repo). For the session of a run that is not closed,
+//     names the role files, the test strategy and the report call to read again; silent otherwise.
 //   qatlas-run.js spawn-hook
 //     PreToolUse hook of Claude Code for the Agent tool, input on stdin (no --repo). While the run of this
 //     session is active and run.hosts.claude-code of the user config is valid, denies a subagent start whose
@@ -591,10 +594,10 @@ function cut(repo) {
   out({ result: 'ok', branch, base, ...(exception ? { exception } : {}) });
 }
 
-// Whether the session of a hook input has an active run. A subagent may sit in a task worktree, so the folder
-// of the call and the project folder count; the store resolves each to its project.
+// The folder under which the session of a hook input has an active run, else undefined. A subagent may sit in
+// a task worktree, so the project folder and the folder of the call count; the store resolves each to its project.
 function sessionRuns(input, over = ended) {
-  return [input.cwd, process.env.CLAUDE_PROJECT_DIR].filter(Boolean).some(dir => {
+  return [process.env.CLAUDE_PROJECT_DIR, input.cwd].filter(Boolean).find(dir => {
     const all = events(dir);
     if (!all.some(e => e.type === 'begin') || over(all)) return false;
     const started = controller(all);
@@ -615,6 +618,35 @@ function stopHook() {
 
 const WORKER_TYPE = 'qatlas:worker';
 const LEAD_TYPE = 'qatlas:lead';
+
+// A compaction drops the rules a run role has read. Names only paths and a command, never text from the log.
+// A subagent gets it only as a lead; without agent fields the note names each role.
+function compactHook() {
+  try {
+    const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+    if (input.source !== 'compact') return;
+    const lead = input.agent_type === LEAD_TYPE;
+    if (!lead && (input.agent_id || input.agent_type === WORKER_TYPE)) return;
+    const dir = sessionRuns(input, closed);
+    if (!dir) return;
+    let repo = dir;
+    try {
+      repo = execFileSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    } catch { /* the folder itself */ }
+    const file = (...parts) => path.join(...parts).split(path.sep).join('/');
+    const role = name => file(__dirname, '..', name);
+    const testing = file(repo, '.qatlas-brain', 'TESTING.md');
+    process.stdout.write([
+      lead ? 'QATLAS RUN: Dein Kontext wurde verdichtet.'
+        : 'QATLAS RUN: Der Kontext wurde verdichtet. Dieser Hinweis gilt dem Supervisor und jedem Lead des laufenden Laufs, ein Worker übergeht ihn.',
+      'Lies vor dem nächsten Schritt neu und vollständig:',
+      lead ? '- deine Rolle: ' + role('lead.md')
+        : `- deine Rolle: als Supervisor ${role('run.md')}, als Lead ${role('lead.md')}. Führt der Supervisor ein Paket selbst, liest er beide.`,
+      '- die Teststrategie des Projekts: ' + (fs.existsSync(testing) ? testing : 'wie in den Projektanweisungen genannt'),
+      `- die geltenden Entscheidungen des Laufs: node "${file(__filename)}" report --repo "${file(repo)}" --notes regel`,
+    ].join('\n') + '\n');
+  } catch { /* never blocks the session start */ }
+}
 
 // The model alone cannot be trusted to pass model and effort on every start: an omitted parameter silently
 // inherits the session's model. Only the supervisor starts leads; a worker starts nothing.
@@ -642,7 +674,7 @@ function spawnHook() {
 }
 
 const commands = {
-  begin, 'stop-hook': stopHook, 'spawn-hook': spawnHook, pack, plan, answer, done, log: logEvent, report, end, close, wait,
+  begin, 'stop-hook': stopHook, 'spawn-hook': spawnHook, 'compact-hook': compactHook, pack, plan, answer, done, log: logEvent, report, end, close, wait,
   lock, unlock,
   ask: () => ask(need('--question')[0]),
   heartbeat: async () => {
