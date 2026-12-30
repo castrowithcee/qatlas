@@ -45,7 +45,7 @@ Committe nichts direkt auf den Kontroll-Branch.
 2. **Umgebung oder instabiler Test:** Belegt das Log einen Fehler außerhalb des Diffs dieser Commits, etwa
    Netz, Fremd-Registry oder Runner, oder einen bekannten Flake, nimm nichts zurück. Erfasse ihn nach
    „Nebenbefunde festhalten“ in [Einen Task ausführen](playbook-task-execution.md) als Task oder ordne ihn dem
-   bestehenden zu, und protokolliere ihn mit `<run> log --type erfasst`.
+   bestehenden zu, und protokolliere ihn mit `<run> log --type erfasst --text "<text>"`.
 3. **Ein Pull Request dieses Laufs:** Belegt der Befund eindeutig die Änderung eines einzigen Pull Requests
    als Ursache, behebe sie in einem eigenen Worktree von `<basis>` über einen Pull Request, der die rote
    Prüfung nennt, und lande ihn selbst nach „Landen“ in Integration über Pull Requests:

@@ -21,10 +21,17 @@
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
-const argv = process.argv.slice(2);
-const command = argv[0];
-const opts = argv.slice(1);
-const flag = name => { const i = opts.indexOf(name); return i >= 0 ? opts[i + 1] : null; };
+const cli = require('./cli-options.js');
+
+// A script that only requires this module reads its own command line first.
+if (require.main === module) {
+  cli.start('qatlas-run-tools.js', {
+    probe: '--branch <branch> [--base <ref>] [--repo <path>]',
+    proof: '--merge <sha> --head <sha> --base <branch> [--parent <sha>] [--repo <path>]',
+  }, '--repo <path>');
+}
+const command = process.argv[2];
+const { flag } = cli;
 
 const out = value => process.stdout.write(JSON.stringify(value) + '\n');
 const fail = (message, code = 1) => { process.stderr.write(message + '\n'); process.exit(code); };
@@ -124,4 +131,4 @@ if (require.main === module) {
   commands[command]();
 }
 
-module.exports = { command, opts, repo, flag, out, fail, need, git, tryGit, remoteOf, onBase, squashProof };
+module.exports = { command, repo, flag, out, fail, need, git, tryGit, remoteOf, onBase, squashProof };

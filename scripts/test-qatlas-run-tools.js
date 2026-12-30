@@ -534,6 +534,73 @@ try {
   r = hand(c, '--code-repo', c.codeDir);
   assert.strictEqual(r.status, 0, r.stderr);
 
+  // Command line: --help only prints the usage, an unknown option is refused before anything happens.
+  {
+    const c = setup('options');
+    const repo = c.repo;
+    const call = (script, ...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', env: env(c.stubDir), input: '{}' });
+    const log = () => fs.readFileSync(path.join(stateOf(repo), 'run', 'events.jsonl'), 'utf8');
+    const untouched = () => {
+      assert.ok(!fs.existsSync(path.join(c.stubDir, 'merge-calls')));
+      assert.strictEqual(log(), before);
+    };
+    assert.strictEqual(call(runner, 'begin', '--repo', repo).status, 0);
+    const before = log();
+    const landArgs = ['land', '--repo', repo, '--pr', '16', '--report', c.report];
+
+    for (const script of [runner, tools, github]) {
+      // The dispatcher and the help name the same commands.
+      const commands = call(script).stderr.trim().replace('Commands: ', '').split(', ');
+      const usage = call(script, '--help');
+      assert.strictEqual(usage.status, 0, usage.stderr);
+      assert.deepStrictEqual([...usage.stdout.matchAll(/^Usage: \S+ (\S+)/gm)].map(m => m[1]).sort(), [...commands].sort());
+      for (const command of commands) {
+        const res = call(script, command, '--repo', repo, '--help');
+        assert.strictEqual(res.status, 0, res.stderr);
+        assert.ok(res.stdout.startsWith(`Usage: ${path.basename(script)} ${command}`), res.stdout);
+        if (command.endsWith('-hook')) continue;
+        const unknown = call(script, command, '--repo', repo, '--bogus');
+        assert.strictEqual(unknown.status, 2, command + unknown.stdout);
+        assert.ok(unknown.stderr.includes(command) && unknown.stderr.includes('--bogus'), unknown.stderr);
+      }
+    }
+    // Complete calls: without the check they would write, end or merge.
+    assert.strictEqual(call(runner, 'log', '--repo', repo, '--type', 'rerun', '--help').status, 0);
+    assert.strictEqual(call(runner, 'end', '--repo', repo, '--help').status, 0);
+    assert.strictEqual(call(runner, 'end', '--repo', repo, '--dry-run').status, 2);
+    assert.strictEqual(call(runner, 'log', '--repo', repo, '--type', 'risiko', '--text', 'x', '--tsak', '1').status, 2);
+    assert.strictEqual(call(github, ...landArgs, '--help').status, 0);
+    assert.strictEqual(call(github, ...landArgs, '--dry-run').status, 2);
+    assert.match(call(runner, 'log', '--repo', repo, '--type', 'rerun', '--task').stderr, /--task needs a value/);
+    for (const text of [[], ['--text', ''], ['--text', '  ']]) {
+      const res = call(runner, 'log', '--repo', repo, '--type', 'risiko', ...text);
+      assert.strictEqual(res.status, 2, res.stdout);
+      assert.match(res.stderr, /--text/);
+    }
+    untouched();
+
+    // A value is never read as an option.
+    for (const text of ['--help fehlt', '--help', '--task']) {
+      assert.strictEqual(call(runner, 'log', '--repo', repo, '--type', 'risiko', '--text', text).status, 0);
+      const entry = JSON.parse(log().trim().split('\n').pop());
+      assert.deepStrictEqual([entry.text, entry.task], [text, undefined]);
+    }
+    for (const type of ['rerun', 'conflict', 'integrated']) {
+      assert.strictEqual(call(runner, 'log', '--repo', repo, '--type', type).status, 0);
+    }
+    // Every command of the control script takes --repo and --package.
+    for (const command of ['report', 'log']) {
+      const res = call(runner, command, '--repo', repo, '--package', 'p1', ...(command === 'log' ? ['--type', 'rerun'] : []));
+      assert.strictEqual(res.status, 0, res.stderr);
+    }
+    const cutCall = call(runner, 'cut', '--repo', repo, '--package', 'p1', '--branch', 'task', '--base', 'main', '--method', 'squash');
+    assert.strictEqual(cutCall.status, 0, cutCall.stderr);
+    for (const hook of ['stop-hook', 'spawn-hook']) {
+      const res = call(runner, hook, '--bogus');
+      assert.deepStrictEqual([res.status, res.stdout, res.stderr], [0, '', '']);
+    }
+  }
+
   // Run mailbox: one open question per lead, run lifecycle. Plain files only, no host.
   {
     const repo = fs.realpathSync(fs.mkdtempSync(path.join(root, 'run-')));
