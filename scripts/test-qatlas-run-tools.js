@@ -595,7 +595,7 @@ try {
     }
     const cutCall = call(runner, 'cut', '--repo', repo, '--package', 'p1', '--branch', 'task', '--base', 'main', '--method', 'squash');
     assert.strictEqual(cutCall.status, 0, cutCall.stderr);
-    for (const hook of ['stop-hook', 'spawn-hook']) {
+    for (const hook of ['stop-hook', 'compact-hook', 'spawn-hook']) {
       const res = call(runner, hook, '--bogus');
       assert.deepStrictEqual([res.status, res.stdout, res.stderr], [0, '', '']);
     }
@@ -1101,6 +1101,49 @@ try {
       ok('end');
       allowed(stray);
       ok('begin', '--discard');
+    }
+
+    // Compact hook: paths and command only, for the supervisor or a lead of the session's unclosed run.
+    {
+      const scripts = path.dirname(runner).split(path.sep).join('/');
+      const input = { session_id: 's1', cwd: repo, hook_event_name: 'SessionStart', source: 'compact' };
+      const hook = (more = {}, raw) => {
+        const res = spawnSync(process.execPath, [runner, 'compact-hook'], { encoding: 'utf8', cwd: root, env: cleanEnv,
+          input: raw === undefined ? JSON.stringify({ ...input, ...more }) : raw });
+        assert.strictEqual(res.status, 0, res.stderr);
+        assert.strictEqual(res.stderr, '');
+        return res.stdout;
+      };
+      const begin = id => assert.strictEqual(spawnSync(process.execPath, [runner, 'begin', '--repo', repo, '--discard'],
+        { encoding: 'utf8', env: { ...cleanEnv, CLAUDE_CODE_SESSION_ID: id } }).status, 0);
+      begin('s1');
+      ok('log', '--type', 'regel', '--text', 'LOGTEXT');
+      const shared = hook();
+      for (const part of [`${scripts}/../run.md`, `${scripts}/../lead.md`].map(p => path.posix.normalize(p))) assert.ok(shared.includes(part), shared);
+      assert.ok(shared.includes(`node "${scripts}/qatlas-run.js" report --repo "${repo}" --notes regel`), shared);
+      assert.ok(shared.includes('Projektanweisungen') && shared.includes('Worker') && !shared.includes('LOGTEXT'), shared);
+      write(path.join(repo, '.qatlas-brain', 'TESTING.md'), 'x\n');
+      const lead = hook({ agent_id: 'a1', agent_type: 'qatlas:lead' });
+      assert.ok(lead.includes('/lead.md') && !lead.includes('/run.md'), lead);
+      assert.ok(lead.includes(`${repo}/.qatlas-brain/TESTING.md`), lead);
+      for (const more of [{ agent_id: 'a2', agent_type: 'qatlas:worker' }, { agent_id: 'a3', agent_type: 'Explore' },
+        { session_id: 's2' }, { source: 'startup' }, { source: 'resume' }, { source: 'clear' }, { source: undefined },
+        { cwd: root }]) assert.strictEqual(hook(more), '', JSON.stringify(more));
+      assert.strictEqual(hook({}, 'not json'), '');
+      ok('end');
+      assert.ok(hook(), 'an ended run is not closed yet');
+      ok('close');
+      assert.strictEqual(hook(), '');
+      // An unreadable log stays silent: broken lines, then a log that cannot be read at all.
+      const log = path.join(stateOf(repo), 'run', 'events.jsonl');
+      fs.writeFileSync(log, '{broken\nnull\n');
+      assert.strictEqual(hook(), '');
+      fs.rmSync(log);
+      fs.mkdirSync(log);
+      assert.strictEqual(hook(), '');
+      fs.rmdirSync(log);
+      ok('begin', '--discard');
+      fs.rmSync(path.join(repo, '.qatlas-brain'), { recursive: true });
     }
 
     // Low disk wakes the supervisor once per undershoot and re-arms after recovery.

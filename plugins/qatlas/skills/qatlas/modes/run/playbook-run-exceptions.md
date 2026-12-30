@@ -54,7 +54,11 @@ Verweigert `<run> begin`, weil eine andere Session den Lauf noch steuert, starte
 Hindernis mit der Meldung von `begin`. Übernimm den Lauf mit `<run> begin --takeover` und verwirf ihn mit
 `<run> begin --discard` nur auf ausdrückliche Anweisung im Aufruf.
 
-Rekonstruiere nach einer Verdichtung deines Kontexts oder in einer neuen Session den Stand aus `<run> report`
+Lies nach einer Verdichtung deines Kontexts vor dem nächsten Schritt [Run](run.md), bei eigenem Paket auch die
+[Lead-Rolle](lead.md), die Teststrategie des Projekts und `<run> report --notes regel` neu. Ein Hinweis beim
+Sessionstart nennt dieselben Stellen.
+
+Rekonstruiere nach einer Verdichtung oder in einer neuen Session den Stand aus `<run> report`
 (Pakete, beendete Pakete mit `rest`, offene Rückfragen) und dem Planungssystem. Beantworte offene
 Rückfragen und setze `wait` ab dem `cursor` von `report` fort. Behandle in einer neuen Session jedes Paket
 ohne `done` als „Lead endet ohne `done`“, auch dein eigenes, weil die Subagents der alten Session nicht mehr

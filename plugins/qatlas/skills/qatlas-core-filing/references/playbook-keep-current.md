@@ -73,13 +73,28 @@ nennt, sonst am Ende der Aufgabe, in deren Gespräch es anfiel.
 ### Memory
 
 Zwei Memories gehören dir: das Repo-Memory unter `.qatlas-brain/memory/` und das globale unter
-`~/qatlas/memory/`. Schreibe dort ohne Rückfrage, was dir oder einem anderen Agenten in einer späteren Session
-die Arbeit mit diesem Nutzer erleichtert und sich anderswo nicht ableiten lässt: eine Korrektur deines
-Vorgehens, wie er abwägt, eine Vorliebe, eine Fundstelle. Schreibe es, sobald es anfällt, nicht erst am Ende.
+`~/qatlas/memory/`. Schreibe ins Repo-Memory ohne Rückfrage, was dir oder einem anderen Agenten in einer
+späteren Session die Arbeit mit diesem Nutzer erleichtert und sich anderswo nicht ableiten lässt: eine
+Korrektur deines Vorgehens, wie er abwägt, eine Vorliebe, eine Fundstelle. Schreibe es, sobald es anfällt,
+nicht erst am Ende.
 
-- **Zuordnen:** Global ist nur, was ohne Bezug zu diesem Projekt stimmt, im Zweifel gehört es ins Repo-Memory.
-  Schließe aus einer Aussage über dieses Produkt nie auf alle. Was nur auf einem Gerät gilt, bleibt im
-  Repo-Memory oder nennt das Gerät.
+**Zuordnen:** Entscheide vor jedem Eintrag, was er ist:
+
+1. **Regel, Entscheidung oder Tatsache des Projekts:** gehört in die reservierte Datei ihrer Aufgabe, nie ins
+   Memory.
+2. **Hinweis für die Arbeit mit diesem Nutzer oder Projekt:** gehört ins Repo-Memory. Das ist der Normalfall.
+3. **Hinweis für alle Projekte:** gehört ins globale Memory, aber nur, wenn der Nutzer es ausdrücklich so sagt,
+   etwa „in allen Projekten“ oder „überall“, und kein Skill und kein anderes Projekt dafür zuständig ist. Das
+   gilt auch, wenn du einen vorhandenen Eintrag ergänzt.
+
+Schließe nie aus einer Korrektur in einem Projekt auf alle. Was nur auf einem Gerät gilt, bleibt im Repo-Memory
+oder nennt das Gerät. Zeigt sich ein Memory später als Regel, schlage den Umzug vor und entferne es danach.
+
+**Global vorschlagen:** Könnte ein Hinweis in jedem Projekt gelten, ohne dass der Nutzer es gesagt hat, schreibe
+ihn ins Repo-Memory und frage am Ende der Aufgabe einmal, ohne Kenntnis des Memorys vorauszusetzen: „Du möchtest
+Antworten zuerst mit dem Ergebnis. Soll ich mir das für alle deine Projekte merken oder nur für dieses?“ Erst
+nach seiner Zustimmung zieht der Eintrag um.
+
 - **Melden:** Einen globalen Eintrag meldest du dem Nutzer mit seiner Indexzeile, weil er in jedem Projekt wirkt.
   Das Repo-Memory brauchst du nicht zu melden.
 - **Eintragen:** Lies zuerst die Einträge zu verwandten Themen. Deckt einer den Gedanken ab, schärfe ihn oder
@@ -87,14 +102,12 @@ Vorgehens, wie er abwägt, eine Vorliebe, eine Fundstelle. Schreibe es, sobald e
   der Hinweis in einer anderen Situation greift als jeder vorhandene.
 - **Index:** Jeder Eintrag hat genau eine Zeile in `MEMORY.md`, als knappe Anweisung, die schon ohne die Datei
   hilft. Grund und Beispiel stehen in der Datei. Entferne einen Eintrag, der nicht mehr stimmt.
-- **Regel statt Memory:** Was im Projekt gilt, gehört in die reservierte Datei seiner Aufgabe. Zeigt sich ein
-  Memory als solche Regel, schlage den Umzug vor und entferne es danach.
 - **Nie im Host:** Schreibe nie in das lokale Memory des Hosts, solange es eines dieser Memories gibt: Kein
   anderer Agent sieht es.
 - **Kein Zugriff:** Lässt der Host das Schreiben außerhalb des Projekts nicht zu, nimm das Repo-Memory und sage es.
 
-Ohne `.qatlas-brain/` bleibt nur das globale Memory, ohne `~/qatlas/` nur das Repo-Memory. Mit
-`memory.enable: false` entfällt dieser Abschnitt.
+Ohne `.qatlas-brain/` hältst du nur fest, was nach „Zuordnen“ ins globale Memory gehört, ohne `~/qatlas/` nur
+das Repo-Memory. Mit `memory.enable: false` entfällt dieser Abschnitt.
 
 ### Sichern
 

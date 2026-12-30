@@ -151,12 +151,13 @@ protokolliere wie dort.
 
 ## Ende
 
-Schätze deinen Kontext nicht: Ohne Messwert des Hosts lässt sich seine Füllung nicht beurteilen. Beginne nur
-dann keinen neuen Task, wenn der Host deinen Kontext schon verdichtet hat. Verdichtet ist er, wenn der Host
-frühere Nachrichten durch eine Zusammenfassung ersetzt hat und dir der Wortlaut früherer Schritte fehlt. Ein
-einzelner Hinweis des Hosts belegt das nicht. Lande auch dann jeden Pull Request, den du schon geöffnet hast.
-Braucht er dafür eine Korrektur, sichere seinen Task stattdessen als Checkpoint am bestehenden Ort und nimm
-ihn in den Rest.
+Schätze deinen Kontext nicht: Ohne Messwert des Hosts lässt sich seine Füllung nicht beurteilen. Verdichtet ist
+er erst, wenn dir der Wortlaut früherer Schritte fehlt, weil der Host sie durch eine Zusammenfassung ersetzt hat.
+Ein einzelner Hinweis des Hosts belegt das nicht. Lies nach einer Verdichtung vor dem nächsten Schritt diese
+Datei, die Teststrategie des Projekts und `<run> report --notes regel` neu und beginne keinen neuen Task. Lande
+jeden schon geöffneten Pull Request und korrigiere ihn dafür selbst, wenn die Ursache belegt ist und das
+[Korrekturbudget](playbook-acceptance.md#korrekturbudget) reicht. Sonst sichere seinen Task als Checkpoint am
+bestehenden Ort und nimm ihn in den Rest.
 
 Beende deine Arbeit, wenn jeder Task deines Auftrags abgeschlossen, an `review` übergeben, auf `waiting`
 gesetzt, als vorgebauter Task gesichert oder durch einen gescheiterten Task blockiert ist, oder wenn du nach einer
