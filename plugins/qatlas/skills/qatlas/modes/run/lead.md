@@ -72,13 +72,13 @@ Pull Request: Schließe ihn nach deiner Prüfung selbst und protokolliere ihn mi
 Speicher, frage den Supervisor, bevor du sie als rot wertest.
 
 Protokolliere sofort mit `<run> log --type <type> --task <id> --text "<text>"`, was in den Abschlussblock des
-Laufs gehört, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`, `risiko` (Hinweis ohne nötige
-Handlung oder Sicherheitsrisiko, das kein Task tragen darf), `erfasst` (jeder Task, den du neu anlegst, als
-`<Thema>: <was>. <Warum>. <Status>`, bei `draft` mit der offenen Frage), `entscheiden` (mit der ID seines
-offenen Tasks nach „Nebenbefunde festhalten“), `pruefen` (jede Erprobung, die ein an `review` übergebener Task
-vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit Umfang und Grund) und
-`werkzeug` (Steuerskript, Lauf-Werkzeuge oder diese Anweisungen verhalten sich anders, als sie selbst
-beschreiben, oder zwei ihrer Regeln widersprechen sich, mit Nachweis).
+Laufs gehört, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`, `risiko` (Hinweis oder
+Sicherheitsrisiko, das kein Task tragen darf, je mit „nur zur Kenntnis“ oder Behebung und Kosten), `erfasst`
+(jeder Task, den du neu anlegst, als `<Thema>: <was>. <Warum>. <Status>`, bei `draft` mit der offenen Frage),
+`entscheiden` (mit der ID seines offenen Tasks nach „Nebenbefunde festhalten“), `pruefen` (jede Erprobung, die
+ein an `review` übergebener Task vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner
+Grenze, mit Umfang und Grund) und `werkzeug` (Steuerskript, Lauf-Werkzeuge oder diese Anweisungen verhalten
+sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widersprechen sich, mit Nachweis).
 
 ## Hinweise an andere Leads
 

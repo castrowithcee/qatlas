@@ -183,12 +183,13 @@ fort, starte nach Lage Nachfolger oder neue Pakete oder führe `<run> end` aus. 
 
 Protokolliere, was du selbst zum Abschlussblock beiträgst, sofort mit `<run> log --type <type> --package
 <package> --task <id> --text "<text>"`, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`,
-`risiko` (Hinweis ohne nötige Handlung oder Sicherheitsrisiko, das kein Task tragen darf), `erfasst` (jeder
-Task, den du neu anlegst, als `<Thema>: <was>. <Warum>. <Status>`, bei `draft` mit der offenen Frage),
-`entscheiden` (mit der ID seines offenen Tasks), `pruefen` (jede Erprobung, die ein an `review` übergebener
-Task vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit Umfang und Grund),
-`regel` (geltende Entscheidung für alle) und `werkzeug` (Steuerskript, Lauf-Werkzeuge oder diese Anweisungen
-verhalten sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widersprechen sich, mit Nachweis).
+`risiko` (Hinweis oder Sicherheitsrisiko, das kein Task tragen darf, je mit „nur zur Kenntnis“ oder Behebung
+und Kosten), `erfasst` (jeder Task, den du neu anlegst, als `<Thema>: <was>. <Warum>. <Status>`, bei `draft`
+mit der offenen Frage), `entscheiden` (mit der ID seines offenen Tasks), `pruefen` (jede Erprobung, die ein an
+`review` übergebener Task vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit
+Umfang und Grund), `regel` (geltende Entscheidung für alle) und `werkzeug` (Steuerskript, Lauf-Werkzeuge oder
+diese Anweisungen verhalten sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widersprechen
+sich, mit Nachweis).
 
 - **`question`:** Antworte mit `<run> answer --package <package> --answer "<Antwort>"` an das Paket des
   Ereignisses: aus dem Projektwissen mit Quelle, sonst nach „Ohne Nutzer“. Kann die Lage wiederkehren, etwa ein instabiler Test, protokolliere die Antwort einmal als

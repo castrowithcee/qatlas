@@ -44,7 +44,7 @@ und die Vorschläge unter `Umfang` fortlaufend, damit der Nutzer mit der Nummer 
 - <Thema> (#<ID>): <was>. <Warum es nötig ist>.
 
 **Was ist noch riskant?**
-- <Thema> (#<ID>): <Problem und seine Folge>. <Nötige Aktion oder Entscheidung>.
+- <Thema> (#<ID>): <Problem und seine Folge>. <Nur zur Kenntnis | Behebung: was, Kosten>.
 
 **Was ist länger als vorgesehen?**
 6. <Datei> (#<ID>): <n> statt <Grenze> Wörter.
@@ -76,7 +76,8 @@ Die Anweisungen der Modi nennen eine Frage mit ihrem Kennwort, in der Reihenfolg
   in [Projektwissen aktuell halten](../../qatlas-core-filing/references/playbook-keep-current.md). Der Nutzer
   bestätigt mit der Nummer, korrigiert den Punkt oder lehnt ihn ab.
 - **Risiken:** nur Risiken, die nach dem Lauf noch offen sind, darunter ein unbehobenes Sicherheitsrisiko,
-  das nicht öffentlich festgehalten werden darf. Was wie erwartet behandelt wurde, bleibt draußen.
+  das nicht öffentlich festgehalten werden darf. Was wie erwartet behandelt wurde, bleibt draußen. Sage bei
+  jedem, ob es nur zur Kenntnis ist oder was es beheben würde und was das kostet, nach der `risiko`-Notiz.
   Formuliere sie wie `Entscheiden`.
 - **Umfang:** jede in diesem Lauf angelegte oder gewachsene Datei über der Umfangsgrenze des Wissensraums, mit
   einem Vorschlag nach „Vorschlag statt Änderung“ in
