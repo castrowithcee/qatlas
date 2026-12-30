@@ -67,17 +67,17 @@ zuerst.
 
 ## Herkunft
 
-Ein Task bindet die Ausführung: Was er als Ziel nennt, wird umgesetzt, und was er ausschließt, unterbleibt.
-Schreibe deshalb als Ergebnis, Umfang, Ausschluss, Abnahmekriterium oder Vorbehalt des Nutzers nur, was das
-Gespräch, das Projektwissen oder der belegte Bestand tragen.
+Was ein Task nennt oder ausschließt, bindet die Ausführung. Schreibe deshalb als Ergebnis, Umfang, Ausschluss,
+Abnahmekriterium oder Vorbehalt des Nutzers nur, was das Gespräch, das Projektwissen oder der belegte Bestand
+tragen.
 
 - Du entscheidest, was aus diesen Quellen in den Task gehört und was daraus folgt, etwa eine Stelle, die nach
   einer Vorgabe des Projekts mitgeändert wird.
 - Ein Ausschluss ist nur, was der Nutzer ausgeschlossen hat, ein Nicht-Ziel des Projekts, das den Gegenstand
-  trifft, oder Arbeit, die ein anderer, genannter Task trägt. Nenne seine Herkunft in einem Halbsatz. Ergänze
-  keine benachbarten Themen, um den Task abzugrenzen. Gibt es keinen Ausschluss, steht dort `- Keine.`.
-- Was eine Quelle nicht erwähnt, ist offen und nicht ausgeschlossen. Das gilt auch für ein Briefing oder eine
-  Datei, die du zuschneidest.
+  trifft, oder Arbeit, die ein anderer, genannter Task trägt. Nenne seine Herkunft in einem Halbsatz.
+- Was eine Quelle nicht erwähnt, auch ein Briefing, das du zuschneidest, ist offen und nicht ausgeschlossen.
+- Eine Empfehlung oder offene Frage in einer Quelle, auch in Task oder Datei eines Agents, ist kein Beleg, bis
+  der Nutzer sie beantwortet hat. Lege sie ihm vor.
 - Hältst du ein Ziel, einen Ausschluss oder einen Vorbehalt für richtig, den keine Quelle trägt, lege ihn dem
   Nutzer als deine Lesart vor. Ohne seine Zustimmung bleibt er weg.
 
