@@ -42,6 +42,13 @@ without a window; pictures are searched in open collections and downloaded into 
 loads fonts, placeholder photographs and scripts from other servers until they are stored in the
 project. This is a notice, not a question: do not wait for an answer.
 
+## The project's own design
+
+If `.qatlas-brain/DESIGN.md` exists and has content, read it with the files it names for your work before
+anything else. What it settles (direction, patterns, components, states, tone, approved drafts) binds and wins over
+every draw and house rule below; draw only what it leaves open. A file with nothing but headings and a comment
+settles nothing. When the user approves a new direction, offer to record it there.
+
 ## Page or app screen
 
 Decide first which of two kinds of work this is.
