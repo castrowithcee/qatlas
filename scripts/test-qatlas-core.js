@@ -1089,11 +1089,18 @@ function testProjectStore() {
     assert.strictEqual(store.readState(plain), plainState);
     const lone = path.join(root, 'lone');
     fs.mkdirSync(lone);
-    assert.strictEqual(store.projectDir(lone), lone);
     fs.mkdirSync(path.join(home, 'work'));
-    assert.strictEqual(store.projectDir(home), null);
-    assert.strictEqual(store.ensureState(home), null);
-    assert.strictEqual(store.projectDir(path.join(home, 'work')), path.join(home, 'work'));
+    // The temp folder may itself lie below a folder with .qatlas; hide everything above the fixture.
+    const { existsSync } = fs;
+    fs.existsSync = file => file.startsWith(root + path.sep) && existsSync(file);
+    try {
+      assert.strictEqual(store.projectDir(lone), lone);
+      assert.strictEqual(store.projectDir(home), null);
+      assert.strictEqual(store.ensureState(home), null);
+      assert.strictEqual(store.projectDir(path.join(home, 'work')), path.join(home, 'work'));
+    } finally {
+      fs.existsSync = existsSync;
+    }
     assert.strictEqual(fs.existsSync(path.join(home, '.qatlas', 'local')), false);
 
     // A submodule is a project in its own working tree, also seen from one of its linked working trees.
