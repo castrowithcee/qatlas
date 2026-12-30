@@ -34,7 +34,7 @@ dem Aufruf oder einer geltenden Agentendatei. Fehlt sie, bereite das Ergebnis bi
 3. **Sichern:** Prüfe, ob der Ordner in einem Git-Repo liegt. Wenn ja, lies
    [die Git-Norm](../../../qatlas-core-git/SKILL.md) und beginne nur von einem Stand, dessen offene
    Änderungen du zuordnen kannst. Wenn nein, sage einmal, dass der Lauf ohne Rücknahme arbeitet und dass
-   `qatlas-core init` ein lokales Repo anlegt, und fahre fort.
+   `qatlas-project init` ein lokales Repo anlegt, und fahre fort.
 4. **Pakete:** Ermittle aus Abhängigkeiten und Ergebnisorten, was aufeinander aufbaut und was unabhängig ist.
    - Eine Kette aus Aufgaben, die aufeinander aufbauen, ist ein Paket. Es wird der Reihe nach abgearbeitet.
    - Unabhängige Aufgaben mit demselben Material oder Thema dürfen ein Paket bilden, damit der Kontext nur

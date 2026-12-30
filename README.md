@@ -62,9 +62,9 @@ Grenze unter 600.000, weist Qatlas dich bei jedem Start von `qatlas run` darauf 
 
 Einen Skill rufst du in Claude Code mit `/<name>` auf, in Codex mit `$<name>` oder über das Menü `/skills`.
 
-1. `qatlas-core init` richtet das Projekt ein und ersetzt nichts Vorhandenes.
+1. `qatlas-project init` richtet das Projekt ein und ersetzt nichts Vorhandenes.
 2. `qatlas-help` führt dich durch alles Weitere.
-3. `qatlas-core doctor` prüft den Zustand und ändert nichts.
+3. `qatlas-project doctor` prüft den Zustand und ändert nichts.
 
 ## Die Modi
 

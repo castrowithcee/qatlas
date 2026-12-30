@@ -2,8 +2,8 @@
 name: qatlas-core-navigation
 description: >
   Projektwissen gezielt erschließen, sobald eine Aufgabe Kontext aus dem Repo braucht: Einstieg über
-  AGENTS.md und deren Lesebedingungen, die reservierten Dateien PROJECT.md, ROADMAP.md, PLANNING.md,
-  CONVENTIONS.md, ARCHITECTURE.md, TESTING.md, CONTRIBUTING.md und OPERATIONS.md, Scope-READMEs und
+  AGENTS.md und deren Lesebedingungen, die reservierten Dateien PROJECT.md, ROADMAP.md, PLANNING.md, DESIGN.md,
+  ARCHITECTURE.md, CONVENTIONS.md, TESTING.md, CONTRIBUTING.md und DEPLOYMENT.md, Scope-READMEs und
   FRAMEWORK.md, Suche über Frontmatter, Memory und Planungssystem lesen. Ebenso, wenn der Nutzer an die letzte
   oder eine frühere Session anknüpfen will. Nicht zum Anlegen, Ändern oder Verschieben von Dateien.
 ---
@@ -18,7 +18,7 @@ Aufgabe braucht.
 1. Beginne mit dem Abschnitt `Projektwissen` der bereits geladenen Projektanweisungen. Er nennt die
    reservierten Dateien von `.qatlas-brain/` mit ihren Lesebedingungen. Folge nur denen, die zur Aufgabe
    passen. Eine reservierte Datei, die ohne Zeile dort existiert, gilt trotzdem unter ihrer
-   Standard-Lesebedingung. Nennt eine reservierte Datei eine Datei ihres Ordners oder eine aus `knowledge/`
+   Standard-Lesebedingung. Eine ohne Inhalt, nur mit Kopf, Überschriften und Kommentar, gilt als fehlend. Nennt eine reservierte Datei eine Datei ihres Ordners oder eine aus `knowledge/`
    oder `playbooks/` mit eigener Lesebedingung, folge dieser ebenso.
 2. Nimm Aufgabe und diese Dateien für den nächsten relevanten Scope. Lies die `README.md` eines Scopes beim
    ersten Betreten, wenn sie als Einstieg für diesen Scope dient, und folge nur passenden Lesebedingungen.

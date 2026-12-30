@@ -6,8 +6,10 @@ description: >
 
 # Arbeitsablauf
 
-1. **Einrichten:** `qatlas-core init` legt Git-Repo, Projektzustand, Projektanweisungen und die Nutzer-Library
-   an, ohne etwas Vorhandenes zu ersetzen. `qatlas-core doctor` prüft den Zustand jederzeit.
+1. **Einrichten:** `qatlas-project init` legt Git-Repo, Projektzustand, Projektanweisungen und die Nutzer-Library
+   an, ohne etwas Vorhandenes zu ersetzen. `qatlas-project doctor` prüft den Zustand jederzeit.
+   `qatlas-project audit` prüft den Inhalt des Wissensraums. Qatlas erinnert dich ohne Einstellung alle 30 Tage
+   daran, und du kannst es verschieben, abschalten oder mit `audit.mode` auf `auto` von selbst laufen lassen.
 2. **Ziel klären:** `qatlas goal <Idee>` klärt im Gespräch eine Idee, ein Vorhaben oder ein neues Feature,
    auch zum Start eines Projekts. Ergebnis ist ein Ziel mit beantworteten Fragen oder die Entscheidung, die
    Idee zu verwerfen. Das Ziel bleibt im Gespräch. Eine Datei entsteht nur auf deinen Wunsch.

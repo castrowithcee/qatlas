@@ -1,6 +1,6 @@
 {
   "name": "qatlas",
-  "version": "5.29.0",
+  "version": "5.30.0",
   "description": "Qatlas verbindet passiven Sessionkontext und Projektzustand mit zwei Skills ausdrücklich gestarteter, zweckgebundener Modi für Zielklärung, Zuschnitt, Ausführung und Review, einem für Softwareentwicklung und einem für andere Arbeit, sowie Kernverwaltung.",
   "author": { "name": "Qatlas" },
   "homepage": "https://github.com/castrowithcee/qatlas",
@@ -17,8 +17,8 @@
     "category": "Productivity",
     "capabilities": ["Instructions", "Lifecycle hooks", "Multi-agent orchestration"],
     "defaultPrompt": [
-      "Richte dieses Projekt mit $qatlas-core init ein.",
-      "Prüfe dieses Projekt mit $qatlas-core doctor.",
+      "Richte dieses Projekt mit $qatlas-project init ein.",
+      "Prüfe dieses Projekt mit $qatlas-project doctor.",
       "Kläre Ziel und offene Fragen dieser Idee mit $qatlas goal.",
       "Schneide das geklärte Ziel mit $qatlas shape zu.",
       "Plane die nächste Arbeitsqueue mit $qatlas shape backlog.",

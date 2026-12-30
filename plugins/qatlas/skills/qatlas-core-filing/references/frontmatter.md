@@ -22,8 +22,8 @@ description: >
   Subject and purpose of the file as one sentence with the decisive search terms.
 ```
 
-Bei einer reservierten Datei ist `description` ihre Aufgabe aus dem [Projekt-Wissensraum](structure.md), in jedem
-Projekt gleich. Das Plugin setzt sie, nachdem du die Datei geschrieben hast. Lass sie stehen und fasse dort
+Bei einer reservierten Datei sagt `description`, welche Frage sie beantwortet und was hineingehört und was nicht,
+nach der Tabelle im [Projekt-Wissensraum](structure.md) und in jedem Projekt gleich. Das Plugin setzt sie, nachdem du die Datei geschrieben hast. Lass sie stehen und fasse dort
 nicht den Inhalt zusammen.
 
 Optionale `tags` sind eine Liste kleingeschriebener Kebab-Case-Werte, kein zweiter Suchtext.

@@ -6,12 +6,13 @@ description: >
 # Konfiguration
 
 Qatlas liefert jeden Standardwert mit. Es gibt zwei optionale JSON-Dateien. Jede enthält nur, was von den
-Standardwerten abweicht, und Init legt keine an. Eine fehlende Datei ist der Normalfall.
+Standardwerten abweicht. Init schreibt in einem neuen Projekt nur das Datum der ersten Prüfung des Wissensraums.
+Eine fehlende Datei ist kein Fehler.
 
 | Datei | Blöcke | Zweck |
 |---|---|---|
-| `~/.qatlas/plugins/config.json` | `protection`, `memory`, `statusline`, `run`, `backlog`, `library` | Nutzerweite Einstellungen für alle Projekte |
-| `<repo>/.qatlas/plugins/config.json` | `protection`, `memory` | Versionierte Projektwerte: Ein gesetzter Wert überschreibt den nutzerweiten, ein fehlender erbt. Ein geänderter Projektwert gilt für die Schutzprüfung vor dem Commit erst, wenn die Datei mit ihm gestagt ist, für den lokalen Backlog erst, wenn sie mit ihm committet ist |
+| `~/.qatlas/plugins/config.json` | `protection`, `memory`, `audit`, `statusline`, `run`, `backlog`, `library` | Nutzerweite Einstellungen für alle Projekte |
+| `<repo>/.qatlas/plugins/config.json` | `protection`, `memory`, `audit` | Versionierte Projektwerte: Ein gesetzter Wert überschreibt den nutzerweiten, ein fehlender erbt. Ein geänderter Projektwert gilt für die Schutzprüfung vor dem Commit erst, wenn die Datei mit ihm gestagt ist, für den lokalen Backlog erst, wenn sie mit ihm committet ist |
 
 Jede Datei trägt `"format": 1`. Ohne diese Angabe ist sie ungültig. Ein Block in der falschen Datei und ein
 unbekannter Schlüssel werden ignoriert. Doctor meldet beide. Eine ungültige Datei oder ein ungültiger Wert in
@@ -45,6 +46,21 @@ Commits ihn nicht erneut melden. Die Erlaubnis gilt nur für `personal-data` mit
 Kennungen, keinen Klartext. In der Projektdatei ist er im Commit sichtbar, in der Nutzerdatei gilt er sofort
 und nur auf diesem Rechner. Trage ihn im Ablauf
 [Commit und Push](../../qatlas-core-git/references/playbook-commit.md) ein.
+
+## `audit`
+
+Der Block steuert die wiederkehrende Prüfung des Wissensraums. Ist sie fällig, meldet es der Sessionstart in jeder
+Session, bis sie erledigt, verschoben oder abgeschaltet ist. Ohne Datum gilt sie als fällig. Ein ungültiger Wert
+schaltet sie ab.
+
+| Schlüssel | Datei | Wirkung |
+|---|---|---|
+| `audit.mode` | beide | `remind` weist hin und wartet auf den Nutzer, `auto` prüft und zieht ohne Rückfrage glatt, was keine Aussage ändert, `off` schaltet ab, Standard `remind` |
+| `audit.days` | beide | Tage bis zur nächsten Prüfung, gerechnet ab einer erledigten, Standard 30 |
+| `audit.next` | Projekt | Datum der nächsten Prüfung als `YYYY-MM-DD`. Setze es nur mit `node <plugin-root>/scripts/qatlas-audit.js`, nach einer Prüfung mit `--done`, zum Verschieben mit `--until <YYYY-MM-DD>` |
+
+Erkläre dem Nutzer vor `auto`, dass Qatlas dann auch Dateien mit `edit: locked` umordnet und das Ergebnis lokal
+committet. In einem fremden oder geteilten Repo wirkt die Projektdatei bei allen, die daran arbeiten.
 
 ## `library`
 

@@ -40,6 +40,9 @@ gilt das in jeder Session:
 - Halte Aussagen des Nutzers, die das Projekt über die aktuelle Aufgabe hinaus formen, im Projektwissen
   fest, statt sie nur in der Aufgabe zu verarbeiten: sofort, was er ausdrücklich so gesagt hat, und als
   verdichteten Vorschlag, was du daraus ableitest.
+- Ordne jede Aussage der reservierten Datei von `.qatlas-brain/` zu, deren Frage sie beantwortet, nie einer anderen,
+  nur weil diese schon gefüllt ist. Welche es gibt und was hineingehört, zeigt die Tabelle in
+  `<plugin-root>/skills/qatlas-core-filing/references/structure.md`. Lies sie vor jedem Eintrag, auch als Subagent.
 - Schreibe ohne Rückfrage ins Repo-Memory, was die Arbeit in späteren Sessions erleichtert, und ins globale
   Memory `~/qatlas/memory/`, was davon in jedem Projekt gilt, statt ins lokale Memory des Hosts. Schärfe dabei
   zuerst einen vorhandenen Eintrag.

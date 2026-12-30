@@ -10,8 +10,10 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
+const { setNext } = require('./qatlas-audit.js');
 const { readConfig } = require('./runtime/config-loader.js');
 const { BRAIN, migrateBrain } = require('./runtime/brain-migration.js');
+const { RENAMED, RESERVED, entryLine, reservedSeed, unreferencedFiles } = require('./runtime/knowledge-checks.js');
 
 const bundle = path.resolve(__dirname, '..', 'scaffold');
 const library = path.join(os.homedir(), 'qatlas');
@@ -64,10 +66,19 @@ function plan(target) {
   ];
   const missing = copies.filter(item => !fs.existsSync(item.to));
 
+  // Every reserved file is there from the start: an agent fills the files it sees and does not miss the others. One
+  // that still has its former name is a matter of migrate.
+  const former = Object.keys(RENAMED).filter(name => fs.existsSync(path.join(target, BRAIN, name))).map(name => RENAMED[name]);
+  for (const name of RESERVED) {
+    const to = path.join(target, BRAIN, name);
+    if (!former.includes(name) && !fs.existsSync(to)) missing.push({ text: reservedSeed(name), to, shown: BRAIN + '/' + name });
+  }
+
   // An existing AGENTS.md or CLAUDE.md belongs to the user and stays untouched. AGENTS.md is the entry on
   // every host, so it is added wherever it is missing; a missing CLAUDE.md binds it for Claude.
   if (!fs.existsSync(path.join(target, 'AGENTS.md'))) {
-    missing.push({ from: path.join(bundle, 'agents-template.md'), to: path.join(target, 'AGENTS.md'), shown: 'AGENTS.md' });
+    const text = readText(path.join(bundle, 'agents-template.md')) + '\n' + RESERVED.map(entryLine).join('\n') + '\n';
+    missing.push({ text, to: path.join(target, 'AGENTS.md'), shown: 'AGENTS.md' });
   }
   if (!fs.existsSync(path.join(target, 'CLAUDE.md'))) {
     missing.push({ text: '@AGENTS.md\n', to: path.join(target, 'CLAUDE.md'), shown: 'CLAUDE.md' });
@@ -103,6 +114,12 @@ function claudeImportNote(target) {
     + 'user and add it only with their consent.';
 }
 
+// An AGENTS.md of the user names only the files it knew; the agent adds the lines.
+function entryNote(target) {
+  const names = unreferencedFiles(target);
+  return names.length ? 'AGENTS.md lacks these lines under Projektwissen:\n' + names.map(name => '  ' + entryLine(name)).join('\n') : null;
+}
+
 // Without gitleaks the protection check falls back to its own smaller pattern set. Installing it is the
 // user's call.
 function gitleaksNote() {
@@ -136,9 +153,16 @@ function main() {
   if (migration.note) created.push(BRAIN + '/ (renamed from the old folder name)');
   if (migration.problem) problems.push(migration.problem);
 
+  const fresh = !fs.existsSync(path.join(target, BRAIN));
   for (const item of plan(target)) {
     try { apply(item); created.push(item.shown); }
     catch (error) { problems.push(item.shown + ': ' + error.message); }
+  }
+
+  // A new project has nothing to audit yet, so its first audit gets a date.
+  if (fresh) {
+    try { created.push('first audit due on ' + setNext(target)); }
+    catch (error) { problems.push('audit: ' + error.message); }
   }
 
   if (libraryNeedsRepo()) {
@@ -154,7 +178,7 @@ function main() {
     }
   }
 
-  const notes = [claudeImportNote(target), gitleaksNote()].filter(Boolean);
+  const notes = [claudeImportNote(target), entryNote(target), gitleaksNote()].filter(Boolean);
   const out = [];
   if (created.length) out.push('CREATED\n' + created.map(line => '- ' + line).join('\n'));
   if (problems.length) out.push('PROBLEMS\n' + problems.map(line => '- ' + line).join('\n'));

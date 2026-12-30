@@ -27,9 +27,13 @@ Dateien, die das Skript neu angelegt hat, sind der eigene Text des Nutzers und b
 `~/qatlas/AGENTS.qatlas.md` folgt der Gesprächssprache. Übersetze eine solche Datei
 bei Bedarf vollständig und behalte ihre Struktur. Die Seeds unter `.qatlas-brain/` bleiben, wie sie sind.
 
-Ergänze darüber hinaus nichts und stelle dazu keine Fragen. `AGENTS.md` wächst mit dem Projekt: Eine
-reservierte Datei des Wissensraums bekommt ihre Zeile unter `Projektwissen`, sobald sie mit ihrem ersten
-Eintrag entsteht.
+Ergänze darüber hinaus nichts und stelle dazu keine Fragen. Fülle auch keine reservierte Datei: Sie bekommt ihren
+Inhalt, sobald er anfällt.
+
+## Vorhandene `AGENTS.md`
+
+Nennt das Skript unter `NOTES` Zeilen, die in einer vorhandenen `AGENTS.md` fehlen, ergänze genau diese unter
+`Projektwissen`, in der Sprache der Datei, und ändere sonst nichts an ihr. Fehlt der Abschnitt, lege ihn am Ende an.
 
 ## Vorhandene `CLAUDE.md`
 
@@ -53,11 +57,11 @@ Orientierungspunkte:
   für Claude ein. `README.md` gehört den Lesern des Repos. Qatlas pflegt sie nicht.
 - `.qatlas-brain/` trägt den Wegweiser zum maßgeblichen Planungssystem, die unversionierte Zone
   `zone-import/` für Rohmaterial und, sofern die Konfiguration Repo-Memory nicht abschaltet, den
-  Memory-Index. Seine reservierten Dateien `PROJECT.md`, `ROADMAP.md`,
-  `PLANNING.md`, `CONVENTIONS.md`, `ARCHITECTURE.md`, `TESTING.md`, `CONTRIBUTING.md` und `OPERATIONS.md` sowie seine Ordner entstehen mit
-  ihrem ersten Eintrag. Fachinhalte bleiben an ihren vorhandenen maßgeblichen Orten. Ein Scope bekommt neben seiner
+  Memory-Index. Seine reservierten Dateien liegen leer bereit. Der Kopf jeder Datei sagt, was hineingehört und
+  was nicht. Weitere Ordner entstehen mit ihrem ersten Eintrag. Fachinhalte bleiben an ihren vorhandenen maßgeblichen Orten. Ein Scope bekommt neben seiner
   README nur für eigene dauerhafte Besonderheiten eine optionale `FRAMEWORK.md`.
-- `.qatlas/plugins/config.json` ist die optionale versionierte Projektkonfiguration.
+- `.qatlas/plugins/config.json` ist die versionierte Projektkonfiguration. Sie hält das Datum der nächsten Prüfung
+  des Wissensraums.
 - `~/.qatlas/plugins/config.json` ist optional und enthält nur nutzerweite Abweichungen von den
   ausgelieferten Standardwerten.
 - `~/qatlas/` ist die eigene Library des Nutzers. `AGENTS.qatlas.md` darin enthält die globale

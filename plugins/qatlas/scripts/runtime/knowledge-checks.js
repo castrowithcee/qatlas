@@ -6,8 +6,10 @@
 const fs = require('fs');
 const path = require('path');
 
-const RESERVED = ['PROJECT.md', 'ROADMAP.md', 'PLANNING.md', 'CONVENTIONS.md', 'ARCHITECTURE.md', 'TESTING.md',
-  'CONTRIBUTING.md', 'OPERATIONS.md'];
+const RESERVED = ['PROJECT.md', 'ROADMAP.md', 'PLANNING.md', 'DESIGN.md', 'ARCHITECTURE.md', 'CONVENTIONS.md',
+  'TESTING.md', 'CONTRIBUTING.md', 'DEPLOYMENT.md'];
+// Former names in the root of a knowledge space, which migrate renames.
+const RENAMED = { 'OPERATIONS.md': 'DEPLOYMENT.md', operations: 'deployment' };
 // The user library holds only what can apply across projects.
 const LIBRARY_RESERVED = RESERVED.filter(name => !['PROJECT.md', 'ROADMAP.md', 'ARCHITECTURE.md'].includes(name));
 const PROJECT_LIMIT = 800;
@@ -60,13 +62,39 @@ function sizeNote(name, text, shown = '.qatlas-brain/') {
 
 const STRUCTURE_REFERENCE = path.resolve(path.dirname(SIZE_REFERENCE), 'structure.md');
 
-// The purpose of a reserved file as one sentence, read from the table that defines it; null without a row.
-function reservedDescription(name) {
+// The row of a reserved file in the table that defines it, the only source for its head, its seed and its line in
+// AGENTS.md; null without a row.
+function reservedRow(name) {
   const row = fs.readFileSync(STRUCTURE_REFERENCE, 'utf8').split(/\r?\n/).find(line => line.startsWith('| `' + name + '` |'));
   if (!row) return null;
-  const purpose = row.split('|')[2].trim();
-  return purpose[0].toUpperCase() + purpose.slice(1) + (purpose.endsWith('.') ? '' : '.');
+  const [question, inside, outside, reading, edit] = row.split('|').slice(2).map(cell => cell.trim());
+  return { question, inside, outside, reading, edit: edit.replace(/`/g, '') };
 }
+
+function reservedDescription(name) {
+  const row = reservedRow(name);
+  return row && row.question + ' Gehört hinein: ' + row.inside + '. Gehört nicht hinein: ' + row.outside + '.';
+}
+
+const entryLine = name => {
+  const row = reservedRow(name);
+  return '- `.qatlas-brain/' + name + '` ' + row.reading + ': ' + row.question;
+};
+
+const SECTIONS = { 'DEPLOYMENT.md': ['Release', 'Hosting'] };
+
+// A reserved file as init delivers it. The comment keeps an agent from taking the empty file for an answer.
+function reservedSeed(name) {
+  const title = name[0] + name.slice(1, -3).toLowerCase();
+  const text = '---\ndescription: >\nedit: ' + reservedRow(name).edit + '\n---\n\n# ' + title + '\n\n'
+    + '<!-- Noch ohne Inhalt und deshalb wie eine fehlende Datei zu behandeln. Der erste Eintrag ersetzt diesen Kommentar. -->\n'
+    + (SECTIONS[name] || []).map(section => '\n## ' + section + '\n').join('');
+  return withDescription(text, reservedDescription(name));
+}
+
+// A file with nothing but its head, headings and comments, as init delivers it.
+const isUnfilled = text => !text.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---/, '').replace(/<!--[\s\S]*?-->/g, '')
+  .split(/\r?\n/).some(line => line.trim() && !/^#{1,6}\s/.test(line));
 
 // text with description as the value of that key in its frontmatter, or null when nothing has to change.
 function withDescription(text, description) {
@@ -107,10 +135,14 @@ const PROJECT_REFERENCE = path.resolve(__dirname, '..', '..', 'skills', 'qatlas-
 
 // The note for a set-up project without its foundation, or null.
 function missingProjectNote(target) {
-  if (fs.existsSync(path.join(target, '.qatlas-brain', 'PROJECT.md'))) return null;
-  return '.qatlas-brain/PROJECT.md is missing. It is the foundation of the knowledge space. When work comes up '
+  let state = 'is missing';
+  try {
+    if (!isUnfilled(fs.readFileSync(path.join(target, '.qatlas-brain', 'PROJECT.md'), 'utf8'))) return null;
+    state = 'has no content yet';
+  } catch { /* missing */ }
+  return '.qatlas-brain/PROJECT.md ' + state + '. It is the foundation of the knowledge space. When work comes up '
     + 'that it would bind, such as clarifying, planning or shaping, tell the user once in this session that it '
-    + 'is missing and that you can create it with them. Create it only on their request, following the section '
+    + state + ' and that you can write it with them. Write it only on their request, following the section '
     + 'PROJECT.md of ' + PROJECT_REFERENCE.split(path.sep).join('/');
 }
 
@@ -120,7 +152,7 @@ const TYPED_FOLDERS = { knowledge: ['knowledge', 'fact'], playbooks: ['playbook'
 const FIXED_NAMES = ['BACKLOG.md', 'MEMORY.md'];
 const prefixOf = folder => (folder === 'playbooks' ? 'playbook' : folder);
 // Type prefixes of earlier layouts, dropped when a name takes the prefix of its folder.
-const OLD_PREFIX = /^(?:meta|policy|fact|memory|knowledge|playbook|plan|decision)-/;
+const OLD_PREFIX = /^(?:meta|policy|fact|memory|knowledge|playbook|plan|decision|operations)-/;
 
 // Everything in a knowledge space that departs from the layout, as { kind, path, target, note }.
 // space: the project's .qatlas-brain/ or the user library; shown: its name in messages, with a trailing slash;
@@ -139,7 +171,12 @@ function spaceFindings(space, shown, entry, library = false) {
   try { entries = fs.readdirSync(space, { withFileTypes: true }); } catch { return found; }
   for (const item of entries.sort((a, b) => a.name.localeCompare(b.name))) {
     if (item.name.startsWith('.')) continue;
-    if (item.isDirectory() && item.name === 'plans' && !library) {
+    if (Object.hasOwn(RENAMED, item.name)) {
+      const slash = item.isDirectory() ? '/' : '';
+      const target = RENAMED[item.name] + slash;
+      add('rename', item.name + slash, ' is now ' + target + '.'
+        + (fs.existsSync(path.join(space, target)) ? ' ' + shown + target + ' exists already.' : ''), target);
+    } else if (item.isDirectory() && item.name === 'plans' && !library) {
       add('sort', 'plans/', ' is no folder of the knowledge space any more. Work lives in the planning '
         + 'system; what still binds belongs in a reserved file. Clear it up with the user.');
     } else if (item.isDirectory() && !folders.includes(item.name)) {
@@ -201,5 +238,5 @@ function findings(target, library = false) {
     entryText(['AGENTS.md', 'CLAUDE.md'].map(name => path.join(target, name))));
 }
 
-module.exports = { RESERVED, SIZE_REFERENCE, INDEX, INDEX_ENTRIES, INDEX_CHARACTERS, countWords, wordLimit, markdownFiles,
+module.exports = { RESERVED, RENAMED, entryLine, isUnfilled, reservedSeed, SIZE_REFERENCE, INDEX, INDEX_ENTRIES, INDEX_CHARACTERS, countWords, wordLimit, markdownFiles,
   sizeNote, reservedDescription, withDescription, unreferencedFiles, unreferencedNote, missingProjectNote, findings };

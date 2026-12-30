@@ -138,7 +138,7 @@ const mentions = (text, word) => new RegExp('(?<![\\w-])' + word.replace(/[.*+?^
 
   const lists = { 'qatlas-core-filing': read('skills', 'qatlas-core-filing', 'SKILL.md'),
     'qatlas-core-navigation': read('skills', 'qatlas-core-navigation', 'SKILL.md'),
-    'playbook-init.md': read('skills', 'qatlas-core', 'references', 'playbook-init.md'),
+    'project-questions.md': read('skills', 'qatlas', 'references', 'project-questions.md'),
     'intro.md': read('skills', 'qatlas-help', 'references', 'intro.md') };
   for (const [where, text] of Object.entries(lists)) {
     for (const name of coded) assert.ok(mentions(text, name), `${where} does not name ${name}.`);

@@ -219,7 +219,7 @@ function gitDir(project) {
 function locate(start) {
   const project = projectDir(start);
   const common = project && gitDir(project);
-  if (!common) refuse('The local backlog needs a git repo. qatlas-core init sets one up.');
+  if (!common) refuse('The local backlog needs a git repo. qatlas-project init sets one up.');
   const state = path.join(project, '.qatlas', 'local');
   const dir = path.join(state, 'backlog');
   const git = (args, options = {}) => {

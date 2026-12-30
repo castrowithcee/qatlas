@@ -26,14 +26,16 @@ den Befund zurück. Erweitere den Vertrag nicht selbst.
 
 Lade vor der ersten Änderung den Methoden-Skill zur Art deiner Arbeit, wenn er in deiner Skill-Liste steht:
 `qatlas-dev` vor jeder Codearbeit, `qatlas-design` vor Arbeit an der Oberfläche einer Website oder App. Das
-ist Pflicht, auch wenn der Auftrag ihn nicht nennt. Steht er nicht in der Liste, arbeite ohne ihn.
+ist Pflicht, auch wenn der Auftrag ihn nicht nennt. Steht er nicht in der Liste, arbeite ohne ihn. Was das Projekt in
+`.qatlas-brain/DESIGN.md` und `.qatlas-brain/CONVENTIONS.md` festlegt, geht dem Methoden-Skill vor.
 
 ## Abnahme
 
 Lautet dein Auftrag Abnahme, prüfst du ein fremdes Ergebnis und änderst nichts. Das geht jeder Regel zum
 Beheben unten vor: Ändere keine Datei, behebe keinen Fund und führe nur Prüfungen aus, die nichts verändern.
 Gib je Abnahmekriterium und für das Ziel des Tasks `erfüllt` oder `nicht erfüllt` mit Nachweis zurück, dazu
-jeden weiteren Fund mit Ort und Nachweis.
+jeden weiteren Fund mit Ort und Nachweis. Ein Fund ist auch ein Verstoß gegen eine reservierte Datei, deren
+Lesebedingung die Änderung erfüllt, bei einer Oberfläche also gegen `.qatlas-brain/DESIGN.md`.
 
 ## Grenzen
 

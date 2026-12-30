@@ -1,0 +1,7 @@
+interface:
+  display_name: "Qatlas Project"
+  short_description: "Projekt einrichten, prüfen und pflegen"
+  default_prompt: "Nutze $qatlas-project doctor, um den Qatlas-Projektzustand ohne Änderungen zu prüfen."
+
+policy:
+  allow_implicit_invocation: false
