@@ -14,8 +14,8 @@ Verwende das vom Router aufgelöste `<plugin-root>` und keinen festen Installati
 node <plugin-root>/scripts/qatlas-doctor.js
 ```
 
-Den Block `run` der Konfiguration prüft das Skript nur auf Grundstruktur. Ob Modell und Effort im
-aktuellen Host verfügbar sind, prüft erst `qatlas run`.
+Den Block `run` der Konfiguration prüft das Skript auf Struktur, Paketzahlen und unbekannte Schlüssel. Ob
+Modell und Effort im aktuellen Host verfügbar sind, prüft erst `qatlas run`.
 
 ## Planungssystem
 

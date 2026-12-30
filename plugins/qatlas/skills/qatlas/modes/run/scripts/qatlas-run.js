@@ -45,11 +45,14 @@
 //     Type integrated: a lead records a task it landed and closed; report counts it as integrated.
 //     Type hinweis: a note from one lead to the others; only report --notes hinweis shows it.
 //   qatlas-run.js report --repo <root> [--brief | --notes <type> [--since <seq>] | --closing]
-//     --brief gives only ended, cursor, limit, parallel, running and open.
+//     --brief gives only ended, cursor, limit, maxConcurrentPackages, running and open, plus the two fields of a
+//     reduced value.
 //     --since gives only the notes from that log index on and adds the cursor for the next call.
 //     --closing gives only the closing block that close stored, null before close.
-//     Besides the log: limit of the run, parallel (run.parallel of the user config or its default) and running,
-//     the packages without done since their last plan.
+//     Besides the log: limit of the run; maxConcurrentPackages, the packages that may work at the same time now
+//     (run.max-packages-per-run of the user config for this project, else its default, cut to the share of
+//     run.max-packages-total); only when the share is lower, ownMaxConcurrentPackages, the value of the config, and
+//     otherRuns, the number of other active runs; and running, the packages without done since their last plan.
 //   qatlas-run.js heartbeat --repo <root> [--timeout <s>]
 //     Only waits (default 3000 s, like wait) and ends with {"heartbeat":true}; reads and writes no run file, so
 //     it also works before begin and after end. Wakes a waiting supervisor before its prompt cache expires.
@@ -83,6 +86,7 @@ const { execFileSync, spawnSync } = require('child_process');
 const { readState, ensureState, excludeLocal } = require('../../../../../scripts/runtime/project-store.js');
 const { compactWindowNote } = require('../../../../../scripts/runtime/compact-window.js');
 const cli = require('./cli-options.js');
+const { packageShare } = require('./package-share.js');
 
 const SIGNAL = new Set(['question', 'answer', 'picked']);
 const SUPERVISOR_WAKES = new Set(['question', 'done', 'disk']);
@@ -177,13 +181,14 @@ function record(repo, type, fields = {}) {
   beat(repo);
 }
 
+// Throws if the file cannot be read.
+const readLog = file => fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line, seq) => {
+  try { return { ...JSON.parse(line), seq }; } catch { return { seq, type: 'unreadable' }; }
+});
+
 function events(repo) {
   const file = eventsFile(repo);
-  let raw;
-  try { raw = fs.readFileSync(file, 'utf8'); } catch { return []; }
-  return raw.split('\n').filter(Boolean).map((line, seq) => {
-    try { return { ...JSON.parse(line), seq }; } catch { return { seq, type: 'unreadable' }; }
-  });
+  try { return readLog(file); } catch { return []; }
 }
 
 // Last question per sender, with the answer once one arrived, whether it was picked up and whether its sender
@@ -215,6 +220,16 @@ function idList(name) {
 }
 
 const ended = all => all.some(e => e.type === 'end');
+// Whether the state folder of a project holds a run that has begun, not ended and shown a sign of life within the
+// grace of begin. A log that is foreign or cannot be read is no run.
+function activeRun(state) {
+  try {
+    const dir = path.join(state, 'run');
+    if (Date.now() - fs.statSync(path.join(dir, 'alive')).mtimeMs >= ALIVE_SECONDS * 1000) return false;
+    const all = readLog(path.join(dir, 'events.jsonl'));
+    return all.some(e => e.type === 'begin') && !ended(all);
+  } catch { return false; }
+}
 const closed = all => all.some(e => e.type === 'close');
 // The begin or resume that last took control of the run.
 const controller = all => all.filter(e => e.type === 'begin' || e.type === 'resume').pop();
@@ -535,11 +550,10 @@ function reportData(repo, since = 0) {
     if (e.type === 'integrated' && e.task) tasks[e.task] = { package: e.package, integrated: true };
   }
   const started = all.filter(e => e.type === 'begin').pop();
-  const { readConfig } = require('../../../../../scripts/runtime/config-loader.js');
   const running = Object.values(packages).filter(p => !p.finished).length;
   const open = [...openSignals(all).values()].map(o => ({ sender: o.sender, type: o.type, question: o.text, answered: o.answer !== null }));
   return { ended: ended(all), cursor: all.length, duration: all.length ? secs(time(all[all.length - 1]) - time(all[0])) : null,
-    limit: started && Number.isInteger(started.limit) ? started.limit : null, parallel: readConfig().parallel, running,
+    limit: started && Number.isInteger(started.limit) ? started.limit : null, ...packageShare(repo, activeRun), running,
     locks: lockQueues(all),
     packages, open, tasks, log: counted, notes };
 }
@@ -552,8 +566,8 @@ function report() {
     if (continued) fail('--since needs --notes <type>', 2);
     const data = reportData(repo);
     if (has('--brief')) {
-      const { ended, cursor, limit, parallel, running, open } = data;
-      return out({ ended, cursor, limit, parallel, running, open });
+      const keys = ['ended', 'cursor', 'limit', 'maxConcurrentPackages', 'ownMaxConcurrentPackages', 'otherRuns', 'running', 'open'];
+      return out(Object.fromEntries(keys.filter(key => key in data).map(key => [key, data[key]])));
     }
     delete data.notes.hinweis; // between leads only, neither for the supervisor nor for the closing block
     return out(data);

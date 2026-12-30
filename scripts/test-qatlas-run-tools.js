@@ -601,6 +601,102 @@ try {
     }
   }
 
+  // Concurrent packages: the value of each project and its share of the limit for the machine. A home of its own,
+  // so no run of another block counts.
+  {
+    const home = path.join(root, 'share-home');
+    const userConfig = path.join(home, '.qatlas', 'plugins', 'config.json');
+    fs.mkdirSync(path.dirname(userConfig), { recursive: true });
+    const configure = run => fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run }));
+    const env = { ...process.env, HOME: home };
+    delete env.CLAUDE_CODE_SESSION_ID;
+    delete env.CLAUDE_PROJECT_DIR;
+    const project = name => {
+      const dir = path.join(fs.realpathSync(fs.mkdtempSync(path.join(root, 'share-'))), name);
+      fs.mkdirSync(dir);
+      git(dir, 'init', '-q', '-b', 'main');
+      return dir;
+    };
+    const call = (repo, ...args) => {
+      const res = spawnSync(process.execPath, [runner, args[0], '--repo', repo, ...args.slice(1)], { encoding: 'utf8', env });
+      assert.strictEqual(res.status, 0, res.stderr);
+      return JSON.parse(res.stdout);
+    };
+    const share = repo => {
+      const res = call(repo, 'report', '--brief');
+      const full = call(repo, 'report');
+      for (const key of ['maxConcurrentPackages', 'ownMaxConcurrentPackages', 'otherRuns']) assert.strictEqual(full[key], res[key], key);
+      return [res.maxConcurrentPackages, res.ownMaxConcurrentPackages, res.otherRuns];
+    };
+    const value = repo => share(repo)[0];
+    const runFile = (repo, name) => path.join(stateOf(repo, home), 'run', name);
+    const age = (repo, seconds) => {
+      const old = new Date(Date.now() - seconds * 1000);
+      fs.utimesSync(runFile(repo, 'alive'), old, old);
+    };
+
+    // The state folder of this one carries only a cleaned form of its name.
+    const nord = project('Nordlicht App');
+    const kiesel = project('kiesel');
+    const werft = project('werft');
+    const perProject = { 'Nordlicht App': { 'max-packages-per-run': 8 }, kiesel: { 'max-packages-per-run': 2 } };
+
+    // report before begin counts the own run and creates nothing.
+    configure({ 'max-packages-total': 3, projects: perProject });
+    assert.deepStrictEqual(share(nord), [3, 8, 0]);
+    assert.ok(!fs.existsSync(path.join(nord, '.qatlas')) && !fs.existsSync(path.join(home, '.qatlas', 'projects')), 'report creates nothing');
+
+    for (const repo of [nord, kiesel, werft]) call(repo, 'begin');
+    fs.rmSync(userConfig);
+    assert.deepStrictEqual(share(nord), [4, undefined, undefined], 'Without a run block the default applies.');
+    configure({ 'max-packages-per-run': 5, projects: perProject });
+    assert.deepStrictEqual([nord, kiesel, werft].map(share), [[8, undefined, undefined], [2, undefined, undefined], [5, undefined, undefined]],
+      'Without a total other runs change nothing.');
+    configure({ 'max-packages-per-run': 5, projects: { 'Nordlicht App': { 'max-packages-per-run': 8, enable: false } } });
+    assert.strictEqual(value(nord), 5, 'A disabled entry gives the general value.');
+
+    // The entry of the state folder goes before the one of the folder name; an invalid value gives the next one.
+    const stateName = path.basename(stateOf(nord, home));
+    assert.ok(stateName.startsWith('nordlicht-app-uid'), stateName);
+    configure({ projects: { ...perProject, [stateName]: { 'max-packages-per-run': 3 } } });
+    assert.strictEqual(value(nord), 3);
+    configure({ projects: { ...perProject, [stateName]: { 'max-packages-per-run': 'x' } } });
+    assert.strictEqual(value(nord), 8);
+    configure({ 'max-packages-per-run': 5, 'max-packages-total': 0, projects: { 'Nordlicht App': { 'max-packages-per-run': 1.5 } } });
+    assert.deepStrictEqual(share(nord), [5, undefined, undefined], 'An invalid total counts as none.');
+
+    configure({ 'max-packages-total': 12, projects: perProject });
+    const shares = () => [nord, kiesel, werft].map(share);
+    const expected = [[6, 8, 2], [1, 2, 2], [3, 4, 2]];
+    assert.deepStrictEqual(shares(), expected);
+    configure({ 'max-packages-total': 14, projects: perProject });
+    assert.deepStrictEqual(shares().map(s => s[0]), [8, 2, 4], 'A total that covers the sum changes nothing.');
+    // By the state folder, another run gets its own value too.
+    configure({ 'max-packages-total': 12, projects: { ...perProject, [path.basename(stateOf(kiesel, home))]: { 'max-packages-per-run': 12 } } });
+    assert.deepStrictEqual(share(nord), [4, 8, 2]);
+    // Even a share below one leaves one package.
+    configure({ 'max-packages-total': 2, projects: perProject });
+    assert.deepStrictEqual(shares().map(s => s[0]), [1, 1, 1]);
+
+    // An ended run, one with an old sign of life and logs that are foreign or unreadable do not count.
+    configure({ 'max-packages-total': 12, projects: perProject });
+    const [over, gone, foreign, broken] = ['over', 'gone', 'foreign', 'broken'].map(project);
+    for (const repo of [over, gone, foreign, broken]) call(repo, 'begin');
+    assert.strictEqual(share(nord)[2], 6);
+    call(over, 'end');
+    age(gone, 601);
+    fs.writeFileSync(runFile(foreign, 'events.jsonl'), 'not json\nnull\n');
+    fs.rmSync(runFile(broken, 'events.jsonl'));
+    fs.mkdirSync(runFile(broken, 'events.jsonl'));
+    assert.deepStrictEqual(shares(), expected);
+    age(kiesel, 590);
+    assert.deepStrictEqual(shares(), expected, 'A sign of life within the grace counts.');
+    // The own run counts even with an old sign of life.
+    age(nord, 3600);
+    assert.deepStrictEqual(share(nord), [6, 8, 2]);
+    assert.ok(Date.now() - fs.statSync(runFile(nord, 'alive')).mtimeMs > 3000e3, 'report writes no sign of life');
+  }
+
   // Run mailbox: one open question per lead, run lifecycle. Plain files only, no host.
   {
     const repo = fs.realpathSync(fs.mkdtempSync(path.join(root, 'run-')));
@@ -626,8 +722,8 @@ try {
     refused(/start one with begin/, 'log', '--type', 'regel', '--text', 'too early');
     refused(/--limit takes a whole number/, 'begin', '--limit', '-1');
     assert.strictEqual(ok('begin', '--limit', '0').cursor, 1);
-    // The package limit of the run, the default of parallel packages and nothing running yet.
-    assert.deepStrictEqual(['limit', 'parallel', 'running'].map(key => ok('report')[key]), [0, 6, 0]);
+    // The package limit of the run, the default of concurrent packages and nothing running yet.
+    assert.deepStrictEqual(['limit', 'maxConcurrentPackages', 'running'].map(key => ok('report')[key]), [0, 4, 0]);
     ok('plan', '--package', 'a', '--tasks', '1,2');
     ok('plan', '--package', 'b', '--tasks', '3');
     refused(/already planned/, 'plan', '--package', 'a', '--tasks', '9');
@@ -735,10 +831,10 @@ try {
     assert.strictEqual(rep.running, 1);
     const userConfig = path.join(process.env.HOME, '.qatlas', 'plugins', 'config.json');
     fs.mkdirSync(path.dirname(userConfig), { recursive: true });
-    fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run: { parallel: 2 } }));
-    assert.strictEqual(ok('report').parallel, 2);
-    fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run: { parallel: 0 } }));
-    assert.strictEqual(ok('report').parallel, 6, 'An invalid value keeps the default.');
+    fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run: { 'max-packages-per-run': 2 } }));
+    assert.strictEqual(ok('report').maxConcurrentPackages, 2);
+    fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run: { 'max-packages-per-run': 0 } }));
+    assert.strictEqual(ok('report').maxConcurrentPackages, 4, 'An invalid value keeps the default.');
     fs.rmSync(userConfig);
     assert.ok(!('summed' in rep));
     // Besides the id, a run writes only run/tmp into the project, and git status stays empty.
@@ -884,7 +980,7 @@ try {
       ok('done', '--package', 's');
       refused(/already planned/, 'plan', '--package', 's', '--tasks', '8');
       assert.strictEqual(running(), before - 1);
-      assert.deepStrictEqual(Object.keys(ok('report', '--brief')), ['ended', 'cursor', 'limit', 'parallel', 'running', 'open']);
+      assert.deepStrictEqual(Object.keys(ok('report', '--brief')), ['ended', 'cursor', 'limit', 'maxConcurrentPackages', 'running', 'open']);
     }
 
     // An answered question of a lead that logged done is no longer open.
