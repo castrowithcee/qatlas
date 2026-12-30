@@ -1,7 +1,8 @@
 ---
 description: >
-  Den optionalen Block run der nutzerweiten config.json mit der Zahl gleichzeitiger Pakete und Modell und
-  Effort für Lead und jedes Worker-Profil lesen, Subagents damit starten und den Block einrichten oder prüfen.
+  Den optionalen Block run der nutzerweiten config.json mit der Zahl gleichzeitiger Pakete je Lauf, Projekt
+  und Rechner und mit Modell und Effort für Lead und jedes Worker-Profil lesen, Subagents damit starten und
+  den Block einrichten oder prüfen.
 ---
 
 # Lauf-Konfiguration
@@ -12,7 +13,6 @@ ohne Modell und Effort. Was er dann erbt, bestimmt der Host.
 
 ```json
 "run": {
-  "parallel": 6,
   "profiles": { "light": "<Beschreibung>", "standard": "<Beschreibung>", "demanding": "<Beschreibung>" },
   "hosts": {
     "claude-code": {
@@ -27,20 +27,63 @@ ohne Modell und Effort. Was er dann erbt, bestimmt der Host.
 }
 ```
 
-`parallel` legt fest, wie viele Pakete eines Laufs gleichzeitig arbeiten, als ganze Zahl ab 1, damit ein Lauf
-den Rechner nicht überlastet. Fehlt der Schlüssel oder ist er ungültig, gilt der Standard 6. `<run> report`
-nennt den geltenden Wert als `parallel`.
-
 `profiles` und `hosts` stehen nur gemeinsam. Die Beschreibungen unter `profiles` entscheiden, wie Arbeit
 geschnitten wird. `hosts` trägt je Host (`claude-code`, `codex`) für `lead` und unter `worker`
 für jedes Profil `model` und `effort`, jeweils als Text oder `null`.
 
+## Gleichzeitige Pakete
+
+Diese Schlüssel legen fest, wie viele Pakete gleichzeitig arbeiten, damit Läufe den Rechner nicht überlasten.
+Sie sind unabhängig von `profiles` und `hosts` und ändern nicht die Paketgrenze des ganzen Laufs (`--limit`).
+
+```json
+{
+  "format": 1,
+  "run": {
+    "max-packages-total": 12,
+    "max-packages-per-run": 4,
+    "projects": {
+      "shop-app": { "max-packages-per-run": 8 },
+      "notes": { "max-packages-per-run": 2, "enable": false }
+    }
+  }
+}
+```
+
+| Schlüssel | Wirkung |
+|---|---|
+| `max-packages-per-run` | Höchstzahl gleichzeitiger Pakete eines Laufs, ganze Zahl ab 1, Standard 4 |
+| `projects.<name>.max-packages-per-run` | Ausnahme für ein Projekt |
+| `projects.<name>.enable` | Ohne Angabe `true`. Mit `false` bleibt der Eintrag stehen, und für das Projekt gilt der allgemeine Wert |
+| `max-packages-total` | Obergrenze über alle Läufe des Rechners, ganze Zahl ab 1. Ohne Eintrag gibt es keine |
+
+`<name>` ist der Name des Projektordners, bei Git des Hauptarbeitsbaums, nicht sein Pfad und nicht der Name
+des Repos auf der Code-Plattform. Haben zwei Projekte denselben Ordnernamen, nenne eines mit dem Namen seines
+Zustandsordners `<name>-uid<kennung>` unter `~/.qatlas/projects/`. Dieser Eintrag geht dem unter dem
+Ordnernamen vor. Die Datei `path` in jedem Zustandsordner nennt den Projektpfad.
+
+Liegt die Summe der Werte aller aktiven Läufe über `max-packages-total`, erhält jeder
+`max-packages-total × eigener Wert / Summe`, abgerundet und mindestens 1: Aus 8, 2 und 4 werden bei 12 also 6,
+1 und 3. Aktiv ist ein nicht beendeter Lauf, den `begin` noch nicht als verlassen wertet. Der eigene zählt
+immer. Begonnene Pakete laufen weiter, ein neuer Wert wirkt beim nächsten Bilden von Paketen. Durch
+„mindestens 1“ und begonnene Pakete kann die Summe der Pakete gewollt über der Obergrenze liegen. Ein
+ungültiger Wert hält keinen Lauf an: Es gilt der nächste gültige, zuletzt der Standard, und ein ungültiges
+`max-packages-total` wirkt wie keines.
+
+`<run> report --brief` nennt den geltenden Wert als `maxConcurrentPackages`. Liegt er unter dem eigenen, nennt
+es auch `ownMaxConcurrentPackages` und die Zahl der anderen aktiven Läufe als `otherRuns`. Nenne die
+Verringerung dann mit Grund, etwa „Arbeitet mit 3 statt 4 Paketen, weil noch zwei andere Läufe laufen“.
+
+Verlangt der Nutzer etwa „shop-app auf 8 Pakete“, gilt das für `projects.shop-app.max-packages-per-run`, aus
+jedem Projekt heraus. Prüfe den Ordnernamen an den `path`-Dateien, zeige alten und neuen Wert und trage ihn
+nach Zustimmung ein. Steht der Eintrag auf `"enable": false`, entferne das dabei.
+
 ## Lesen
 
 Existiert der Block, lies ihn vor der Task-Auswahl. Seine `profiles` ersetzen die Profilbeschreibungen aus
-„Einen Task ausführen“. Ist der Block ungültig oder verlangt es der Nutzer, richte ihn nach „Einrichten und
-prüfen“ ein und starte keinen Task, bis das geklärt ist. Ein gültiger Eintrag hält den Lauf nicht an, auch
-wenn ein Modell dir veraltet erscheint: Halte das nach „Nebenbefunde festhalten“ in [Einen Task
+„Einen Task ausführen“. Sind `profiles` oder `hosts` ungültig oder verlangt es der Nutzer, richte sie nach
+„Einrichten und prüfen“ ein und starte keinen Task, bis das geklärt ist. Ein gültiger Eintrag hält den Lauf
+nicht an, auch wenn ein Modell dir veraltet erscheint: Halte das nach „Nebenbefunde festhalten“ in [Einen Task
 ausführen](playbook-task-execution.md) als Task fest und lege es im Abschlussblock unter `Entscheiden` vor.
 
 Behandle die eingetragenen Rollen und Profile als Allowlist: Verwende weder ein anderes Modell noch einen

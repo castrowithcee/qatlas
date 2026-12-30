@@ -72,13 +72,13 @@ Pull Request: Schließe ihn nach deiner Prüfung selbst und protokolliere ihn mi
 Speicher, frage den Supervisor, bevor du sie als rot wertest.
 
 Protokolliere sofort mit `<run> log --type <type> --task <id> --text "<text>"`, was in den Abschlussblock des
-Laufs gehört, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`, `risiko` (Hinweis ohne nötige
-Handlung oder Sicherheitsrisiko, das kein Task tragen darf), `erfasst` (jeder Task, den du neu anlegst, als
-`<Thema>: <was>. <Warum>. <Status>`, bei `draft` mit der offenen Frage), `entscheiden` (mit der ID seines
-offenen Tasks nach „Nebenbefunde festhalten“), `pruefen` (jede Erprobung, die ein an `review` übergebener Task
-vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner Grenze, mit Umfang und Grund) und
-`werkzeug` (Steuerskript, Lauf-Werkzeuge oder diese Anweisungen verhalten sich anders, als sie selbst
-beschreiben, oder zwei ihrer Regeln widersprechen sich, mit Nachweis).
+Laufs gehört, so formuliert, wie es dort stehen wird: `annahme`, `abweichung`, `risiko` (Hinweis oder
+Sicherheitsrisiko, das kein Task tragen darf, je mit „nur zur Kenntnis“ oder Behebung und Kosten), `erfasst`
+(jeder Task, den du neu anlegst, als `<Thema>: <was>. <Warum>. <Status>`, bei `draft` mit der offenen Frage),
+`entscheiden` (mit der ID seines offenen Tasks nach „Nebenbefunde festhalten“), `pruefen` (jede Erprobung, die
+ein an `review` übergebener Task vom Nutzer erwartet), `umfang` (jede Datei oder jeder Task über seiner
+Grenze, mit Umfang und Grund) und `werkzeug` (Steuerskript, Lauf-Werkzeuge oder diese Anweisungen verhalten
+sich anders, als sie selbst beschreiben, oder zwei ihrer Regeln widersprechen sich, mit Nachweis).
 
 ## Hinweise an andere Leads
 
@@ -92,16 +92,16 @@ Projekts zur Abstimmung geht vor. Besteht der Lauf nur aus deinem Paket, entfäl
 ## Landen
 
 Bring jeden abgenommenen Task über seinen Pull Request auf `origin/<control-branch>`. Liegt der Code in einem
-anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` und dem Steuerskript
+anderen Repo als der Steuerwurzel, gib den Lauf-Werkzeugen `--repo <code-repo>` und `<run> cut`
 `--code-repo <code-repo>` mit. Dann beziehen sich `<basis>` und der Kontroll-Branch auf dieses Repo.
 
-1. **Nachziehen:** Nennt eine Projektvorgabe für die Änderungen deines Pull Requests einen Bereich, der nur
-   nacheinander landet, nimm vorher seine Sperre mit `<run> lock --name <Bereich>` als Hintergrundbefehl ohne
-   eigenes `--timeout`, wiederhole ihn bis `locked: true` und gib sie nach der Landung oder wenn du die
-   Landung aufgibst mit `<run> unlock --name <Bereich>` frei. Frage dafür nicht den Supervisor. Hole die
-   aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser Merge-Commit ist keine fremde
-   Änderung. Lies neue Hinweise. Führe auf diesem Stand die schnellen Prüfungen aus der Teststrategie des
-   Projekts aus.
+Verlangt das Projekt, dass Änderungen nacheinander landen, nutze dafür `<run> lock --name <Bereich>`, als
+Hintergrundbefehl wiederholt bis `locked: true`, und `<run> unlock --name <Bereich>`, auch wenn du die Landung
+aufgibst, und halte die Sperre so kurz wie möglich.
+
+1. **Nachziehen:** Hole die aktuelle `<basis>` per Merge in den Task-Branch und löse Konflikte. Dieser
+   Merge-Commit ist keine fremde Änderung. Lies neue Hinweise. Führe auf diesem Stand die schnellen Prüfungen
+   aus der Teststrategie des Projekts aus.
 2. **Zuschnitt:** Prüfe den Zuschnitt vor dem ersten Push mit `<run> cut --branch <task-branch> --base
    <basis> --method <Form>`, mit der Merge-Form aus der `regel` des Laufs als `merge`, `squash` oder
    `rebase`. Ergänze bei einer Ausnahme von der Zuschnittsregel `--exception <Grund>`.
@@ -151,12 +151,13 @@ protokolliere wie dort.
 
 ## Ende
 
-Schätze deinen Kontext nicht: Ohne Messwert des Hosts lässt sich seine Füllung nicht beurteilen. Beginne nur
-dann keinen neuen Task, wenn der Host deinen Kontext schon verdichtet hat. Verdichtet ist er, wenn der Host
-frühere Nachrichten durch eine Zusammenfassung ersetzt hat und dir der Wortlaut früherer Schritte fehlt. Ein
-einzelner Hinweis des Hosts belegt das nicht. Lande auch dann jeden Pull Request, den du schon geöffnet hast.
-Braucht er dafür eine Korrektur, sichere seinen Task stattdessen als Checkpoint am bestehenden Ort und nimm
-ihn in den Rest.
+Schätze deinen Kontext nicht: Ohne Messwert des Hosts lässt sich seine Füllung nicht beurteilen. Verdichtet ist
+er erst, wenn dir der Wortlaut früherer Schritte fehlt, weil der Host sie durch eine Zusammenfassung ersetzt hat.
+Ein einzelner Hinweis des Hosts belegt das nicht. Lies nach einer Verdichtung vor dem nächsten Schritt diese
+Datei, die Teststrategie des Projekts und `<run> report --notes regel` neu und beginne keinen neuen Task. Lande
+jeden schon geöffneten Pull Request und korrigiere ihn dafür selbst, wenn die Ursache belegt ist und das
+[Korrekturbudget](playbook-acceptance.md#korrekturbudget) reicht. Sonst sichere seinen Task als Checkpoint am
+bestehenden Ort und nimm ihn in den Rest.
 
 Beende deine Arbeit, wenn jeder Task deines Auftrags abgeschlossen, an `review` übergeben, auf `waiting`
 gesetzt, als vorgebauter Task gesichert oder durch einen gescheiterten Task blockiert ist, oder wenn du nach einer
@@ -172,6 +173,6 @@ entfällt die Schlussmeldung, weil dein Abschlussblock sie enthält.
 **Nachfolger:** Übernimmst du ein Paket, übernimm Branches und Worktrees eines Tasks erst, wenn kein laufender
 oder unbekannter Worker sie nutzt und die Branches den in Task oder Protokoll genannten Stand tragen. Das Ende
 deines Vorgängers allein belegt das nicht. Kläre eine Abweichung vor jeder Änderung mit dem Supervisor. Räume
-übernommene Branches und Worktrees, die inzwischen gelandet sind, nach dem Worktree-Vertrag auf. Zeigt
-`report` unter `open` eine offene Rückfrage deines Pakets, rufe `ask` mit derselben Frage erneut auf, um die
+übernommene Branches und Worktrees, die inzwischen gelandet sind, nach dem Worktree-Vertrag auf. Zeigt `report
+--brief` unter `open` eine offene Rückfrage deines Pakets, rufe `ask` mit derselben Frage erneut auf, um die
 Antwort abzuholen.

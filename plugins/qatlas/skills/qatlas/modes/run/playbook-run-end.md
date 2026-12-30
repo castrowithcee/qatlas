@@ -21,7 +21,7 @@ ihm beendet ist, höchstens eine Stunde, und wiederhole keine. Das ist die Schlu
   Satz>"`, korrigiere nichts und handle nach „Rote Schlussprüfung“.
 - **Kein Status:** Zeigt die Plattform an diesem Commit keine Prüfung, auch keine laufende, meldet das
   Projekt für den Kontroll-Branch keinen eigenen Status. Protokolliere das mit `<run> log --type risiko --text
-  "Schlussprüfung: kein Status am Kontroll-Branch, geprüft ist nur jeder Pull Request"`.
+  "Schlussprüfung: kein Status am Kontroll-Branch, geprüft ist nur jeder Pull Request. Nur zur Kenntnis."`.
 - **Ohne Ergebnis:** Endet eine Prüfung nicht innerhalb der Stunde, halte sie mit Commit nach „Nebenbefunde
   festhalten“ in [Einen Task ausführen](playbook-task-execution.md) als Task fest.
 

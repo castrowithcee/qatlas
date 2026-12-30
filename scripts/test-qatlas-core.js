@@ -225,10 +225,22 @@ function testDoctorRunBlock() {
   assert.ok(ids.includes('run.hosts.claude-code.lead has the model claude-opus-5-5, but'), ids);
   assert.ok(ids.includes('run.hosts.claude-code.worker.light has the model inherit, but'), ids);
   assert.strictEqual(ids.split(' has the model ').length, 3, ids);
-  write(config, { format: 1, run: { parallel: 4, ...VALID_RUN } });
-  assert.ok(!check().stdout.includes('run'), 'parallel is a known key.');
-  write(config, { format: 1, run: { parallel: 'six' } });
-  assert.ok(check().stdout.includes('run.parallel must be a whole number from 1'), 'parallel alone is checked.');
+  write(config, { format: 1, run: { 'max-packages-per-run': 4, 'max-packages-total': 12,
+    projects: { kiesel: { 'max-packages-per-run': 2, enable: false } }, ...VALID_RUN } });
+  assert.ok(!check().stdout.includes('run'), 'The package limits are known keys.');
+  write(config, { format: 1, run: { 'max-packages-per-run': 'six', 'max-packages-total': 0, parallel: 4,
+    'max-package-total': 3, projects: { kiesel: { 'max-packages-per-run': 1.5, enable: 'no', enabled: true }, werft: 4 } } });
+  const limits = check().stdout;
+  for (const key of ['max-packages-per-run', 'max-packages-total', 'projects.kiesel.max-packages-per-run']) {
+    assert.ok(limits.includes('run.' + key + ' must be a whole number from 1.'), limits);
+  }
+  assert.ok(limits.includes('run.projects.kiesel.enable must be true or false.'), limits);
+  assert.ok(limits.includes('run.projects.werft must be an object.'), limits);
+  for (const key of ['parallel', 'max-package-total', 'projects.kiesel.enabled']) {
+    assert.ok(limits.includes('unknown key run.' + key + '.'), limits);
+  }
+  write(config, { format: 1, run: { projects: [] } });
+  assert.ok(check().stdout.includes('run.projects must be an object.'));
   write(config, { format: 1, team: VALID_RUN });
   assert.ok(check().stdout.includes('unknown key team.'), 'Doctor only reads: the old team block is an unknown key.');
   const misspelt = JSON.parse(JSON.stringify(VALID_RUN));
@@ -296,6 +308,17 @@ function testConfigMigration() {
   hookOutput(f, 'qatlas');
   assert.deepStrictEqual([fs.statSync(config).mtimeMs, fs.statSync(config).ino], [before.mtimeMs, before.ino],
     'A current config stays untouched.');
+  // run.parallel takes its new name in place; every other entry stays.
+  write(config, { format: 1, memory: { enable: true }, run: { parallel: 8, ...VALID_RUN } });
+  assert.ok(!/migrat|unknown key/i.test(hookOutput(f, 'qatlas')), 'The upgrade is silent.');
+  assert.strictEqual(read().trim(), JSON.stringify({ format: 1, memory: { enable: true },
+    run: { 'max-packages-per-run': 8, ...VALID_RUN } }, null, 2));
+  assert.deepStrictEqual(readConfigWithHome(f.home, f.project).problems, []);
+  // With both keys the new one already holds the value, so nothing is rewritten.
+  const both = '{ "format": 1, "run": { "parallel": 8, "max-packages-per-run": 3 } }\n';
+  write(config, both);
+  hookOutput(f, 'qatlas');
+  assert.strictEqual(read(), both);
   write(config, { format: 1, team: { profiles: VALID_RUN.profiles } });
   hookOutput(f, 'qatlas', true);
   assert.deepStrictEqual(JSON.parse(read()), { format: 1, run: { profiles: VALID_RUN.profiles } });
@@ -1089,11 +1112,18 @@ function testProjectStore() {
     assert.strictEqual(store.readState(plain), plainState);
     const lone = path.join(root, 'lone');
     fs.mkdirSync(lone);
-    assert.strictEqual(store.projectDir(lone), lone);
     fs.mkdirSync(path.join(home, 'work'));
-    assert.strictEqual(store.projectDir(home), null);
-    assert.strictEqual(store.ensureState(home), null);
-    assert.strictEqual(store.projectDir(path.join(home, 'work')), path.join(home, 'work'));
+    // The temp folder may itself lie below a folder with .qatlas; hide everything above the fixture.
+    const { existsSync } = fs;
+    fs.existsSync = file => file.startsWith(root + path.sep) && existsSync(file);
+    try {
+      assert.strictEqual(store.projectDir(lone), lone);
+      assert.strictEqual(store.projectDir(home), null);
+      assert.strictEqual(store.ensureState(home), null);
+      assert.strictEqual(store.projectDir(path.join(home, 'work')), path.join(home, 'work'));
+    } finally {
+      fs.existsSync = existsSync;
+    }
     assert.strictEqual(fs.existsSync(path.join(home, '.qatlas', 'local')), false);
 
     // A submodule is a project in its own working tree, also seen from one of its linked working trees.
@@ -1508,12 +1538,18 @@ function testMemoryReminder() {
   };
   const long = 'No, most users do not work like this, think of ten windows at once.';
   assert.strictEqual(remind(long), null, 'Without library and project there is no place to record.');
-  fs.mkdirSync(path.join(f.project, '.qatlas-brain'));
-  assert.ok(!remind(long).additionalContext.includes('qatlas/memory/'), 'Without a library only the repo is named.');
   fs.mkdirSync(path.join(f.home, 'qatlas'));
+  const global = remind(long).additionalContext;
+  assert.ok(global.includes('record only what the user states for all projects in `') && global.includes('/qatlas/memory/`'));
+  assert.ok(!global.includes('repo memory') && !global.includes('reserved file'), 'Without a project only the library is named.');
+  fs.mkdirSync(path.join(f.project, '.qatlas-brain'));
   const note = remind(long);
   assert.strictEqual(note.hookEventName, 'UserPromptSubmit');
-  assert.ok(note.additionalContext.includes('/qatlas/memory/') && note.additionalContext.includes('playbook-keep-current.md'));
+  assert.ok(note.additionalContext.includes('reserved file') && note.additionalContext.includes('repo memory')
+    && note.additionalContext.includes('ask the user') && note.additionalContext.includes('playbook-keep-current.md'));
+  assert.ok(!note.additionalContext.includes('qatlas/memory'), 'In a project the global memory is not named.');
+  fs.rmdirSync(path.join(f.home, 'qatlas'));
+  assert.strictEqual(remind(long).additionalContext, note.additionalContext, 'The library changes nothing in a project.');
   assert.ok(remind('<pasted_content id="1">\n' + long + '\n</pasted_content id="1">'), 'A pasted answer counts.');
   assert.strictEqual(remind('<pasted_content id="1">\nyes\n</pasted_content id="1">'), null);
   for (const quiet of ['1', 'ja, passt', '/qatlas:qatlas shape backlog with a long scope behind it', '$qatlas shape backlog with a long scope behind it',
@@ -1664,7 +1700,7 @@ function testHookRegisters() {
       if (first) assert.ok(hook.commandWindows.includes("Write-Output '" + notice.trim() + "'"), 'Windows prints the same line.');
     }
   }
-  assert.strictEqual(commands, 20);
+  assert.strictEqual(commands, 21);
 }
 
 try {

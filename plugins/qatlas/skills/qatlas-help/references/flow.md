@@ -28,9 +28,10 @@ description: >
    weiter geschnitten.
 4. **Run:** `qatlas run` verteilt die ausführbaren Tasks unverändert auf unabhängige Pakete, bis zu vier im
    ganzen Lauf, mit `--limit <n>` bis zu `n`, mit `--limit 0` ohne Grenze. Wie viele Pakete gleichzeitig
-   arbeiten, begrenzt `run.parallel` in deiner Qatlas-Konfiguration, ohne Angabe sechs. Ein einzelnes Paket
-   führt die Session, in der du `run` aufrufst, selbst. Mehrere lässt sie parallel von je einem eigenen Lead
-   als Subagent abarbeiten und setzt selbst nichts um. Wer ein Paket führt, lässt große und in der
+   arbeiten, begrenzt deine Qatlas-Konfiguration, je Projekt und auf Wunsch für alle Läufe des Rechners
+   zusammen, die sich die Obergrenze dann teilen. Du stellst das mit `qatlas-core-config` ein. Ein einzelnes
+   Paket führt die Session, in der du `run` aufrufst, selbst. Mehrere lässt sie parallel von je einem eigenen
+   Lead als Subagent abarbeiten und setzt selbst nichts um. Wer ein Paket führt, lässt große und in der
    Regel auch mittlere Tasks von Workern umsetzen und nimmt deren Ergebnisse ab. Kleine setzt er selbst um und
    lässt sie von einem frischen Worker abnehmen. Trägt ein Task keine Größe, schätzt der Lauf sie
    und nennt im Abschluss, wenn deine `BACKLOG.md` kein Merkmal dafür festlegt. Jeder Task landet über einen Pull Request auf dem

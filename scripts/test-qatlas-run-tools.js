@@ -534,6 +534,169 @@ try {
   r = hand(c, '--code-repo', c.codeDir);
   assert.strictEqual(r.status, 0, r.stderr);
 
+  // Command line: --help only prints the usage, an unknown option is refused before anything happens.
+  {
+    const c = setup('options');
+    const repo = c.repo;
+    const call = (script, ...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', env: env(c.stubDir), input: '{}' });
+    const log = () => fs.readFileSync(path.join(stateOf(repo), 'run', 'events.jsonl'), 'utf8');
+    const untouched = () => {
+      assert.ok(!fs.existsSync(path.join(c.stubDir, 'merge-calls')));
+      assert.strictEqual(log(), before);
+    };
+    assert.strictEqual(call(runner, 'begin', '--repo', repo).status, 0);
+    const before = log();
+    const landArgs = ['land', '--repo', repo, '--pr', '16', '--report', c.report];
+
+    for (const script of [runner, tools, github]) {
+      // The dispatcher and the help name the same commands.
+      const commands = call(script).stderr.trim().replace('Commands: ', '').split(', ');
+      const usage = call(script, '--help');
+      assert.strictEqual(usage.status, 0, usage.stderr);
+      assert.deepStrictEqual([...usage.stdout.matchAll(/^Usage: \S+ (\S+)/gm)].map(m => m[1]).sort(), [...commands].sort());
+      for (const command of commands) {
+        const res = call(script, command, '--repo', repo, '--help');
+        assert.strictEqual(res.status, 0, res.stderr);
+        assert.ok(res.stdout.startsWith(`Usage: ${path.basename(script)} ${command}`), res.stdout);
+        if (command.endsWith('-hook')) continue;
+        const unknown = call(script, command, '--repo', repo, '--bogus');
+        assert.strictEqual(unknown.status, 2, command + unknown.stdout);
+        assert.ok(unknown.stderr.includes(command) && unknown.stderr.includes('--bogus'), unknown.stderr);
+      }
+    }
+    // Complete calls: without the check they would write, end or merge.
+    assert.strictEqual(call(runner, 'log', '--repo', repo, '--type', 'rerun', '--help').status, 0);
+    assert.strictEqual(call(runner, 'end', '--repo', repo, '--help').status, 0);
+    assert.strictEqual(call(runner, 'end', '--repo', repo, '--dry-run').status, 2);
+    assert.strictEqual(call(runner, 'log', '--repo', repo, '--type', 'risiko', '--text', 'x', '--tsak', '1').status, 2);
+    assert.strictEqual(call(github, ...landArgs, '--help').status, 0);
+    assert.strictEqual(call(github, ...landArgs, '--dry-run').status, 2);
+    assert.match(call(runner, 'log', '--repo', repo, '--type', 'rerun', '--task').stderr, /--task needs a value/);
+    for (const text of [[], ['--text', ''], ['--text', '  ']]) {
+      const res = call(runner, 'log', '--repo', repo, '--type', 'risiko', ...text);
+      assert.strictEqual(res.status, 2, res.stdout);
+      assert.match(res.stderr, /--text/);
+    }
+    untouched();
+
+    // A value is never read as an option.
+    for (const text of ['--help fehlt', '--help', '--task']) {
+      assert.strictEqual(call(runner, 'log', '--repo', repo, '--type', 'risiko', '--text', text).status, 0);
+      const entry = JSON.parse(log().trim().split('\n').pop());
+      assert.deepStrictEqual([entry.text, entry.task], [text, undefined]);
+    }
+    for (const type of ['rerun', 'conflict', 'integrated']) {
+      assert.strictEqual(call(runner, 'log', '--repo', repo, '--type', type).status, 0);
+    }
+    // Every command of the control script takes --repo and --package.
+    for (const command of ['report', 'log']) {
+      const res = call(runner, command, '--repo', repo, '--package', 'p1', ...(command === 'log' ? ['--type', 'rerun'] : []));
+      assert.strictEqual(res.status, 0, res.stderr);
+    }
+    const cutCall = call(runner, 'cut', '--repo', repo, '--package', 'p1', '--branch', 'task', '--base', 'main', '--method', 'squash');
+    assert.strictEqual(cutCall.status, 0, cutCall.stderr);
+    for (const hook of ['stop-hook', 'compact-hook', 'spawn-hook']) {
+      const res = call(runner, hook, '--bogus');
+      assert.deepStrictEqual([res.status, res.stdout, res.stderr], [0, '', '']);
+    }
+  }
+
+  // Concurrent packages: the value of each project and its share of the limit for the machine. A home of its own,
+  // so no run of another block counts.
+  {
+    const home = path.join(root, 'share-home');
+    const userConfig = path.join(home, '.qatlas', 'plugins', 'config.json');
+    fs.mkdirSync(path.dirname(userConfig), { recursive: true });
+    const configure = run => fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run }));
+    const env = { ...process.env, HOME: home };
+    delete env.CLAUDE_CODE_SESSION_ID;
+    delete env.CLAUDE_PROJECT_DIR;
+    const project = name => {
+      const dir = path.join(fs.realpathSync(fs.mkdtempSync(path.join(root, 'share-'))), name);
+      fs.mkdirSync(dir);
+      git(dir, 'init', '-q', '-b', 'main');
+      return dir;
+    };
+    const call = (repo, ...args) => {
+      const res = spawnSync(process.execPath, [runner, args[0], '--repo', repo, ...args.slice(1)], { encoding: 'utf8', env });
+      assert.strictEqual(res.status, 0, res.stderr);
+      return JSON.parse(res.stdout);
+    };
+    const share = repo => {
+      const res = call(repo, 'report', '--brief');
+      const full = call(repo, 'report');
+      for (const key of ['maxConcurrentPackages', 'ownMaxConcurrentPackages', 'otherRuns']) assert.strictEqual(full[key], res[key], key);
+      return [res.maxConcurrentPackages, res.ownMaxConcurrentPackages, res.otherRuns];
+    };
+    const value = repo => share(repo)[0];
+    const runFile = (repo, name) => path.join(stateOf(repo, home), 'run', name);
+    const age = (repo, seconds) => {
+      const old = new Date(Date.now() - seconds * 1000);
+      fs.utimesSync(runFile(repo, 'alive'), old, old);
+    };
+
+    // The state folder of this one carries only a cleaned form of its name.
+    const nord = project('Nordlicht App');
+    const kiesel = project('kiesel');
+    const werft = project('werft');
+    const perProject = { 'Nordlicht App': { 'max-packages-per-run': 8 }, kiesel: { 'max-packages-per-run': 2 } };
+
+    // report before begin counts the own run and creates nothing.
+    configure({ 'max-packages-total': 3, projects: perProject });
+    assert.deepStrictEqual(share(nord), [3, 8, 0]);
+    assert.ok(!fs.existsSync(path.join(nord, '.qatlas')) && !fs.existsSync(path.join(home, '.qatlas', 'projects')), 'report creates nothing');
+
+    for (const repo of [nord, kiesel, werft]) call(repo, 'begin');
+    fs.rmSync(userConfig);
+    assert.deepStrictEqual(share(nord), [4, undefined, undefined], 'Without a run block the default applies.');
+    configure({ 'max-packages-per-run': 5, projects: perProject });
+    assert.deepStrictEqual([nord, kiesel, werft].map(share), [[8, undefined, undefined], [2, undefined, undefined], [5, undefined, undefined]],
+      'Without a total other runs change nothing.');
+    configure({ 'max-packages-per-run': 5, projects: { 'Nordlicht App': { 'max-packages-per-run': 8, enable: false } } });
+    assert.strictEqual(value(nord), 5, 'A disabled entry gives the general value.');
+
+    // The entry of the state folder goes before the one of the folder name; an invalid value gives the next one.
+    const stateName = path.basename(stateOf(nord, home));
+    assert.ok(stateName.startsWith('nordlicht-app-uid'), stateName);
+    configure({ projects: { ...perProject, [stateName]: { 'max-packages-per-run': 3 } } });
+    assert.strictEqual(value(nord), 3);
+    configure({ projects: { ...perProject, [stateName]: { 'max-packages-per-run': 'x' } } });
+    assert.strictEqual(value(nord), 8);
+    configure({ 'max-packages-per-run': 5, 'max-packages-total': 0, projects: { 'Nordlicht App': { 'max-packages-per-run': 1.5 } } });
+    assert.deepStrictEqual(share(nord), [5, undefined, undefined], 'An invalid total counts as none.');
+
+    configure({ 'max-packages-total': 12, projects: perProject });
+    const shares = () => [nord, kiesel, werft].map(share);
+    const expected = [[6, 8, 2], [1, 2, 2], [3, 4, 2]];
+    assert.deepStrictEqual(shares(), expected);
+    configure({ 'max-packages-total': 14, projects: perProject });
+    assert.deepStrictEqual(shares().map(s => s[0]), [8, 2, 4], 'A total that covers the sum changes nothing.');
+    // By the state folder, another run gets its own value too.
+    configure({ 'max-packages-total': 12, projects: { ...perProject, [path.basename(stateOf(kiesel, home))]: { 'max-packages-per-run': 12 } } });
+    assert.deepStrictEqual(share(nord), [4, 8, 2]);
+    // Even a share below one leaves one package.
+    configure({ 'max-packages-total': 2, projects: perProject });
+    assert.deepStrictEqual(shares().map(s => s[0]), [1, 1, 1]);
+
+    // An ended run, one with an old sign of life and logs that are foreign or unreadable do not count.
+    configure({ 'max-packages-total': 12, projects: perProject });
+    const [over, gone, foreign, broken] = ['over', 'gone', 'foreign', 'broken'].map(project);
+    for (const repo of [over, gone, foreign, broken]) call(repo, 'begin');
+    assert.strictEqual(share(nord)[2], 6);
+    call(over, 'end');
+    age(gone, 601);
+    fs.writeFileSync(runFile(foreign, 'events.jsonl'), 'not json\nnull\n');
+    fs.rmSync(runFile(broken, 'events.jsonl'));
+    fs.mkdirSync(runFile(broken, 'events.jsonl'));
+    assert.deepStrictEqual(shares(), expected);
+    age(kiesel, 590);
+    assert.deepStrictEqual(shares(), expected, 'A sign of life within the grace counts.');
+    // The own run counts even with an old sign of life.
+    age(nord, 3600);
+    assert.deepStrictEqual(share(nord), [6, 8, 2]);
+    assert.ok(Date.now() - fs.statSync(runFile(nord, 'alive')).mtimeMs > 3000e3, 'report writes no sign of life');
+  }
+
   // Run mailbox: one open question per lead, run lifecycle. Plain files only, no host.
   {
     const repo = fs.realpathSync(fs.mkdtempSync(path.join(root, 'run-')));
@@ -559,8 +722,8 @@ try {
     refused(/start one with begin/, 'log', '--type', 'regel', '--text', 'too early');
     refused(/--limit takes a whole number/, 'begin', '--limit', '-1');
     assert.strictEqual(ok('begin', '--limit', '0').cursor, 1);
-    // The package limit of the run, the default of parallel packages and nothing running yet.
-    assert.deepStrictEqual(['limit', 'parallel', 'running'].map(key => ok('report')[key]), [0, 6, 0]);
+    // The package limit of the run, the default of concurrent packages and nothing running yet.
+    assert.deepStrictEqual(['limit', 'maxConcurrentPackages', 'running'].map(key => ok('report')[key]), [0, 4, 0]);
     ok('plan', '--package', 'a', '--tasks', '1,2');
     ok('plan', '--package', 'b', '--tasks', '3');
     refused(/already planned/, 'plan', '--package', 'a', '--tasks', '9');
@@ -645,6 +808,9 @@ try {
 
     // Package ends wake the supervisor, notes do not; done --rest is recorded.
     refused(/Reserved event type/, 'log', '--type', 'done');
+    const unchanged = ok('report', '--brief').cursor;
+    refused(/Unknown --type xx: one of annahme, .*integrated/, 'log', '--type', 'xx', '--text', 't');
+    assert.strictEqual(ok('report', '--brief').cursor, unchanged, 'a refused type writes no entry');
     ok('log', '--type', 'erfasst', '--package', 'a', '--task', '7', '--text', 'Bug: x - y');
     ok('log', '--type', 'regel', '--text', 'Flaky test: rerun once');
     ok('done', '--package', 'a', '--rest', '2');
@@ -661,14 +827,14 @@ try {
     assert.deepStrictEqual([rep.ended, rep.open], [false, []]);
     assert.deepStrictEqual(rep.packages, { a: { tasks: ['1', '2'], questions: 1, finished: 1, rest: ['2'] },
       b: { tasks: ['3'], questions: 0, finished: 0 } });
-    // a ended with a rest for its successor and b has not ended: both still run.
-    assert.strictEqual(rep.running, 2);
+    // a ended with a rest and no successor yet: only b runs.
+    assert.strictEqual(rep.running, 1);
     const userConfig = path.join(process.env.HOME, '.qatlas', 'plugins', 'config.json');
     fs.mkdirSync(path.dirname(userConfig), { recursive: true });
-    fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run: { parallel: 2 } }));
-    assert.strictEqual(ok('report').parallel, 2);
-    fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run: { parallel: 0 } }));
-    assert.strictEqual(ok('report').parallel, 6, 'An invalid value keeps the default.');
+    fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run: { 'max-packages-per-run': 2 } }));
+    assert.strictEqual(ok('report').maxConcurrentPackages, 2);
+    fs.writeFileSync(userConfig, JSON.stringify({ format: 1, run: { 'max-packages-per-run': 0 } }));
+    assert.strictEqual(ok('report').maxConcurrentPackages, 4, 'An invalid value keeps the default.');
     fs.rmSync(userConfig);
     assert.ok(!('summed' in rep));
     // Besides the id, a run writes only run/tmp into the project, and git status stays empty.
@@ -779,6 +945,43 @@ try {
     ok('unlock', '--package', 'd', '--name', 'tui');
     assert.deepStrictEqual(ok('report').locks, {});
     refused(/Reserved event type: lock/, 'log', '--type', 'lock', '--text', 'tui');
+
+    // Wait and hold time of a lock come from the log: queued, granted once, released.
+    {
+      const lockLog = () => fs.readFileSync(path.join(stateOf(repo), 'run', 'events.jsonl'), 'utf8').split('\n').filter(Boolean)
+        .map(l => JSON.parse(l)).filter(e => e.text === 'db' && e.sender === 'f');
+      const since = ok('report', '--brief').cursor;
+      ok('lock', '--package', 'e', '--name', 'db');
+      ok('lock', '--package', 'f', '--name', 'db', '--timeout', '0.1');
+      assert.deepStrictEqual(lockLog().map(e => e.type), ['lock'], 'no grant while another package holds the lock');
+      ok('unlock', '--package', 'e', '--name', 'db');
+      ok('lock', '--package', 'f', '--name', 'db');
+      ok('lock', '--package', 'f', '--name', 'db');
+      ok('unlock', '--package', 'f', '--name', 'db');
+      assert.deepStrictEqual(lockLog().map(e => e.type), ['lock', 'locked', 'unlock']);
+      assert.ok(lockLog().every(e => Number.isFinite(Date.parse(e.at))));
+      assert.deepStrictEqual(supervise(since).events, []);
+      assert.ok(!('locked' in ok('report').notes));
+      refused(/Reserved event type: locked/, 'log', '--type', 'locked', '--text', 'db');
+    }
+
+    // A successor is announced by a second plan; only an ended package with a rest takes one.
+    {
+      ok('plan', '--package', 's', '--tasks', '7,8');
+      const running = () => ok('report', '--brief').running;
+      const before = running();
+      refused(/already planned/, 'plan', '--package', 's', '--tasks', '8');
+      ok('done', '--package', 's', '--rest', '8');
+      assert.strictEqual(running(), before - 1);
+      ok('plan', '--package', 's', '--tasks', '8');
+      assert.strictEqual(running(), before);
+      assert.deepStrictEqual(ok('report').packages.s, { tasks: ['7', '8'], questions: 0, finished: 0 });
+      refused(/already planned/, 'plan', '--package', 's', '--tasks', '8');
+      ok('done', '--package', 's');
+      refused(/already planned/, 'plan', '--package', 's', '--tasks', '8');
+      assert.strictEqual(running(), before - 1);
+      assert.deepStrictEqual(Object.keys(ok('report', '--brief')), ['ended', 'cursor', 'limit', 'maxConcurrentPackages', 'running', 'open']);
+    }
 
     // An answered question of a lead that logged done is no longer open.
     ok('plan', '--package', 'p', '--tasks', '5');
@@ -994,6 +1197,49 @@ try {
       ok('end');
       allowed(stray);
       ok('begin', '--discard');
+    }
+
+    // Compact hook: paths and command only, for the supervisor or a lead of the session's unclosed run.
+    {
+      const scripts = path.dirname(runner).split(path.sep).join('/');
+      const input = { session_id: 's1', cwd: repo, hook_event_name: 'SessionStart', source: 'compact' };
+      const hook = (more = {}, raw) => {
+        const res = spawnSync(process.execPath, [runner, 'compact-hook'], { encoding: 'utf8', cwd: root, env: cleanEnv,
+          input: raw === undefined ? JSON.stringify({ ...input, ...more }) : raw });
+        assert.strictEqual(res.status, 0, res.stderr);
+        assert.strictEqual(res.stderr, '');
+        return res.stdout;
+      };
+      const begin = id => assert.strictEqual(spawnSync(process.execPath, [runner, 'begin', '--repo', repo, '--discard'],
+        { encoding: 'utf8', env: { ...cleanEnv, CLAUDE_CODE_SESSION_ID: id } }).status, 0);
+      begin('s1');
+      ok('log', '--type', 'regel', '--text', 'LOGTEXT');
+      const shared = hook();
+      for (const part of [`${scripts}/../run.md`, `${scripts}/../lead.md`].map(p => path.posix.normalize(p))) assert.ok(shared.includes(part), shared);
+      assert.ok(shared.includes(`node "${scripts}/qatlas-run.js" report --repo "${repo}" --notes regel`), shared);
+      assert.ok(shared.includes('Projektanweisungen') && shared.includes('Worker') && !shared.includes('LOGTEXT'), shared);
+      write(path.join(repo, '.qatlas-brain', 'TESTING.md'), 'x\n');
+      const lead = hook({ agent_id: 'a1', agent_type: 'qatlas:lead' });
+      assert.ok(lead.includes('/lead.md') && !lead.includes('/run.md'), lead);
+      assert.ok(lead.includes(`${repo}/.qatlas-brain/TESTING.md`), lead);
+      for (const more of [{ agent_id: 'a2', agent_type: 'qatlas:worker' }, { agent_id: 'a3', agent_type: 'Explore' },
+        { session_id: 's2' }, { source: 'startup' }, { source: 'resume' }, { source: 'clear' }, { source: undefined },
+        { cwd: root }]) assert.strictEqual(hook(more), '', JSON.stringify(more));
+      assert.strictEqual(hook({}, 'not json'), '');
+      ok('end');
+      assert.ok(hook(), 'an ended run is not closed yet');
+      ok('close');
+      assert.strictEqual(hook(), '');
+      // An unreadable log stays silent: broken lines, then a log that cannot be read at all.
+      const log = path.join(stateOf(repo), 'run', 'events.jsonl');
+      fs.writeFileSync(log, '{broken\nnull\n');
+      assert.strictEqual(hook(), '');
+      fs.rmSync(log);
+      fs.mkdirSync(log);
+      assert.strictEqual(hook(), '');
+      fs.rmdirSync(log);
+      ok('begin', '--discard');
+      fs.rmSync(path.join(repo, '.qatlas-brain'), { recursive: true });
     }
 
     // Low disk wakes the supervisor once per undershoot and re-arms after recovery.

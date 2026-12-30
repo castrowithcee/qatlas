@@ -35,16 +35,16 @@ function main() {
     if (!config.memory.enable) return;
   } catch { /* on */ }
 
-  const places = [
-    hasLibrary && 'what holds in every project in ' + portable(path.join(library, 'memory')) + '/',
-    root && (hasLibrary ? 'the rest in the repo' : 'in the repo'),
-  ].filter(Boolean).join(', ');
+  const record = root
+    ? 'record what outlasts the task: a rule or fact of the project in its reserved file, a hint for later '
+      + 'sessions in the repo memory. If it may hold in every project, ask the user at the end of the task.'
+    : 'record only what the user states for all projects in `' + portable(path.join(library, 'memory')) + '/`.';
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: {
       hookEventName: 'UserPromptSubmit',
       additionalContext: 'QATLAS REMINDER: If this message corrects you or shows how the user weighs things, apply '
-        + 'it to your next recommendation and record what outlasts the task: ' + places + '. Sharpen an existing '
-        + 'entry before you add one. Procedure: ' + portable(REFERENCE) + '. Otherwise ignore this and do not '
+        + 'it to your next recommendation and ' + record + ' Sharpen an existing entry before you add one. '
+        + 'Procedure: ' + portable(REFERENCE) + '. Otherwise ignore this and do not '
         + 'mention it.',
     },
   }));

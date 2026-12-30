@@ -14,6 +14,9 @@ Eine fehlende Datei ist kein Fehler.
 | `~/.qatlas/plugins/config.json` | `protection`, `memory`, `audit`, `statusline`, `run`, `backlog`, `library` | Nutzerweite Einstellungen für alle Projekte |
 | `<repo>/.qatlas/plugins/config.json` | `protection`, `memory`, `audit` | Versionierte Projektwerte: Ein gesetzter Wert überschreibt den nutzerweiten, ein fehlender erbt. Ein geänderter Projektwert gilt für die Schutzprüfung vor dem Commit erst, wenn die Datei mit ihm gestagt ist, für den lokalen Backlog erst, wenn sie mit ihm committet ist |
 
+Den Block `run`, auch die Zahl gleichzeitiger Pakete je Projekt und für den Rechner, erklärt die
+[Lauf-Konfiguration](../../qatlas/modes/run/playbook-run-config.md).
+
 Jede Datei trägt `"format": 1`. Ohne diese Angabe ist sie ungültig. Ein Block in der falschen Datei und ein
 unbekannter Schlüssel werden ignoriert. Doctor meldet beide. Eine ungültige Datei oder ein ungültiger Wert in
 `protection` oder `memory` macht die Schutzprüfung vor dem Commit unmöglich (Exit 3), bis die Datei repariert

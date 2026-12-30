@@ -20,11 +20,11 @@ Merge und externe Wirkung bleiben, wie sie beim Start galten.
 
 ## Ende eines Subagents
 
-- **Lead `done` mit `rest`:** Starte für dasselbe Paket einen Nachfolger mit genau den Tasks aus `rest`. Er
-  zählt nicht gegen die Paketgrenze. Teile vorher den `rest` in seiner Reihenfolge mit `pack` in Abschnitte
-  wie die Kandidaten in Schritt 3 von [Tasks auswählen](playbook-task-selection.md). Nennt die Ausgabe
-  `sections`, ergänze im Auftrag des Nachfolgers den Abschnitts-Hinweis aus „Pakete bilden“ dort mit dem
-  ersten Abschnitt.
+- **Lead `done` mit `rest`:** Starte für dasselbe Paket einen Nachfolger mit genau den Tasks aus `rest`, nach
+  erneutem `<run> plan` mit ihnen. Er zählt nicht gegen die Paketgrenze. Teile vorher den `rest` in seiner
+  Reihenfolge mit `pack` in Abschnitte wie die Kandidaten in Schritt 3 von [Tasks
+  auswählen](playbook-task-selection.md). Nennt die Ausgabe `sections`, ergänze im Auftrag des Nachfolgers den
+  Abschnitts-Hinweis aus „Pakete bilden“ dort mit dem ersten Abschnitt.
 - **Lead endet ohne `done`:** Protokolliere es mit `<run> done --package <package> --rest <id,id,...>` für die
   Tasks des Pakets, die `report` nicht als `integrated` führt, und starte einen Nachfolger wie bei `rest`.
   Endet auch er ohne `done`, bleiben nie begonnene Tasks `ready`. Sichere nur Tasks mit eigener Arbeit, wie
@@ -54,7 +54,11 @@ Verweigert `<run> begin`, weil eine andere Session den Lauf noch steuert, starte
 Hindernis mit der Meldung von `begin`. Übernimm den Lauf mit `<run> begin --takeover` und verwirf ihn mit
 `<run> begin --discard` nur auf ausdrückliche Anweisung im Aufruf.
 
-Rekonstruiere nach einer Verdichtung deines Kontexts oder in einer neuen Session den Stand aus `<run> report`
+Lies nach einer Verdichtung deines Kontexts vor dem nächsten Schritt [Run](run.md), bei eigenem Paket auch die
+[Lead-Rolle](lead.md), die Teststrategie des Projekts und `<run> report --notes regel` neu. Ein Hinweis beim
+Sessionstart nennt dieselben Stellen.
+
+Rekonstruiere nach einer Verdichtung oder in einer neuen Session den Stand aus `<run> report`
 (Pakete, beendete Pakete mit `rest`, offene Rückfragen) und dem Planungssystem. Beantworte offene
 Rückfragen und setze `wait` ab dem `cursor` von `report` fort. Behandle in einer neuen Session jedes Paket
 ohne `done` als „Lead endet ohne `done`“, auch dein eigenes, weil die Subagents der alten Session nicht mehr

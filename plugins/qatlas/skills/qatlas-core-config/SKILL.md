@@ -25,7 +25,8 @@ Lies vor der Antwort oder Änderung nur die Referenz des betroffenen Themas voll
   Vorgabe für die Felder eines neuen lokalen Backlogs: [Konfiguration](references/config.md)
 - Library über ein Remote abgleichen und Meldungen dazu: [Library abgleichen](references/library-sync.md)
 - `statusline`: [Statusline konfigurieren](../qatlas-core/references/playbook-statusline.md)
-- `run` mit Modell und Effort je Rolle: [Lauf-Konfiguration](../qatlas/modes/run/playbook-run-config.md)
+- `run` mit der Zahl gleichzeitiger Pakete je Projekt und Rechner und mit Modell und Effort je Rolle:
+  [Lauf-Konfiguration](../qatlas/modes/run/playbook-run-config.md)
 - Module des Nutzers, etwa die Meldung am Laufende: [Nutzermodule](references/playbook-hooks.md)
 
 Prüfe nach einer Änderung an einer `config.json` mit `node <plugin-root>/scripts/qatlas-doctor.js`, dass die
