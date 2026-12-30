@@ -83,14 +83,14 @@ sonst aus den Angaben des lesenden Workers.
 
 ## Pakete nachziehen
 
-Die Paketgrenze ist Ziel und Deckel: Bilde so viele Pakete, wie ausführbare Tasks es erlauben, nie
-mehr, außer für neue Tasks nach dem letzten Absatz.
-Endet ein Paket, ohne dass ein Nachfolger übernimmt, wähle nach den Schritten oben erneut aus, solange die
-Paketgrenze nicht erreicht ist: aus Tasks, die inzwischen ausführbar sind, etwa weil ihr Blocker gelandet ist,
-übrigen Tasks des Scopes und `ready` angelegten neuen Tasks dieses Laufs. Nimm keinen Task, der schon in einem
-Paket dieses Laufs steht, lass nach Schritt 3 nur Tasks lesen, deren Angaben dir noch fehlen, und bilde Pakete
-nach „Pakete bilden“. Führst du selbst ein Paket, starte für jedes
-neue einen Lead und führe dein eigenes zu Ende.
+Wie viele Pakete entstehen, bestimmt `pack`: Unabhängige Tasks ohne die Größe `large` füllen zuerst Pakete mit
+Platz auf, weil jeder weitere Lead seinen Startkontext kostet. Die Paketgrenze ist nur die Obergrenze, die
+neue Tasks nach dem letzten Absatz überschreiten dürfen. Endet ein Paket, ohne dass ein Nachfolger übernimmt,
+wähle nach den Schritten oben erneut aus, solange die Paketgrenze nicht erreicht ist: aus Tasks, die
+inzwischen ausführbar sind, etwa weil ihr Blocker gelandet ist, übrigen Tasks des Scopes und `ready`
+angelegten neuen Tasks dieses Laufs. Nimm keinen Task, der schon in einem Paket dieses Laufs steht, lass nach
+Schritt 3 nur Tasks lesen, deren Angaben dir noch fehlen, und bilde Pakete nach „Pakete bilden“. Führst du
+selbst ein Paket, starte für jedes neue einen Lead und führe dein eigenes zu Ende.
 
 Nennt der Aufruf kein `--limit`, starte bei erreichter Paketgrenze trotzdem noch `ready` angelegte neue Tasks
 dieses Laufs, damit sie nicht auf den nächsten warten: Wähle sie ebenso aus, sobald ein Paket endet, und bilde
