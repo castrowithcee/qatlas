@@ -8,8 +8,8 @@
 //       [--repo <path>]
 //     Integrates one pull request via gh: reads branch, pr-title, pr-body and merge-method (and the optional head) from the
 //     report frontmatter, checks that the PR head is the head the report vouches for (frontmatter "head",
-//     else the local branch tip), waits until no check of the PR is running (transient gh errors are retried,
-//     at most 5 in a row), merges with --match-head-commit (one retry) in the form of the report field
+//     else the local branch tip), waits (default 3000 s) until no check of the PR is running (transient gh errors
+//     are retried, at most 5 in a row), merges with --match-head-commit (one retry) in the form of the report field
 //     "merge-method" (merge | squash | rebase; missing or anything else exits 2; --subject/--body not for
 //     rebase), proves the merge and only then deletes the remote branch. Proof: squash (merge tree equals PR
 //     head tree, else equal patch-id, else equal to the conflict-free merge of its parent and the PR head);
@@ -94,7 +94,7 @@ const LAND_EXIT = { merged: 0, 'ci-fail': 1, timeout: 4, 'head-mismatch': 5, 'me
 function land() {
   const [pr, reportFile] = need('--pr', '--report');
   if (!/^\d+$/.test(pr)) fail('Invalid: --pr needs a number', 2);
-  const timeout = number('--timeout', 3600) * 1000;
+  const timeout = number('--timeout', 3000) * 1000;
   const interval = number('--interval', 20) * 1000;
   const resolved = opts.includes('--resolved');
 
